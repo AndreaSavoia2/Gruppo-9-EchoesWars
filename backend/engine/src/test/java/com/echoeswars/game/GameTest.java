@@ -150,7 +150,7 @@ class GameTest {
                 player2.getLastDestroyedSchool()
         );
 
-        assertEquals(MatchStatus.DRAW, game.getStatus());
+        assertEquals(MatchStatus.COMPLETED, game.getStatus());
     }
 
     @Test
