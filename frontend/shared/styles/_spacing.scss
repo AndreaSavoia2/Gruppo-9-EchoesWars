@@ -1,0 +1,150 @@
+// ==========================================================================
+// SPAZIATURE (margin, padding, gap), RAGGI, AREA TOCCABILE
+// Tutto in rem (1rem = 16px). Valori in px nei commenti per il confronto
+// con il Figma.
+//
+// - Scala di base ($space-…): valori fissi, uguali su ogni schermo.
+// - Mixin (section-space, page-container, stack…): spaziature d'uso
+//   che cambiano da sole su tablet e desktop.
+// ==========================================================================
+
+@use "breakpoints" as bp;
+
+// --- Scala di base --------------------------------------------------------
+$space-3xs: 0.25rem;   // 4px
+$space-2xs: 0.5rem;    // 8px
+$space-xs: 0.75rem;    // 12px
+$space-sm: 1rem;       // 16px
+$space-md: 1.5rem;     // 24px
+$space-lg: 2rem;       // 32px
+$space-xl: 3rem;       // 48px
+$space-2xl: 4rem;      // 64px
+$space-3xl: 6rem;      // 96px
+
+// --- Layout ---------------------------------------------------------------
+$content-max-width: 75rem;   // 1200px – larghezza massima del contenuto
+
+// --- Raggi degli angoli ---------------------------------------------------
+$radius-sm: 0.625rem;  // 10px – bottone pill del sito
+$radius-md: 0.875rem;  // 14px – radius-md (Figma)
+$radius-lg: 1rem;      // 16px – radius-lg (Figma), card
+$radius-pill: 999px;   // radius-pill (Figma) – badge, chip
+
+// --- Area toccabile minima ------------------------------------------------
+$touch-target-mobile: 2.75rem;   // 44px
+$touch-target-desktop: 3rem;     // 48px
+
+
+// ==========================================================================
+// MIXIN: spaziature d'uso (mobile / tablet / desktop)
+// ==========================================================================
+
+// Spazio sopra e sotto una sezione della pagina.
+// 48px / 64px / 96px
+@mixin section-space {
+  padding-block: 3rem;
+
+  @media (min-width: bp.$bp-tablet) {
+    padding-block: 4rem;
+  }
+
+  @media (min-width: bp.$bp-desktop) {
+    padding-block: 6rem;
+  }
+}
+
+// Contenitore centrato con margini laterali.
+// Margini: 20px / 32px / 48px. Larghezza massima del contenuto: 1200px.
+// A 1440px i margini diventano 120px da soli, come nel Figma.
+@mixin page-container {
+  width: 100%;
+  max-width: $content-max-width + 2 * 3rem; // contenuto + 2 margini desktop = 81rem
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+
+  @media (min-width: bp.$bp-tablet) {
+    padding-inline: 2rem;
+  }
+
+  @media (min-width: bp.$bp-desktop) {
+    padding-inline: 3rem;
+  }
+}
+
+// Elementi uno sotto l'altro, con spazio uguale tra loro.
+// $size: sm (titolo → sottotitolo), md (paragrafo → bottone), lg (gruppi)
+//   sm: 8px / 10px / 12px
+//   md: 16px / 20px / 24px
+//   lg: 32px / 40px / 48px
+@mixin stack($size: md) {
+  display: flex;
+  flex-direction: column;
+
+  @if $size == sm {
+    gap: 0.5rem;
+    @media (min-width: bp.$bp-tablet) { gap: 0.625rem; }
+    @media (min-width: bp.$bp-desktop) { gap: 0.75rem; }
+  } @else if $size == lg {
+    gap: 2rem;
+    @media (min-width: bp.$bp-tablet) { gap: 2.5rem; }
+    @media (min-width: bp.$bp-desktop) { gap: 3rem; }
+  } @else {
+    gap: 1rem;
+    @media (min-width: bp.$bp-tablet) { gap: 1.25rem; }
+    @media (min-width: bp.$bp-desktop) { gap: 1.5rem; }
+  }
+}
+
+// Spazio tra le card di una griglia.
+// 16px / 20px / 24px
+@mixin grid-gap {
+  gap: 1rem;
+
+  @media (min-width: bp.$bp-tablet) {
+    gap: 1.25rem;
+  }
+
+  @media (min-width: bp.$bp-desktop) {
+    gap: 1.5rem;
+  }
+}
+
+// Spazio tra elementi in riga (icona + testo, bottoni affiancati).
+// 8px / 10px / 12px
+@mixin inline-gap {
+  gap: 0.5rem;
+
+  @media (min-width: bp.$bp-tablet) {
+    gap: 0.625rem;
+  }
+
+  @media (min-width: bp.$bp-desktop) {
+    gap: 0.75rem;
+  }
+}
+
+// Padding interno delle card.
+// 20px / 24px / 28px
+@mixin card-padding {
+  padding: 1.25rem;
+
+  @media (min-width: bp.$bp-tablet) {
+    padding: 1.5rem;
+  }
+
+  @media (min-width: bp.$bp-desktop) {
+    padding: 1.75rem;
+  }
+}
+
+// Dimensione minima di un elemento cliccabile.
+// 44px su mobile e tablet, 48px su desktop.
+@mixin touch-target {
+  min-height: $touch-target-mobile;
+  min-width: $touch-target-mobile;
+
+  @media (min-width: bp.$bp-desktop) {
+    min-height: $touch-target-desktop;
+    min-width: $touch-target-desktop;
+  }
+}
