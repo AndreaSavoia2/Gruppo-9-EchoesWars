@@ -19,8 +19,13 @@ public class Player {
     private CardSchool lastDestroyedSchool = null;
 
     public Player(String playerId, ArrayList<Card> deck) {
+        this(playerId, deck, 10);
+    }
+
+    public Player(String playerId, ArrayList<Card> deck, int initialLife) {
+        if (initialLife <= 0) throw new IllegalArgumentException("initialLife must be positive.");
         this.playerId = playerId;
-        this.health = 10;
+        this.health = initialLife;
         this.deck = deck;
         this.activeCard = null;
     }
@@ -127,7 +132,7 @@ public class Player {
 
         int previousHealth = health;
 
-        health = Math.min(20, health + amount);
+        health = (int) Math.min(Math.max(20, previousHealth), (long) health + amount);
 
         return health - previousHealth;
     }

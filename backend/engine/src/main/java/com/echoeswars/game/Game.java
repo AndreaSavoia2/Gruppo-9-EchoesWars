@@ -20,7 +20,7 @@ public class Game {
 
     private int round;
 
-    private static final int MAX_ROUNDS = 100;
+    private final int maxRounds;
 
     private final String matchId;
     private final String rulesVersionId;
@@ -31,16 +31,24 @@ public class Game {
 
     private BiConsumer<Integer, ReplayGameState> roundStateObserver;
 
-    private static final String ENGINE_VERSION = "1.0.0";
+    private static final String ENGINE_VERSION = "1.1.0";
 
     private String winnerId;
     private MatchStatus status;
+    private MatchEndReason endReason;
 
     public Game(
             String matchId,
             String rulesVersionId,
             Player player1,
             Player player2) {
+        this(matchId, rulesVersionId, player1, player2, 100);
+    }
+
+    public Game(String matchId, String rulesVersionId, Player player1, Player player2, int maxRounds) {
+        if (maxRounds <= 0)
+            throw new IllegalArgumentException("maxRounds must be positive.");
+        this.maxRounds = maxRounds;
 
         // Store match metadata
         this.matchId = matchId;
@@ -85,7 +93,7 @@ public class Game {
         // Continue until a player is defeated or the round limit is reached.
         while (player1.canContinue()
                 && player2.canContinue()
-                && round <= MAX_ROUNDS) {
+                && round <= maxRounds) {
 
             // Execute one round and collect its replay.
             ReplayRound replayRound = roundManager.playRound(
@@ -106,36 +114,49 @@ public class Game {
         }
 
         // Determine the final match result.
-        printResult();
+        determineResult();
 
         // Capture the complete state after the match ends.
         replay.setFinalState(
                 new ReplayGameState(player1, player2));
     }
 
-    private void printResult() {
+    private void determineResult() {
 
-        // Determine and store the match outcome
-        if (!player1.canContinue() && !player2.canContinue()) {
+        boolean playerOneDefeated = !player1.canContinue();
+        boolean playerTwoDefeated = !player2.canContinue();
 
-            status = MatchStatus.DRAW;
+        status = MatchStatus.COMPLETED;
+
+        if (playerOneDefeated && playerTwoDefeated) {
+
             winnerId = null;
+            endReason = MatchEndReason.DOUBLE_DEFEAT;
 
-        } else if (!player1.canContinue()) {
+        } else if (playerOneDefeated) {
 
-            status = MatchStatus.COMPLETED;
             winnerId = player2.getPlayerId();
+            endReason = determineDefeatReason(player1);
 
-        } else if (!player2.canContinue()) {
+        } else if (playerTwoDefeated) {
 
-            status = MatchStatus.COMPLETED;
             winnerId = player1.getPlayerId();
+            endReason = determineDefeatReason(player2);
 
         } else {
 
-            status = MatchStatus.ROUND_LIMIT;
             winnerId = null;
+            endReason = MatchEndReason.ROUND_LIMIT;
         }
+    }
+
+    private MatchEndReason determineDefeatReason(Player player) {
+
+        if (player.getHealth() <= 0) {
+            return MatchEndReason.LIFE_DEPLETED;
+        }
+
+        return MatchEndReason.DECK_EXHAUSTION;
     }
 
     public String getWinnerId() {
@@ -152,24 +173,34 @@ public class Game {
 
     public MatchResult getMatchResult() {
 
-        // Prevent retrieving a result before the match finishes
+        // Prevent retrieving a result before the match finishes.
         if (status == MatchStatus.IN_PROGRESS) {
             throw new IllegalStateException(
                     "The match has not finished yet.");
         }
 
-        // Capture the final health of both players
         PlayerLife currentLife = new PlayerLife(
                 player1.getHealth(),
                 player2.getHealth());
 
-        // Create a snapshot of the final match information
+        MatchOutcome outcome;
+
+        if (winnerId == null) {
+            outcome = MatchOutcome.DRAW;
+        } else if (winnerId.equals(player1.getPlayerId())) {
+            outcome = MatchOutcome.PLAYER_ONE_WIN;
+        } else {
+            outcome = MatchOutcome.PLAYER_TWO_WIN;
+        }
+
         return new MatchResult(
                 matchId,
                 rulesVersionId,
                 ENGINE_VERSION,
                 status,
                 winnerId,
+                outcome,
+                endReason,
                 round - 1,
                 currentLife,
                 replay);

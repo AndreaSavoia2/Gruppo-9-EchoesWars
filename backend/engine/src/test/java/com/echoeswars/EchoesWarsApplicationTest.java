@@ -24,55 +24,10 @@ class EchoesWarsApplicationTest {
 
                 Path inputFile = tempDir.resolve("match.json");
 
-                String json = """
-                                {
-                                  "matchId": "application-test",
-                                  "rulesVersion": "1.3",
-                                  "seed": 12345,
-                                  "cardDefinitions": [
-                                    {
-                                      "cardId": "C001",
-                                      "attack": 3,
-                                      "defense": 5,
-                                      "cost": 2,
-                                      "echo": "DOMINIO",
-                                      "school": "GUERRIERI",
-                                      "effect": "NONE"
-                                    },
-                                    {
-                                      "cardId": "C002",
-                                      "attack": 2,
-                                      "defense": 6,
-                                      "cost": 2,
-                                      "echo": "SAPIENZA",
-                                      "school": "MAGHI",
-                                      "effect": "NONE"
-                                    }
-                                  ],
-                                  "players": [
-                                    {
-                                      "playerId": "player-1",
-                                      "deck": [
-                                        {
-                                          "cardId": "C001",
-                                          "quantity": 3
-                                        }
-                                      ]
-                                    },
-                                    {
-                                      "playerId": "player-2",
-                                      "deck": [
-                                        {
-                                          "cardId": "C002",
-                                          "quantity": 3
-                                        }
-                                      ]
-                                    }
-                                  ]
-                                }
-                                """;
-
-                Files.writeString(inputFile, json);
+                var input = (com.fasterxml.jackson.databind.node.ObjectNode)
+                        mapper.readTree(Path.of("data/input/match.json").toFile());
+                input.put("challengeId", "application-test");
+                mapper.writeValue(inputFile.toFile(), input);
 
                 return inputFile;
         }
@@ -102,7 +57,7 @@ class EchoesWarsApplicationTest {
 
                 assertEquals(
                                 "application-test",
-                                result.get("matchId").asText());
+                                result.get("challengeId").asText());
         }
 
         @Test
@@ -153,8 +108,8 @@ class EchoesWarsApplicationTest {
 
                 String json = """
                                 {
-                                  "matchId": "invalid-match",
-                                  "rulesVersion": "1.3",
+                                  "challengeId": "invalid-match",
+                                  "rulesVersion": "1.3", "rules":{"initialLife":10,"maxRounds":100},
                                   "seed": 1,
                                   "cardDefinitions": [],
                                   "players": [
@@ -162,7 +117,7 @@ class EchoesWarsApplicationTest {
                                       "playerId": "player-1",
                                       "deck": [
                                         {
-                                          "cardId": "UNKNOWN",
+                                          "cardCode": "UNKNOWN",
                                           "quantity": 1
                                         }
                                       ]
@@ -215,10 +170,8 @@ class EchoesWarsApplicationTest {
 
                 assertEquals(
                                 "application-test",
-                                result.path("matchId").asText());
+                                result.path("challengeId").asText());
 
-                assertEquals(
-                                2,
-                                result.path("replay").path("formatVersion").asInt());
+                assertTrue(result.path("replay").has("finalState"));
         }
 }

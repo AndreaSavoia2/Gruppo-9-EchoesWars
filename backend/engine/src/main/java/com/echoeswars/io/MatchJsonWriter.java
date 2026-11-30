@@ -20,6 +20,13 @@ public class MatchJsonWriter {
         this.mapper.enable(SerializationFeature.INDENT_OUTPUT);
     }
 
+    /** Returns the public JSON contract without changing internal replay objects. */
+    public com.fasterxml.jackson.databind.JsonNode toChallengeJson(MatchResult result) {
+        com.fasterxml.jackson.databind.JsonNode output = mapper.valueToTree(result);
+        com.echoeswars.contract.ChallengeReplay.convert(output.path("replay"));
+        return output;
+    }
+
     /** Writes the compact, versioned replay wire format. */
     public void writeCompact(Path outputPath, MatchResult result) throws IOException {
         if (outputPath == null || result == null) {
@@ -50,8 +57,6 @@ public class MatchJsonWriter {
                     "Match result cannot be null.");
         }
 
-        mapper.writeValue(
-                outputPath.toFile(),
-                result);
+        mapper.writeValue(outputPath.toFile(), toChallengeJson(result));
     }
 }
