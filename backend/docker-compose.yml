@@ -47,7 +47,8 @@ services:
 
   management-service:
     build:
-      context: ./Management-Service
+      context: .
+      dockerfile: Management-Service/Dockerfile
     depends_on:
       postgres:
         condition: service_healthy
