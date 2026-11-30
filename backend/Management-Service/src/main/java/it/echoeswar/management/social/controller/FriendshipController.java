@@ -21,6 +21,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -443,6 +444,93 @@ public class FriendshipController {
                 HttpStatus.OK,
                 friendshipRequest,
                 "Friendship request cancelled successfully."
+        );
+    }
+
+    /**
+     * Removes an accepted friendship for the authenticated participant.
+     *
+     * @param customUserDetails authenticated friendship participant
+     * @param friendshipId identifier of the friendship to remove
+     * @return the logically removed friendship
+     */
+    @Operation(
+            summary = "Remove an accepted friendship",
+            description = "Removes an accepted friendship for either participant. The operation is refused while "
+                    + "a card-trade proposal is pending between the two users."
+    )
+    @SecurityRequirement(name = "bearerAuth")
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Friendship removed successfully",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = ResponseApi.class)
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Invalid friendship identifier",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = ResponseApi.class)
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "Bearer token is missing, invalid, expired, or revoked",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = ResponseApi.class)
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "Only a friendship participant can remove it",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = ResponseApi.class)
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Friendship not found",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = ResponseApi.class)
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "409",
+                    description = "Friendship is not accepted or has a pending trade proposal",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = ResponseApi.class)
+                    )
+            )
+    })
+    @PreAuthorize("hasRole('USER')")
+    @DeleteMapping("/v1/private/friendships/{friendshipId}")
+    public ResponseEntity<?> removeFriendship(
+            @Parameter(hidden = true)
+            @AuthenticationPrincipal CustomUserDetails customUserDetails,
+            @Parameter(
+                    in = ParameterIn.PATH,
+                    description = "Identifier of the accepted friendship to remove.",
+                    example = "12",
+                    required = true
+            )
+            @PathVariable @NotNull @Positive Long friendshipId
+    ) {
+        FriendshipRequestResponse friendship = friendshipService.removeFriendship(
+                customUserDetails,
+                friendshipId
+        );
+        return ResponseApi.buildResponse(
+                HttpStatus.OK,
+                friendship,
+                "Friendship removed successfully."
         );
     }
 }

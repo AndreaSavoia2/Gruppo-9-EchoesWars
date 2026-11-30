@@ -31,6 +31,7 @@ import lombok.Builder;
  * @param schoolId       identifier of the school the card belongs to
  * @param schoolNameIt   school name in Italian
  * @param schoolNameEn   school name in English
+ * @param schoolImageUrl URL of the image associated with the card school
  * @param tierLevel      level of the tier associated with the card
  */
 @Builder
@@ -194,6 +195,15 @@ public record CardResponse(
         String schoolNameEn,
 
         @Schema(
+                description = "URL of the image associated with the card school, when available.",
+                example = "https://cdn.echoeswar.it/schools/warrior.png",
+                format = "uri",
+                nullable = true,
+                accessMode = Schema.AccessMode.READ_ONLY
+        )
+        String schoolImageUrl,
+
+        @Schema(
                 description = "Numeric level of the card tier.",
                 example = "1",
                 format = "int32",
@@ -258,7 +268,7 @@ public record CardResponse(
                 .attack(card.getAttack())
                 .defense(card.getDefense())
                 .cost(card.getPlayCost())
-                .artUrl(FormatterString.capitalizeFirstLetter(card.getImageUrl()))
+                .artUrl(card.getImageUrl())
                 .frameImageUrl(card.getTier().getImageUrl())
                 .echoesId(card.getFaction().getId())
                 .echoesNameIt(FormatterString.capitalizeFirstLetter(card.getFaction().getNameIt()))
@@ -266,6 +276,7 @@ public record CardResponse(
                 .schoolId(card.getSchool().getId())
                 .schoolNameIt(FormatterString.capitalizeFirstLetter(card.getSchool().getNameIt()))
                 .schoolNameEn(FormatterString.capitalizeFirstLetter(card.getSchool().getNameEn()))
+                .schoolImageUrl(card.getSchool().getImageUrl())
                 .tierLevel(card.getTier().getLevel())
                 .quantity(quantity)
                 .build();

@@ -63,6 +63,15 @@ public class User extends AuditableEntity {
     @Column(name = "password_changed_at")
     private Instant passwordChangedAt;
 
+    /**
+     * UTC instant of this user's most recently completed card trade.
+     *
+     * <p>The trading service updates this value while both participants are locked, making
+     * the rolling cooldown inexpensive to evaluate and safe under concurrent trades.</p>
+     */
+    @Column(name = "last_trade_completed_at")
+    private Instant lastTradeCompletedAt;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "selected_avatar_id")
     private Avatar selectedAvatar;

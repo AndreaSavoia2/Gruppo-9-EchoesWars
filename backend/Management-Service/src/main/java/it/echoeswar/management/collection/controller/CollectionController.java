@@ -9,17 +9,22 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import it.echoeswar.management.collection.payload.response.CardConversionResponse;
+import it.echoeswar.management.collection.service.CardConversionService;
 import it.echoeswar.management.collection.service.UserCardService;
 import it.echoeswar.management.common.api.ResponseApi;
 import it.echoeswar.management.security.userdetails.CustomUserDetails;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -32,11 +37,12 @@ import java.util.Map;
 @RequestMapping("/api")
 @Tag(
         name = "Collections",
-        description = "Operations for browsing the authenticated user's card collection"
+        description = "Operations for browsing and converting cards in the authenticated user's collection"
 )
 public class CollectionController {
 
     private final UserCardService userCardService;
+    private final CardConversionService cardConversionService;
 
     @Operation(
             summary = "Retrieve the current user's card collection",
@@ -127,6 +133,86 @@ public class CollectionController {
         return content.isEmpty() ?
                 ResponseApi.buildResponse(HttpStatus.OK, result, "No cards found for the requested page.") :
                 ResponseApi.buildResponse(HttpStatus.OK, result);
+    }
+
+    @Operation(
+            summary = "Convert ten duplicate card copies into credits",
+            description = "Destroys exactly ten available copies of the specified card and grants credits based on "
+                    + "its tier: COMMON = 5, RARE = 10, LEGENDARY = 300. The card must not be used in an active deck."
+    )
+    @SecurityRequirement(name = "bearerAuth")
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Card copies converted successfully",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = ResponseApi.class)
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Invalid card identifier",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = ResponseApi.class)
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "Bearer token is missing, invalid, expired, or revoked",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = ResponseApi.class)
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "Only users can convert cards from their collection",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = ResponseApi.class)
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Authenticated user or credit wallet not found",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = ResponseApi.class)
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "409",
+                    description = "The card is used in an active deck or fewer than ten unreserved copies are available",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = ResponseApi.class)
+                    )
+            )
+    })
+    @PreAuthorize("hasRole('USER')")
+    @PostMapping("/v1/private/collections/cards/{cardId}/convert")
+    public ResponseEntity<?> convertDuplicateCards(
+            @Parameter(hidden = true)
+            @AuthenticationPrincipal CustomUserDetails customUserDetails,
+            @Parameter(
+                    in = ParameterIn.PATH,
+                    description = "Identifier of the card to convert.",
+                    example = "42",
+                    required = true
+            )
+            @PathVariable @Positive Long cardId
+    ) {
+        CardConversionResponse conversion = cardConversionService.convertDuplicates(
+                customUserDetails.getId(),
+                cardId
+        );
+        return ResponseApi.buildResponse(
+                HttpStatus.OK,
+                conversion,
+                "Ten duplicate card copies converted to credits successfully."
+        );
     }
 
 }

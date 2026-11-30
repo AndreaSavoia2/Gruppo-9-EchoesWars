@@ -10,6 +10,9 @@ spring:
     hibernate:
       # Hibernate validates the schema created by Flyway and never changes it.
       ddl-auto: validate
+    properties:
+      # Use Hibernate's Jackson 3 mapper for tools.jackson.databind.JsonNode JSON columns.
+      hibernate.type.json_format_mapper: jackson3
     open-in-view: false
   flyway:
     # Flyway applies versioned SQL migrations from db/migration.
@@ -35,3 +38,30 @@ security:
       # FALSE ONLY IN DEV
       secure: ${REFRESH_TOKEN_COOKIE_SECURE:true}
       same-site: ${REFRESH_TOKEN_COOKIE_SAME_SITE:Lax}
+
+game:
+  matchmaking:
+    timeout: ${MATCHMAKING_TIMEOUT:120s}
+    scheduler-delay: ${MATCHMAKING_SCHEDULER_DELAY:1s}
+    initial-mmr: ${MATCHMAKING_INITIAL_MMR:1000}
+    k-factor: ${MATCHMAKING_K_FACTOR:32}
+    expansion:
+      - after: 0s
+        max-difference: 50
+      - after: 10s
+        max-difference: 100
+      - after: 20s
+        max-difference: 200
+      - after: 40s
+        max-difference: 300
+      - after: 60s
+        max-difference: 500
+      - after: 90s
+        unlimited: true
+
+trading:
+  required-valid-matches: 10
+  cooldown: 48h
+  proposal-expiration: 24h
+  max-active-outgoing-proposals: 1
+  expiration-scheduler-delay: 1m

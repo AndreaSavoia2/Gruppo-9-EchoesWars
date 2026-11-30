@@ -18,6 +18,7 @@ import it.echoeswar.management.deck.entity.DeckFactionId;
 import it.echoeswar.management.deck.entity.DeckRule;
 import it.echoeswar.management.deck.enumerated.DeckStatus;
 import it.echoeswar.management.deck.enumerated.DeckStatusFilter;
+import it.echoeswar.management.deck.enumerated.DeckType;
 import it.echoeswar.management.deck.model.DeckComposition;
 import it.echoeswar.management.deck.model.ResolvedDeckCard;
 import it.echoeswar.management.deck.payload.request.CreateDeckRequest;
@@ -161,6 +162,8 @@ public class DeckService {
                 .deckRuleCode(deck.getDeckRule().getCode())
                 .name(FormatterString.capitalizeFirstLetter(deck.getName()))
                 .status(deck.getStatus())
+                .deckType(deck.getDeckType())
+                .starterCode(deck.getStarterCode())
                 .totalCards(totalCards)
                 .totalCost(totalCost)
                 .factions(factions)
@@ -171,8 +174,9 @@ public class DeckService {
     /**
      * Creates a valid deck for the authenticated user.
      *
-     * <p>The user's collection is only read: copies are neither consumed nor reserved, so the
-     * same cards can also be used in other decks.</p>
+     * <p>The user's collection is only read: copies are not consumed and can be used in other
+     * decks. Copies reserved by a pending trade are deliberately unavailable for new deck
+     * compositions.</p>
      *
      * @param userDetails authenticated user provided by the web layer
      * @param request requested deck metadata, factions, and cards
@@ -195,7 +199,11 @@ public class DeckService {
 
         // A name is unique only among a user's non-deleted decks; archived decks retain their names.
         String normalizedName = FormatterString.normalizeLowerCase(request.name());
-        if (deckRepository.existsByUserIdAndNameAndDeletedAtIsNull(userId, normalizedName)) {
+        if (deckRepository.existsByUserIdAndNameAndDeletedAtIsNullAndDeckType(
+                userId,
+                normalizedName,
+                DeckType.CUSTOM
+        )) {
             throw new ResourceConflictException("A deck with this name already exists.");
         }
 
@@ -226,6 +234,8 @@ public class DeckService {
                         .name(normalizedName)
         // The composition passed all rules, so the deck can be used immediately.
                         .status(DeckStatus.READY)
+                        // Clients never choose a type: all decks created through this endpoint are custom.
+                        .deckType(DeckType.CUSTOM)
                         .build()
         );
 
@@ -266,6 +276,10 @@ public class DeckService {
     ) {
         UUID userId = userDetails.getId();
 
+        // Serializes deck changes with a trade that may reserve or transfer this user's cards.
+        userRepository.findByIdForUpdate(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("User", "id", userId));
+
         // The lookup includes owner and status: another user's, deleted, or disabled deck cannot be updated.
         Deck deck = deckRepository.findByIdAndUserIdAndDeletedAtIsNullAndStatusIn(
                         deckId,
@@ -274,9 +288,18 @@ public class DeckService {
                 )
                 .orElseThrow(() -> new ResourceNotFoundException("Deck", "id", deckId));
 
+        if (deck.getDeckType() != DeckType.CUSTOM) {
+            throw new ResourceConflictException("Starter decks cannot be modified.");
+        }
+
         // Normalize the name before checking it, excluding the current deck from the uniqueness constraint.
         String normalizedName = FormatterString.normalizeLowerCase(request.name());
-        if (deckRepository.existsByUserIdAndNameAndIdNotAndDeletedAtIsNull(userId, normalizedName, deckId)) {
+        if (deckRepository.existsByUserIdAndNameAndIdNotAndDeletedAtIsNullAndDeckType(
+                userId,
+                normalizedName,
+                deckId,
+                DeckType.CUSTOM
+        )) {
             throw new ResourceConflictException("A deck with this name already exists.");
         }
 
@@ -308,6 +331,9 @@ public class DeckService {
         // The entire operation is transactional: if saving fails, the deck remains unchanged.
         deckCardRepository.deleteAllByDeckId(deckId);
         saveDeckCards(deck, composition);
+        // A trade may have archived this deck after removing unavailable copies. A complete,
+        // freshly validated composition is playable again.
+        deck.setStatus(DeckStatus.READY);
 
         return buildDeckResponse(deck, deckRule, composition);
     }
@@ -323,12 +349,21 @@ public class DeckService {
      */
     @Transactional
     public void deleteDeck(CustomUserDetails userDetails, long deckId) {
+        UUID userId = userDetails.getId();
+        // Use the same user lock as collection-affecting deck writes to avoid racing trade reconciliation.
+        userRepository.findByIdForUpdate(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("User", "id", userId));
+
         Deck deck = deckRepository.findByIdAndUserIdAndDeletedAtIsNullAndStatusIn(
                         deckId,
-                        userDetails.getId(),
+                        userId,
                         ACTIVE_DECK_STATUSES
                 )
                 .orElseThrow(() -> new ResourceNotFoundException("Deck", "id", deckId));
+
+        if (deck.getDeckType() != DeckType.CUSTOM) {
+            throw new ResourceConflictException("Starter decks cannot be deleted.");
+        }
 
         // Dirty checking persists both deletion markers when the transaction commits.
         deck.setStatus(DeckStatus.DISABLED);
@@ -368,6 +403,8 @@ public class DeckService {
                 .deckRuleCode(deckRule.getCode())
                 .name(FormatterString.capitalizeFirstLetter(deck.getName()))
                 .status(deck.getStatus())
+                .deckType(deck.getDeckType())
+                .starterCode(deck.getStarterCode())
                 .totalCards(composition.totalCards())
                 .totalCost(composition.totalCost())
                 .factions(factions)
@@ -382,10 +419,12 @@ public class DeckService {
     }
 
     private void validateActiveDeckLimit(UUID userId) {
-        // READY and ARCHIVED decks occupy a slot; DISABLED and soft-deleted decks do not.
-        long activeDeckCount = deckRepository.countByUserIdAndDeletedAtIsNullAndStatusIn(
+        // READY and ARCHIVED custom decks occupy a slot; the one-time starter is independent
+        // of the existing custom-deck capacity.
+        long activeDeckCount = deckRepository.countByUserIdAndDeletedAtIsNullAndStatusInAndDeckType(
                 userId,
-                ACTIVE_DECK_STATUSES
+                ACTIVE_DECK_STATUSES,
+                DeckType.CUSTOM
         );
         if (activeDeckCount >= MAX_ACTIVE_DECKS_PER_USER) {
             throw new ResourceConflictException(
@@ -452,9 +491,9 @@ public class DeckService {
 
     private Map<Long, UserCard> loadOwnedCards(UUID userId, Map<Long, Integer> quantitiesByCardId
     ) {
-        // A batch query avoids executing one query for every requested card.
+        // A batch lock avoids both N+1 reads and a race with reservation/transfer updates.
         Map<Long, UserCard> ownedCardsById = new LinkedHashMap<>();
-        for (UserCard userCard : userCardRepository.findAllByUserIdAndCardIdIn(
+        for (UserCard userCard : userCardRepository.findAllByUserIdAndCardIdInForUpdate(
                 userId,
                 quantitiesByCardId.keySet())
         ) {
@@ -500,7 +539,8 @@ public class DeckService {
             // 3. Verify that the card is active, the requested copies are allowed,
             //    and its faction is one of those selected for this deck.
             validateCardAvailability(card);
-            validateCopyLimit(deckRule, card, ownedCard.getQuantity(), requestedQuantity);
+            int availableQuantity = ownedCard.getQuantity() - ownedCard.getReservedQuantity();
+            validateCopyLimit(deckRule, card, availableQuantity, requestedQuantity);
             Faction selectedFaction = selectedFactionsById.get(card.getFaction().getId());
             if (selectedFaction == null) {
                 throw new IllegalArgumentException(
@@ -558,7 +598,7 @@ public class DeckService {
     private void validateCopyLimit(
             DeckRule deckRule,
             Card card,
-            int ownedQuantity,
+            int availableQuantity,
             int requestedQuantity
     ) {
         // The stricter limit between the general deck rule and the card-specific rule applies.
@@ -574,10 +614,11 @@ public class DeckService {
                             + " times in this deck."
             );
         }
-        if (requestedQuantity > ownedQuantity) {
-        // This check applies only to this deck: copies used in other decks are not deducted.
+        if (requestedQuantity > availableQuantity) {
+        // This check applies only to this deck: copies used in other decks are not deducted,
+        // while copies reserved for a pending trade remain unavailable.
             throw new ResourceConflictException(
-                    "The user does not own enough copies of card " + card.getId() + "."
+                    "The user does not have enough available copies of card " + card.getId() + "."
             );
         }
     }

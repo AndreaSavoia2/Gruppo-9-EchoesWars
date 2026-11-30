@@ -5,8 +5,10 @@ import it.echoeswar.management.common.exception.ResourceNotFoundException;
 import it.echoeswar.management.security.userdetails.CustomUserDetails;
 import it.echoeswar.management.social.entity.Friendship;
 import it.echoeswar.management.social.enumerated.FriendshipStatus;
+import it.echoeswar.management.social.enumerated.TradeStatus;
 import it.echoeswar.management.social.payload.response.FriendshipRequestResponse;
 import it.echoeswar.management.social.repository.FriendshipRepository;
+import it.echoeswar.management.social.repository.TradeRepository;
 import it.echoeswar.management.user.entity.User;
 import it.echoeswar.management.user.enumerated.AccountStatus;
 import it.echoeswar.management.user.repository.UserRepository;
@@ -28,6 +30,7 @@ import java.util.UUID;
 public class FriendshipService {
 
     private final FriendshipRepository friendshipRepository;
+    private final TradeRepository tradeRepository;
     private final UserRepository userRepository;
 
     /**
@@ -254,6 +257,48 @@ public class FriendshipService {
         friendship.setStatus(FriendshipStatus.REMOVED);
         friendship.setRemovedAt(LocalDateTime.now());
         return FriendshipRequestResponse.from(friendship, recipient);
+    }
+
+    /**
+     * Removes an accepted friendship for either participant.
+     *
+     * <p>The relationship is retained with the {@link FriendshipStatus#REMOVED} status because
+     * trade history references it. A pending trade must be cancelled, rejected, or expired before
+     * the friendship can be removed so that neither participant is left with a blocked exchange.</p>
+     *
+     * @param customUserDetails details of the authenticated friendship participant
+     * @param friendshipId identifier of the accepted friendship to remove
+     * @return the removed friendship representation
+     */
+    @Transactional
+    public FriendshipRequestResponse removeFriendship(
+            CustomUserDetails customUserDetails,
+            Long friendshipId
+    ) {
+        Friendship friendship = friendshipRepository.findByIdForUpdate(friendshipId)
+                .orElseThrow(() -> new ResourceNotFoundException("Friendship", "id", friendshipId));
+
+        UUID authenticatedUserId = customUserDetails.getId();
+        boolean isParticipant = friendship.getFirstUser().getId().equals(authenticatedUserId)
+                || friendship.getSecondUser().getId().equals(authenticatedUserId);
+        if (!isParticipant) {
+            throw new AccessDeniedException("Only a friendship participant can remove it.");
+        }
+        if (friendship.getStatus() != FriendshipStatus.ACCEPTED) {
+            throw new ResourceConflictException("Only an accepted friendship can be removed.");
+        }
+
+        // The friendship row is already locked. Trade creation and acceptance acquire the same
+        // lock before proceeding, so no new pending proposal can pass this check concurrently.
+        if (tradeRepository.existsByFriendship_IdAndStatus(friendship.getId(), TradeStatus.PENDING)) {
+            throw new ResourceConflictException(
+                    "Cannot remove a friendship while a trade proposal is pending."
+            );
+        }
+
+        friendship.setStatus(FriendshipStatus.REMOVED);
+        friendship.setRemovedAt(LocalDateTime.now());
+        return FriendshipRequestResponse.from(friendship, recipientOf(friendship));
     }
 
     /**

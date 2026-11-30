@@ -31,6 +31,40 @@ public interface FriendshipRepository extends JpaRepository<Friendship, Long> {
     );
 
     /**
+     * Loads the accepted friendship for a canonical user pair and locks it while a trade
+     * revalidates the relationship. The lock serializes a trade transition with friendship
+     * removal or another friendship state transition.
+     */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+            select friendship
+            from Friendship friendship
+            where friendship.firstUser.id = :canonicalFirstUserId
+              and friendship.secondUser.id = :canonicalSecondUserId
+              and friendship.status = :status
+            """)
+    Optional<Friendship> findByFirstUserIdAndSecondUserIdAndStatusForUpdate(
+            @Param("canonicalFirstUserId") UUID canonicalFirstUserId,
+            @Param("canonicalSecondUserId") UUID canonicalSecondUserId,
+            @Param("status") FriendshipStatus status
+    );
+
+    /**
+     * Locks only the friendship row while an accepted relationship is removed.
+     *
+     * <p>The participants are intentionally left lazy here. Trade creation and acceptance lock
+     * users before they lock the friendship, so locking joined user rows here could invert that
+     * order and create a deadlock.</p>
+     */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+            select friendship
+            from Friendship friendship
+            where friendship.id = :friendshipId
+            """)
+    Optional<Friendship> findByIdForUpdate(@Param("friendshipId") Long friendshipId);
+
+    /**
      * Loads and locks a friendship together with the users required to process a request transition.
      *
      * @param friendshipId identifier of the friendship to lock

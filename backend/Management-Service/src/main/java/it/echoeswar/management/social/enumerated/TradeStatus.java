@@ -7,8 +7,8 @@ package it.echoeswar.management.social.enumerated;
  */
 public enum TradeStatus {
 
-    /** Trade is awaiting the actions required to complete it. */
-    OPEN,
+    /** Trade is awaiting the recipient's decision and the atomic card exchange. */
+    PENDING,
 
     /** Trade completed and its card exchange was applied. */
     COMPLETED,

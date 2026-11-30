@@ -4,6 +4,8 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import it.echoeswar.management.common.utils.FormatterString;
 import it.echoeswar.management.deck.entity.Deck;
 import it.echoeswar.management.deck.enumerated.DeckStatus;
+import it.echoeswar.management.deck.enumerated.DeckType;
+import it.echoeswar.management.deck.enumerated.StarterDeckCode;
 
 import java.util.List;
 
@@ -27,6 +29,16 @@ public record DeckSummaryResponse(
         @Schema(description = "Deck lifecycle state.", example = "READY")
         DeckStatus status,
 
+        @Schema(description = "Whether this deck is custom-built or a selected starter deck.", example = "CUSTOM")
+        DeckType deckType,
+
+        @Schema(
+                description = "Official starter code when deckType is STARTER.",
+                example = "VARKHUN",
+                nullable = true
+        )
+        StarterDeckCode starterCode,
+
         @Schema(
                 description = "The factions explicitly associated with the deck, including their Italian and English names."
         )
@@ -43,7 +55,19 @@ public record DeckSummaryResponse(
             String name,
             DeckStatus status
     ) {
-        this(id, name, status, List.of());
+        this(id, name, status, DeckType.CUSTOM, null, List.of());
+    }
+
+    /**
+     * Preserves backward compatibility for existing callers that supply loaded factions.
+     */
+    public DeckSummaryResponse(
+            long id,
+            String name,
+            DeckStatus status,
+            List<DeckFactionResponse> factions
+    ) {
+        this(id, name, status, DeckType.CUSTOM, null, factions);
     }
 
     /**
@@ -61,6 +85,8 @@ public record DeckSummaryResponse(
                 deck.getId(),
                 FormatterString.capitalizeFirstLetter(deck.getName()),
                 deck.getStatus(),
+                deck.getDeckType(),
+                deck.getStarterCode(),
                 List.copyOf(factions)
         );
     }
