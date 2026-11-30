@@ -1,53 +1,493 @@
 {
-  "matchId": "real-decks-001",
-  "rulesVersion": "1.0",
-  "seed": 123456,
+  "challengeId": "real-decks-001",
+  "rulesVersion": "1",
+  "rules": {
+    "id": 1,
+    "version": 1,
+    "initialLife": 20,
+    "maxRounds": 100,
+    "isActive": true
+  },
+  "cardDefinitions": [
+    {
+      "cardCode": "DOM01",
+      "attack": 5,
+      "defense": 4,
+      "cost": 3,
+      "echoCode": "DOMINION",
+      "schoolCode": "WARRIOR",
+      "effect": null
+    },
+    {
+      "cardCode": "DOM02",
+      "attack": 3,
+      "defense": 3,
+      "cost": 3,
+      "echoCode": "DOMINION",
+      "schoolCode": "WARRIOR",
+      "effect": "RESISTANCE"
+    },
+    {
+      "cardCode": "DOM03",
+      "attack": 5,
+      "defense": 4,
+      "cost": 3,
+      "echoCode": "DOMINION",
+      "schoolCode": "WARRIOR",
+      "effect": "DUELIST"
+    },
+    {
+      "cardCode": "DOM04",
+      "attack": 4,
+      "defense": 6,
+      "cost": 4,
+      "echoCode": "DOMINION",
+      "schoolCode": "WARRIOR",
+      "effect": "GUARDIAN"
+    },
+    {
+      "cardCode": "DOM05",
+      "attack": 6,
+      "defense": 4,
+      "cost": 4,
+      "echoCode": "DOMINION",
+      "schoolCode": "WARRIOR",
+      "effect": "FURY"
+    },
+    {
+      "cardCode": "DOM06",
+      "attack": 7,
+      "defense": 4,
+      "cost": 5,
+      "echoCode": "DOMINION",
+      "schoolCode": "WARRIOR",
+      "effect": "PIERCING"
+    },
+    {
+      "cardCode": "DOM07",
+      "attack": 6,
+      "defense": 6,
+      "cost": 6,
+      "echoCode": "DOMINION",
+      "schoolCode": "WARRIOR",
+      "effect": "ASSAULT"
+    },
+    {
+      "cardCode": "DOM08",
+      "attack": 7,
+      "defense": 5,
+      "cost": 6,
+      "echoCode": "DOMINION",
+      "schoolCode": "WARRIOR",
+      "effect": "GUARDIAN"
+    },
+    {
+      "cardCode": "DOM09",
+      "attack": 4,
+      "defense": 4,
+      "cost": 3,
+      "echoCode": "DOMINION",
+      "schoolCode": "MAGE",
+      "effect": "ARCANE_PREPARATION"
+    },
+    {
+      "cardCode": "DOM10",
+      "attack": 4,
+      "defense": 5,
+      "cost": 4,
+      "echoCode": "DOMINION",
+      "schoolCode": "MAGE",
+      "effect": "CURSE"
+    },
+    {
+      "cardCode": "DOM11",
+      "attack": 5,
+      "defense": 3,
+      "cost": 3,
+      "echoCode": "DOMINION",
+      "schoolCode": "ROGUE",
+      "effect": "ASSAULT"
+    },
+    {
+      "cardCode": "DOM12",
+      "attack": 6,
+      "defense": 3,
+      "cost": 4,
+      "echoCode": "DOMINION",
+      "schoolCode": "ROGUE",
+      "effect": "AMBUSH"
+    },
+    {
+      "cardCode": "SAP01",
+      "attack": 4,
+      "defense": 4,
+      "cost": 3,
+      "echoCode": "WISDOM",
+      "schoolCode": "MAGE",
+      "effect": null
+    },
+    {
+      "cardCode": "SAP02",
+      "attack": 3,
+      "defense": 8,
+      "cost": 4,
+      "echoCode": "WISDOM",
+      "schoolCode": "MAGE",
+      "effect": "ANALYSIS"
+    },
+    {
+      "cardCode": "SAP03",
+      "attack": 4,
+      "defense": 8,
+      "cost": 5,
+      "echoCode": "WISDOM",
+      "schoolCode": "MAGE",
+      "effect": "MEMORY"
+    },
+    {
+      "cardCode": "SAP04",
+      "attack": 4,
+      "defense": 4,
+      "cost": 3,
+      "echoCode": "WISDOM",
+      "schoolCode": "MAGE",
+      "effect": null
+    },
+    {
+      "cardCode": "SAP05",
+      "attack": 5,
+      "defense": 7,
+      "cost": 5,
+      "echoCode": "WISDOM",
+      "schoolCode": "MAGE",
+      "effect": "HEALING"
+    },
+    {
+      "cardCode": "SAP06",
+      "attack": 5,
+      "defense": 4,
+      "cost": 4,
+      "echoCode": "WISDOM",
+      "schoolCode": "MAGE",
+      "effect": "REFLECT"
+    },
+    {
+      "cardCode": "SAP07",
+      "attack": 6,
+      "defense": 5,
+      "cost": 6,
+      "echoCode": "WISDOM",
+      "schoolCode": "MAGE",
+      "effect": "CURSE"
+    },
+    {
+      "cardCode": "SAP08",
+      "attack": 5,
+      "defense": 7,
+      "cost": 6,
+      "echoCode": "WISDOM",
+      "schoolCode": "MAGE",
+      "effect": "ASSAULT"
+    },
+    {
+      "cardCode": "SAP09",
+      "attack": 4,
+      "defense": 3,
+      "cost": 3,
+      "echoCode": "WISDOM",
+      "schoolCode": "WARRIOR",
+      "effect": "DISCIPLINE"
+    },
+    {
+      "cardCode": "SAP10",
+      "attack": 4,
+      "defense": 6,
+      "cost": 4,
+      "echoCode": "WISDOM",
+      "schoolCode": "WARRIOR",
+      "effect": "GUARDIAN"
+    },
+    {
+      "cardCode": "SAP11",
+      "attack": 5,
+      "defense": 2,
+      "cost": 3,
+      "echoCode": "WISDOM",
+      "schoolCode": "ROGUE",
+      "effect": "OPPORTUNIST"
+    },
+    {
+      "cardCode": "SAP12",
+      "attack": 5,
+      "defense": 4,
+      "cost": 3,
+      "echoCode": "WISDOM",
+      "schoolCode": "ROGUE",
+      "effect": null
+    },
+    {
+      "cardCode": "OBL01",
+      "attack": 3,
+      "defense": 4,
+      "cost": 3,
+      "echoCode": "OBLIVION",
+      "schoolCode": "ROGUE",
+      "effect": "SACRIFICE"
+    },
+    {
+      "cardCode": "OBL02",
+      "attack": 4,
+      "defense": 4,
+      "cost": 3,
+      "echoCode": "OBLIVION",
+      "schoolCode": "ROGUE",
+      "effect": null
+    },
+    {
+      "cardCode": "OBL03",
+      "attack": 3,
+      "defense": 5,
+      "cost": 3,
+      "echoCode": "OBLIVION",
+      "schoolCode": "ROGUE",
+      "effect": "MEMORY"
+    },
+    {
+      "cardCode": "OBL04",
+      "attack": 4,
+      "defense": 4,
+      "cost": 3,
+      "echoCode": "OBLIVION",
+      "schoolCode": "ROGUE",
+      "effect": "OPPORTUNIST"
+    },
+    {
+      "cardCode": "OBL05",
+      "attack": 3,
+      "defense": 4,
+      "cost": 3,
+      "echoCode": "OBLIVION",
+      "schoolCode": "MAGE",
+      "effect": "CURSE"
+    },
+    {
+      "cardCode": "OBL06",
+      "attack": 5,
+      "defense": 6,
+      "cost": 4,
+      "echoCode": "OBLIVION",
+      "schoolCode": "MAGE",
+      "effect": "SACRIFICE"
+    },
+    {
+      "cardCode": "OBL07",
+      "attack": 5,
+      "defense": 4,
+      "cost": 3,
+      "echoCode": "OBLIVION",
+      "schoolCode": "MAGE",
+      "effect": "DRAIN"
+    },
+    {
+      "cardCode": "OBL08",
+      "attack": 5,
+      "defense": 4,
+      "cost": 4,
+      "echoCode": "OBLIVION",
+      "schoolCode": "MAGE",
+      "effect": "REFLECT"
+    },
+    {
+      "cardCode": "OBL09",
+      "attack": 3,
+      "defense": 4,
+      "cost": 3,
+      "echoCode": "OBLIVION",
+      "schoolCode": "WARRIOR",
+      "effect": "RESISTANCE"
+    },
+    {
+      "cardCode": "OBL10",
+      "attack": 5,
+      "defense": 5,
+      "cost": 4,
+      "echoCode": "OBLIVION",
+      "schoolCode": "WARRIOR",
+      "effect": "FURY"
+    },
+    {
+      "cardCode": "OBL11",
+      "attack": 6,
+      "defense": 4,
+      "cost": 4,
+      "echoCode": "OBLIVION",
+      "schoolCode": "WARRIOR",
+      "effect": "BERSERKER"
+    },
+    {
+      "cardCode": "OBL12",
+      "attack": 4,
+      "defense": 5,
+      "cost": 4,
+      "echoCode": "OBLIVION",
+      "schoolCode": "WARRIOR",
+      "effect": "GUARDIAN"
+    },
+    {
+      "cardCode": "ING01",
+      "attack": 3,
+      "defense": 4,
+      "cost": 2,
+      "echoCode": "DECEPTION",
+      "schoolCode": "ROGUE",
+      "effect": null
+    },
+    {
+      "cardCode": "ING02",
+      "attack": 4,
+      "defense": 4,
+      "cost": 3,
+      "echoCode": "DECEPTION",
+      "schoolCode": "ROGUE",
+      "effect": null
+    },
+    {
+      "cardCode": "ING03",
+      "attack": 3,
+      "defense": 5,
+      "cost": 3,
+      "echoCode": "DECEPTION",
+      "schoolCode": "ROGUE",
+      "effect": "OPPORTUNIST"
+    },
+    {
+      "cardCode": "ING04",
+      "attack": 5,
+      "defense": 5,
+      "cost": 4,
+      "echoCode": "DECEPTION",
+      "schoolCode": "ROGUE",
+      "effect": "DRAIN"
+    },
+    {
+      "cardCode": "ING05",
+      "attack": 4,
+      "defense": 5,
+      "cost": 3,
+      "echoCode": "DECEPTION",
+      "schoolCode": "ROGUE",
+      "effect": null
+    },
+    {
+      "cardCode": "ING06",
+      "attack": 5,
+      "defense": 3,
+      "cost": 3,
+      "echoCode": "DECEPTION",
+      "schoolCode": "ROGUE",
+      "effect": "DRAIN"
+    },
+    {
+      "cardCode": "ING07",
+      "attack": 6,
+      "defense": 6,
+      "cost": 5,
+      "echoCode": "DECEPTION",
+      "schoolCode": "ROGUE",
+      "effect": "PIERCING"
+    },
+    {
+      "cardCode": "ING08",
+      "attack": 5,
+      "defense": 6,
+      "cost": 5,
+      "echoCode": "DECEPTION",
+      "schoolCode": "ROGUE",
+      "effect": "REFLECT"
+    },
+    {
+      "cardCode": "ING09",
+      "attack": 4,
+      "defense": 4,
+      "cost": 3,
+      "echoCode": "DECEPTION",
+      "schoolCode": "MAGE",
+      "effect": "ANALYSIS"
+    },
+    {
+      "cardCode": "ING10",
+      "attack": 4,
+      "defense": 5,
+      "cost": 4,
+      "echoCode": "DECEPTION",
+      "schoolCode": "MAGE",
+      "effect": "CURSE"
+    },
+    {
+      "cardCode": "ING11",
+      "attack": 3,
+      "defense": 4,
+      "cost": 3,
+      "echoCode": "DECEPTION",
+      "schoolCode": "WARRIOR",
+      "effect": "DUELIST"
+    },
+    {
+      "cardCode": "ING12",
+      "attack": 5,
+      "defense": 7,
+      "cost": 6,
+      "echoCode": "DECEPTION",
+      "schoolCode": "WARRIOR",
+      "effect": "ASSAULT"
+    }
+  ],
   "players": [
     {
       "playerId": "player-1",
       "deck": [
         {
-          "cardId": "DOM01",
+          "cardCode": "DOM01",
           "quantity": 3
         },
         {
-          "cardId": "DOM02",
+          "cardCode": "DOM02",
           "quantity": 3
         },
         {
-          "cardId": "DOM03",
+          "cardCode": "DOM03",
           "quantity": 3
         },
         {
-          "cardId": "DOM04",
+          "cardCode": "DOM04",
           "quantity": 2
         },
         {
-          "cardId": "DOM05",
+          "cardCode": "DOM05",
           "quantity": 1
         },
         {
-          "cardId": "DOM09",
+          "cardCode": "DOM09",
           "quantity": 3
         },
         {
-          "cardId": "DOM11",
+          "cardCode": "DOM11",
           "quantity": 3
         },
         {
-          "cardId": "ING01",
+          "cardCode": "ING01",
           "quantity": 3
         },
         {
-          "cardId": "ING03",
+          "cardCode": "ING03",
           "quantity": 3
         },
         {
-          "cardId": "ING09",
+          "cardCode": "ING09",
           "quantity": 3
         },
         {
-          "cardId": "ING11",
+          "cardCode": "ING11",
           "quantity": 3
         }
       ]
@@ -56,263 +496,55 @@
       "playerId": "player-2",
       "deck": [
         {
-          "cardId": "SAP01",
+          "cardCode": "SAP01",
           "quantity": 3
         },
         {
-          "cardId": "SAP02",
+          "cardCode": "SAP02",
           "quantity": 1
         },
         {
-          "cardId": "SAP04",
+          "cardCode": "SAP04",
           "quantity": 3
         },
         {
-          "cardId": "SAP06",
+          "cardCode": "SAP06",
           "quantity": 2
         },
         {
-          "cardId": "SAP09",
+          "cardCode": "SAP09",
           "quantity": 3
         },
         {
-          "cardId": "SAP11",
+          "cardCode": "SAP11",
           "quantity": 3
         },
         {
-          "cardId": "OBL01",
+          "cardCode": "OBL01",
           "quantity": 3
         },
         {
-          "cardId": "OBL03",
+          "cardCode": "OBL03",
           "quantity": 3
         },
         {
-          "cardId": "OBL05",
+          "cardCode": "OBL05",
           "quantity": 3
         },
         {
-          "cardId": "OBL07",
+          "cardCode": "OBL07",
           "quantity": 1
         },
         {
-          "cardId": "OBL09",
+          "cardCode": "OBL09",
           "quantity": 3
         },
         {
-          "cardId": "OBL11",
+          "cardCode": "OBL11",
           "quantity": 2
         }
       ]
     }
   ],
-  "cardDefinitions": [
-    {
-      "cardId": "DOM01",
-      "attack": 5,
-      "defense": 4,
-      "cost": 3,
-      "school": "GUERRIERI",
-      "echo": "DOMINIO",
-      "effect": "NONE"
-    },
-    {
-      "cardId": "DOM02",
-      "attack": 3,
-      "defense": 3,
-      "cost": 3,
-      "school": "GUERRIERI",
-      "echo": "DOMINIO",
-      "effect": "RESISTENZA"
-    },
-    {
-      "cardId": "DOM03",
-      "attack": 5,
-      "defense": 4,
-      "cost": 3,
-      "school": "GUERRIERI",
-      "echo": "DOMINIO",
-      "effect": "DUELLANTE"
-    },
-    {
-      "cardId": "DOM04",
-      "attack": 4,
-      "defense": 6,
-      "cost": 4,
-      "school": "GUERRIERI",
-      "echo": "DOMINIO",
-      "effect": "GUARDIANO"
-    },
-    {
-      "cardId": "DOM05",
-      "attack": 6,
-      "defense": 4,
-      "cost": 4,
-      "school": "GUERRIERI",
-      "echo": "DOMINIO",
-      "effect": "FURIA"
-    },
-    {
-      "cardId": "DOM09",
-      "attack": 4,
-      "defense": 4,
-      "cost": 3,
-      "school": "MAGHI",
-      "echo": "DOMINIO",
-      "effect": "PREPARAZIONE_ARCANA"
-    },
-    {
-      "cardId": "DOM11",
-      "attack": 5,
-      "defense": 3,
-      "cost": 3,
-      "school": "FURFANTI",
-      "echo": "DOMINIO",
-      "effect": "ASSALTO"
-    },
-    {
-      "cardId": "ING01",
-      "attack": 3,
-      "defense": 4,
-      "cost": 2,
-      "school": "FURFANTI",
-      "echo": "INGANNO",
-      "effect": "NONE"
-    },
-    {
-      "cardId": "ING03",
-      "attack": 3,
-      "defense": 5,
-      "cost": 3,
-      "school": "FURFANTI",
-      "echo": "INGANNO",
-      "effect": "OPPORTUNISTA"
-    },
-    {
-      "cardId": "ING09",
-      "attack": 4,
-      "defense": 4,
-      "cost": 3,
-      "school": "MAGHI",
-      "echo": "INGANNO",
-      "effect": "ANALISI"
-    },
-    {
-      "cardId": "ING11",
-      "attack": 3,
-      "defense": 4,
-      "cost": 3,
-      "school": "GUERRIERI",
-      "echo": "INGANNO",
-      "effect": "DUELLANTE"
-    },
-    {
-      "cardId": "SAP01",
-      "attack": 4,
-      "defense": 4,
-      "cost": 3,
-      "school": "MAGHI",
-      "echo": "SAPIENZA",
-      "effect": "NONE"
-    },
-    {
-      "cardId": "SAP02",
-      "attack": 3,
-      "defense": 8,
-      "cost": 4,
-      "school": "MAGHI",
-      "echo": "SAPIENZA",
-      "effect": "ANALISI"
-    },
-    {
-      "cardId": "SAP04",
-      "attack": 4,
-      "defense": 4,
-      "cost": 3,
-      "school": "MAGHI",
-      "echo": "SAPIENZA",
-      "effect": "NONE"
-    },
-    {
-      "cardId": "SAP06",
-      "attack": 5,
-      "defense": 4,
-      "cost": 4,
-      "school": "MAGHI",
-      "echo": "SAPIENZA",
-      "effect": "RIFLESSO"
-    },
-    {
-      "cardId": "SAP09",
-      "attack": 4,
-      "defense": 3,
-      "cost": 3,
-      "school": "GUERRIERI",
-      "echo": "SAPIENZA",
-      "effect": "DISCIPLINA"
-    },
-    {
-      "cardId": "SAP11",
-      "attack": 5,
-      "defense": 2,
-      "cost": 3,
-      "school": "FURFANTI",
-      "echo": "SAPIENZA",
-      "effect": "OPPORTUNISTA"
-    },
-    {
-      "cardId": "OBL01",
-      "attack": 3,
-      "defense": 4,
-      "cost": 3,
-      "school": "FURFANTI",
-      "echo": "OBLIO",
-      "effect": "SACRIFICIO"
-    },
-    {
-      "cardId": "OBL03",
-      "attack": 3,
-      "defense": 5,
-      "cost": 3,
-      "school": "FURFANTI",
-      "echo": "OBLIO",
-      "effect": "MEMORIA"
-    },
-    {
-      "cardId": "OBL05",
-      "attack": 3,
-      "defense": 4,
-      "cost": 3,
-      "school": "MAGHI",
-      "echo": "OBLIO",
-      "effect": "MALEDIZIONE"
-    },
-    {
-      "cardId": "OBL07",
-      "attack": 5,
-      "defense": 4,
-      "cost": 3,
-      "school": "MAGHI",
-      "echo": "OBLIO",
-      "effect": "DRENAGGIO"
-    },
-    {
-      "cardId": "OBL09",
-      "attack": 3,
-      "defense": 4,
-      "cost": 3,
-      "school": "GUERRIERI",
-      "echo": "OBLIO",
-      "effect": "RESISTENZA"
-    },
-    {
-      "cardId": "OBL11",
-      "attack": 6,
-      "defense": 4,
-      "cost": 4,
-      "school": "GUERRIERI",
-      "echo": "OBLIO",
-      "effect": "BERSERKER"
-    }
-  ]
+  "seed": 123456789
 }

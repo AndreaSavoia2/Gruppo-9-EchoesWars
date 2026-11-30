@@ -18,14 +18,14 @@ class MatchJsonContractTest {
     private JsonNode validInput() throws Exception {
         return mapper.readTree("""
             {
-              "matchId":"contract-test", "seed":42, "rulesVersion":"1.3",
+              "challengeId":"contract-test", "seed":42, "rulesVersion":"1.3", "rules":{"initialLife":10,"maxRounds":100},
               "cardDefinitions":[
-                {"cardId":"A","attack":3,"defense":5,"cost":1,"echo":"DOMINIO","school":"GUERRIERI","effect":"NONE"},
-                {"cardId":"B","attack":2,"defense":6,"cost":1,"echo":"SAPIENZA","school":"MAGHI","effect":"NONE"}
+                {"cardCode":"A","attack":3,"defense":5,"cost":1,"echoCode":"DOMINIO","schoolCode":"GUERRIERI","effect":"NONE"},
+                {"cardCode":"B","attack":2,"defense":6,"cost":1,"echoCode":"SAPIENZA","schoolCode":"MAGHI","effect":"NONE"}
               ],
               "players":[
-                {"playerId":"p1","deck":[{"cardId":"A","quantity":3}]},
-                {"playerId":"p2","deck":[{"cardId":"B","quantity":3}]}
+                {"playerId":"p1","deck":[{"cardCode":"A","quantity":3}]},
+                {"playerId":"p2","deck":[{"cardCode":"B","quantity":3}]}
               ]
             }
             """);
@@ -37,7 +37,7 @@ class MatchJsonContractTest {
         game.play();
         MatchResult result = game.getMatchResult();
         JsonNode output = mapper.valueToTree(result);
-        assertEquals("contract-test", output.get("matchId").asText());
+        assertEquals("contract-test", output.get("challengeId").asText());
         assertTrue(output.has("replay"));
 
         Replay replay = mapper.treeToValue(output.get("replay"), Replay.class);
@@ -54,9 +54,9 @@ class MatchJsonContractTest {
     @Test
     void shouldRejectMissingAndInvalidInputFields() throws Exception {
         JsonNode missingMatchId = validInput();
-        ((com.fasterxml.jackson.databind.node.ObjectNode) missingMatchId).remove("matchId");
+        ((com.fasterxml.jackson.databind.node.ObjectNode) missingMatchId).remove("challengeId");
         assertTrue(assertThrows(IllegalArgumentException.class,
-                () -> factory.create(missingMatchId)).getMessage().contains("matchId"));
+                () -> factory.create(missingMatchId)).getMessage().contains("challengeId"));
 
         JsonNode invalidSeed = validInput();
         ((com.fasterxml.jackson.databind.node.ObjectNode) invalidSeed).put("seed", "wrong");
@@ -73,5 +73,30 @@ class MatchJsonContractTest {
         ((com.fasterxml.jackson.databind.node.ObjectNode) invalidDefinitions).remove("cardDefinitions");
         assertTrue(assertThrows(IllegalArgumentException.class,
                 () -> factory.create(invalidDefinitions)).getMessage().contains("cardDefinitions"));
+    }
+    @Test
+    void shouldUseDynamicRulesAndReturnCompletedDraw() throws Exception {
+        var input = (com.fasterxml.jackson.databind.node.ObjectNode) validInput();
+        input.put("seed", Long.MAX_VALUE);
+        input.putObject("rules").put("initialLife", 20).put("maxRounds", 1);
+        var card = (com.fasterxml.jackson.databind.node.ObjectNode) input.path("cardDefinitions").get(0);
+        card.put("echoCode", "DOMINION").put("schoolCode", "WARRIOR").putNull("effect");
+        var second = (com.fasterxml.jackson.databind.node.ObjectNode) input.path("cardDefinitions").get(1);
+        second.put("echoCode", "WISDOM").put("schoolCode", "MAGE").put("effect", "ASSAULT");
+        Game game = factory.create(input);
+        game.play();
+        JsonNode output = mapper.valueToTree(game.getMatchResult());
+        assertEquals("COMPLETED", output.path("status").asText());
+        assertEquals("DRAW", output.path("result").asText());
+        assertTrue(output.path("winnerUserId").isNull());
+        assertEquals(1, output.path("totalRounds").asInt());
+        assertEquals("1.1.0", output.path("engineVersion").asText());
+        assertEquals(20, output.path("replay").path("players").get(0).path("initialLife").asInt());
+        assertTrue(output.path("replay").has("finalState"));
+        assertFalse(output.has("matchId"));
+        assertFalse(output.has("currentLife"));
+        Game repeated = factory.create(input);
+        repeated.play();
+        assertEquals(output, mapper.valueToTree(repeated.getMatchResult()));
     }
 }
