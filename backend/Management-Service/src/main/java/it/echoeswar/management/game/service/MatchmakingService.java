@@ -120,7 +120,6 @@ public class MatchmakingService {
         // Capture the current MMR once. Later rating changes must not reorder this queued search.
         PlayerRating playerRating = playerRatingRepository.findById(userId)
                 .orElseGet(() -> playerRatingRepository.save(PlayerRating.builder()
-                        .userId(userId)
                         .user(user)
                         .mmr(matchmakingProperties.getInitialMmr())
                         .build()));

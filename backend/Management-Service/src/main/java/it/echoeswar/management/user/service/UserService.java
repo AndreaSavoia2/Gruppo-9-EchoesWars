@@ -92,8 +92,8 @@ public class UserService {
             creditWalletRepository.saveAndFlush(CreditWallet.builder()
                     .user(savedUser)
                     .build());
+            // @MapsId copies the saved user's identifier when the new rating is persisted.
             playerRatingRepository.saveAndFlush(PlayerRating.builder()
-                    .userId(savedUser.getId())
                     .user(savedUser)
                     .mmr(matchmakingProperties.getInitialMmr())
                     .build());

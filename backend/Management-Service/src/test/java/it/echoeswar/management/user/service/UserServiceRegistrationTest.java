@@ -26,6 +26,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -95,7 +96,7 @@ class UserServiceRegistrationTest {
         verify(playerRatingRepository).saveAndFlush(playerRatingCaptor.capture());
         PlayerRating playerRating = playerRatingCaptor.getValue();
         assertEquals(USER_ID, response.id());
-        assertEquals(USER_ID, playerRating.getUserId());
+        assertNull(playerRating.getUserId());
         assertEquals(USER_ID, playerRating.getUser().getId());
         assertEquals(INITIAL_MMR, playerRating.getMmr());
     }
