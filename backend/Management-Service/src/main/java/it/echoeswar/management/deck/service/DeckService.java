@@ -33,10 +33,11 @@ import it.echoeswar.management.deck.repository.DeckCardRepository;
 import it.echoeswar.management.deck.repository.DeckFactionRepository;
 import it.echoeswar.management.deck.repository.DeckRepository;
 import it.echoeswar.management.deck.repository.DeckRuleRepository;
+import it.echoeswar.management.mission.service.MissionService;
 import it.echoeswar.management.security.userdetails.CustomUserDetails;
 import it.echoeswar.management.user.entity.User;
 import it.echoeswar.management.user.repository.UserRepository;
-import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -57,7 +58,6 @@ import java.util.UUID;
  * saves the faction and card relationships.</p>
  */
 @Service
-@RequiredArgsConstructor
 public class DeckService {
 
     private static final int MAX_ACTIVE_DECKS_PER_USER = 20;
@@ -74,6 +74,50 @@ public class DeckService {
     private final UserCardRepository userCardRepository;
     private final FactionRepository factionRepository;
     private final UserRepository userRepository;
+    private final MissionService missionService;
+
+    @Autowired
+    public DeckService(
+            DeckRepository deckRepository,
+            DeckRuleRepository deckRuleRepository,
+            DeckCardRepository deckCardRepository,
+            DeckFactionRepository deckFactionRepository,
+            UserCardRepository userCardRepository,
+            FactionRepository factionRepository,
+            UserRepository userRepository,
+            MissionService missionService
+    ) {
+        this.deckRepository = deckRepository;
+        this.deckRuleRepository = deckRuleRepository;
+        this.deckCardRepository = deckCardRepository;
+        this.deckFactionRepository = deckFactionRepository;
+        this.userCardRepository = userCardRepository;
+        this.factionRepository = factionRepository;
+        this.userRepository = userRepository;
+        this.missionService = missionService;
+    }
+
+    /** Backward-compatible constructor used by non-Spring callers that do not track missions. */
+    public DeckService(
+            DeckRepository deckRepository,
+            DeckRuleRepository deckRuleRepository,
+            DeckCardRepository deckCardRepository,
+            DeckFactionRepository deckFactionRepository,
+            UserCardRepository userCardRepository,
+            FactionRepository factionRepository,
+            UserRepository userRepository
+    ) {
+        this(
+                deckRepository,
+                deckRuleRepository,
+                deckCardRepository,
+                deckFactionRepository,
+                userCardRepository,
+                factionRepository,
+                userRepository,
+                null
+        );
+    }
 
     /**
      * Lists non-deleted decks owned by the authenticated user.
@@ -252,6 +296,12 @@ public class DeckService {
 
         // Create one deck_cards row for each distinct card with its validated quantity.
         saveDeckCards(deck, composition);
+
+        // The deck is valid only after both association sets have been persisted. Disabled or
+        // starter rows never contribute to the custom-deck mission.
+        if (missionService != null && deck.getDeckType() == DeckType.CUSTOM) {
+            missionService.recordValidCustomDeckCreated(userId);
+        }
 
         // The response returns the selected factions and the quantities actually saved.
         return buildDeckResponse(deck, deckRule, composition);

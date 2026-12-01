@@ -77,5 +77,5 @@ storage:
     access-key: ${STORAGE_S3_ACCESS_KEY}
     secret-key: ${STORAGE_S3_SECRET_KEY}
     bucket: ${STORAGE_S3_BUCKET:echoeswar-images}
-    public-base-url: ${STORAGE_PUBLIC_BASE_URL:http://localhost:3902}
+    public-base-url: ${STORAGE_PUBLIC_BASE_URL:http://echoeswar-images.web.garage.localhost:3902}
     max-file-size: ${STORAGE_MAX_FILE_SIZE:5242880}

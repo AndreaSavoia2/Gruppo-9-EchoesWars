@@ -4,6 +4,9 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import io.swagger.v3.oas.annotations.media.Schema;
 import it.echoeswar.management.catalog.entity.Card;
 import it.echoeswar.management.catalog.entity.Effect;
+import it.echoeswar.management.catalog.entity.Faction;
+import it.echoeswar.management.catalog.entity.School;
+import it.echoeswar.management.catalog.entity.Tier;
 import it.echoeswar.management.collection.entity.UserCard;
 import it.echoeswar.management.common.utils.FormatterString;
 import lombok.Builder;
@@ -24,21 +27,33 @@ import lombok.Builder;
  * @param attack         attack value of the card
  * @param defense        defense value of the card
  * @param cost           cost required to play the card
- * @param artUrl         URL of the card artwork
- * @param frameImageUrl  URL of the frame image associated with the card tier
+ * @param illustrationUrl URL of the card illustration
+ * @param frameMaskUrl    URL of the mask overlay associated with the card tier
+ * @param frameUrl        URL of the frame associated with the card tier
  * @param echoesId       identifier of the faction the card belongs to
+ * @param echoesCode     faction code
+ * @param echoesColor    faction color in hexadecimal notation
+ * @param echoesIconDeskUrl URL of the faction icon for desktop layouts
+ * @param echoesIconMobileUrl URL of the faction icon for mobile layouts
  * @param echoesNameIt   faction name in Italian
  * @param echoesNameEn   faction name in English
  * @param schoolId       identifier of the school the card belongs to
+ * @param schoolCode     school code
+ * @param schoolIconDeskUrl URL of the school icon for desktop layouts
+ * @param schoolIconMobileUrl URL of the school icon for mobile layouts
  * @param schoolNameIt   school name in Italian
  * @param schoolNameEn   school name in English
  * @param tierLevel      level of the tier associated with the card
+ * @param tierCode       tier code
+ * @param tierNameIt     tier name in Italian
+ * @param tierNameEn     tier name in English
+ * @param effectCode     effect code, when the card has an effect
  * @param effectNameIt        effect name in Italian, when the card has an effect
  * @param effectNameEn        effect name in English, when the card has an effect
  * @param effectDescriptionIt effect description in Italian, when the card has an effect
  * @param effectDescriptionEn effect description in English, when the card has an effect
  */
-@Builder
+@Builder(toBuilder = true)
 @Schema(
         name = "CardResponse",
         description = "Public catalog representation of a card with flattened faction, school, and tier data."
@@ -127,22 +142,31 @@ public record CardResponse(
         byte cost,
 
         @Schema(
-                description = "URL of the card artwork, when available.",
+                description = "URL of the card illustration, when available.",
                 example = "https://cdn.echoeswar.it/cards/dominion-001.png",
                 format = "uri",
                 nullable = true,
                 accessMode = Schema.AccessMode.READ_ONLY
         )
-        String artUrl,
+        String illustrationUrl,
 
         @Schema(
-                description = "URL of the frame image associated with the card tier, when available.",
+                description = "URL of the mask overlay associated with the card tier, when available.",
+                example = "https://cdn.echoeswar.it/tiers/common-mask.png",
+                format = "uri",
+                nullable = true,
+                accessMode = Schema.AccessMode.READ_ONLY
+        )
+        String frameMaskUrl,
+
+        @Schema(
+                description = "URL of the frame associated with the card tier, when available.",
                 example = "https://cdn.echoeswar.it/tiers/common-frame.png",
                 format = "uri",
                 nullable = true,
                 accessMode = Schema.AccessMode.READ_ONLY
         )
-        String frameImageUrl,
+        String frameUrl,
 
         @Schema(
                 description = "Identifier of the faction to which the card belongs.",
@@ -154,6 +178,41 @@ public record CardResponse(
                 requiredMode = Schema.RequiredMode.REQUIRED
         )
         byte echoesId,
+
+        @Schema(
+                description = "Faction code.",
+                example = "DOMINION",
+                accessMode = Schema.AccessMode.READ_ONLY,
+                requiredMode = Schema.RequiredMode.REQUIRED
+        )
+        String echoesCode,
+
+        @Schema(
+                description = "Faction color in hexadecimal notation.",
+                example = "#8B0000",
+                pattern = "^#[0-9A-Fa-f]{6}$",
+                accessMode = Schema.AccessMode.READ_ONLY,
+                requiredMode = Schema.RequiredMode.REQUIRED
+        )
+        String echoesColor,
+
+        @Schema(
+                description = "URL of the faction icon for desktop layouts, when available.",
+                example = "https://cdn.echoeswar.it/factions/dominion-desktop.png",
+                format = "uri",
+                nullable = true,
+                accessMode = Schema.AccessMode.READ_ONLY
+        )
+        String echoesIconDeskUrl,
+
+        @Schema(
+                description = "URL of the faction icon for mobile layouts, when available.",
+                example = "https://cdn.echoeswar.it/factions/dominion-mobile.png",
+                format = "uri",
+                nullable = true,
+                accessMode = Schema.AccessMode.READ_ONLY
+        )
+        String echoesIconMobileUrl,
 
         @Schema(
                 description = "Faction name in Italian.",
@@ -183,6 +242,32 @@ public record CardResponse(
         byte schoolId,
 
         @Schema(
+                description = "School code.",
+                example = "WARRIOR",
+                accessMode = Schema.AccessMode.READ_ONLY,
+                requiredMode = Schema.RequiredMode.REQUIRED
+        )
+        String schoolCode,
+
+        @Schema(
+                description = "URL of the school icon for desktop layouts, when available.",
+                example = "https://cdn.echoeswar.it/schools/warrior-desktop.png",
+                format = "uri",
+                nullable = true,
+                accessMode = Schema.AccessMode.READ_ONLY
+        )
+        String schoolIconDeskUrl,
+
+        @Schema(
+                description = "URL of the school icon for mobile layouts, when available.",
+                example = "https://cdn.echoeswar.it/schools/warrior-mobile.png",
+                format = "uri",
+                nullable = true,
+                accessMode = Schema.AccessMode.READ_ONLY
+        )
+        String schoolIconMobileUrl,
+
+        @Schema(
                 description = "School name in Italian.",
                 example = "Guerriero",
                 accessMode = Schema.AccessMode.READ_ONLY,
@@ -207,6 +292,38 @@ public record CardResponse(
                 requiredMode = Schema.RequiredMode.REQUIRED
         )
         int tierLevel,
+
+        @Schema(
+                description = "Tier code.",
+                example = "COMMON",
+                accessMode = Schema.AccessMode.READ_ONLY,
+                requiredMode = Schema.RequiredMode.REQUIRED
+        )
+        String tierCode,
+
+        @Schema(
+                description = "Tier name in Italian.",
+                example = "Comune",
+                accessMode = Schema.AccessMode.READ_ONLY,
+                requiredMode = Schema.RequiredMode.REQUIRED
+        )
+        String tierNameIt,
+
+        @Schema(
+                description = "Tier name in English.",
+                example = "Common",
+                accessMode = Schema.AccessMode.READ_ONLY,
+                requiredMode = Schema.RequiredMode.REQUIRED
+        )
+        String tierNameEn,
+
+        @Schema(
+                description = "Effect code, when the card has an effect.",
+                example = "PROTECTIVE_SHIELD",
+                nullable = true,
+                accessMode = Schema.AccessMode.READ_ONLY
+        )
+        String effectCode,
 
         @Schema(
                 description = "Effect name in Italian, when the card has an effect.",
@@ -285,7 +402,11 @@ public record CardResponse(
      * @return a flattened response populated from the given card
      */
     public static CardResponse from(Card card, Integer quantity) {
+        Faction faction = card.getFaction();
+        School school = card.getSchool();
+        Tier tier = card.getTier();
         Effect effect = card.getEffect();
+
         return CardResponse.builder()
                 .id(card.getId())
                 .code(FormatterString.capitalizeFirstLetter(card.getCode()))
@@ -296,15 +417,27 @@ public record CardResponse(
                 .attack(card.getAttack())
                 .defense(card.getDefense())
                 .cost(card.getPlayCost())
-                .artUrl(FormatterString.capitalizeFirstLetter(card.getImageUrl()))
-                .frameImageUrl(card.getTier().getImageUrl())
-                .echoesId(card.getFaction().getId())
-                .echoesNameIt(FormatterString.capitalizeFirstLetter(card.getFaction().getNameIt()))
-                .echoesNameEn(FormatterString.capitalizeFirstLetter(card.getFaction().getNameEn()))
-                .schoolId(card.getSchool().getId())
-                .schoolNameIt(FormatterString.capitalizeFirstLetter(card.getSchool().getNameIt()))
-                .schoolNameEn(FormatterString.capitalizeFirstLetter(card.getSchool().getNameEn()))
-                .tierLevel(card.getTier().getLevel())
+                .illustrationUrl(card.getImageUrl())
+                .frameMaskUrl(tier.getMaskUrl())
+                .frameUrl(tier.getFrameUrl())
+                .echoesId(faction.getId())
+                .echoesCode(faction.getCode() == null ? null : faction.getCode().name())
+                .echoesColor(faction.getColorHex())
+                .echoesIconDeskUrl(faction.getIconDeskUrl())
+                .echoesIconMobileUrl(faction.getIconMobileUrl())
+                .echoesNameIt(FormatterString.capitalizeFirstLetter(faction.getNameIt()))
+                .echoesNameEn(FormatterString.capitalizeFirstLetter(faction.getNameEn()))
+                .schoolId(school.getId())
+                .schoolCode(school.getCode() == null ? null : school.getCode().name())
+                .schoolIconDeskUrl(school.getIconDeskUrl())
+                .schoolIconMobileUrl(school.getIconMobileUrl())
+                .schoolNameIt(FormatterString.capitalizeFirstLetter(school.getNameIt()))
+                .schoolNameEn(FormatterString.capitalizeFirstLetter(school.getNameEn()))
+                .tierLevel(tier.getLevel())
+                .tierCode(tier.getCode() == null ? null : tier.getCode().name())
+                .tierNameIt(FormatterString.capitalizeFirstLetter(tier.getNameIt()))
+                .tierNameEn(FormatterString.capitalizeFirstLetter(tier.getNameEn()))
+                .effectCode(effect == null || effect.getCode() == null ? null : effect.getCode().name())
                 .effectNameIt(effect == null ? null : FormatterString.capitalizeFirstLetter(effect.getNameIt()))
                 .effectNameEn(effect == null ? null : FormatterString.capitalizeFirstLetter(effect.getNameEn()))
                 .effectDescriptionIt(effect == null ? null : FormatterString.capitalizeFirstLetter(effect.getDescriptionIt()))

@@ -16,6 +16,11 @@ import java.util.concurrent.Executor;
 @EnableAsync
 public class EngineConfiguration {
 
+    /**
+     * Creates the bounded worker pool used by asynchronous match execution.
+     * Keeping simulation work off request and scheduler threads prevents a slow engine run from
+     * holding the transaction that created the match.
+     */
     @Bean(name = "matchExecutionExecutor")
     public Executor matchExecutionExecutor() {
         ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();

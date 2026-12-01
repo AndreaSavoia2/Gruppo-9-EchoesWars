@@ -21,7 +21,9 @@ import java.util.UUID;
 /**
  * Represents the internal MMR rating uniquely associated with a player.
  *
- * <p>This value must not be exposed through DTOs or public APIs.</p>
+ * <p>This value must not be exposed through DTOs or public APIs. Matchmaking reads it when a
+ * request is enqueued, while match completion locks both rows before applying the Elo update so
+ * concurrent matches cannot overwrite one another's ratings.</p>
  */
 @Entity
 @Table(name = "player_ratings")
@@ -32,15 +34,18 @@ import java.util.UUID;
 @AllArgsConstructor
 public class PlayerRating extends AuditableEntity {
 
+    /** Identifier of the rated player and primary key of this one-to-one entity. */
     @Id
     @Column(name = "user_id", nullable = false, updatable = false)
     private UUID userId;
 
+    /** Player owning the internal rating row. */
     @MapsId
     @OneToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_id", nullable = false, updatable = false)
     private User user;
 
+    /** Current matchmaking rating, initialized from the configured default. */
     @Builder.Default
     @Column(name = "mmr", nullable = false)
     private int mmr = 1000;

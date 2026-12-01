@@ -12,7 +12,7 @@ import java.io.Serializable;
 import java.util.UUID;
 
 /**
- * Composite identifier for a mission completed by a user.
+ * Composite identifier for one user's mission progress row.
  */
 @Embeddable
 @Getter

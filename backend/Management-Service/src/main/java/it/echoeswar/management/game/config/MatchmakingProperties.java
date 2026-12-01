@@ -26,18 +26,23 @@ import java.util.List;
 @ConfigurationProperties(prefix = "game.matchmaking")
 public class MatchmakingProperties {
 
+    /** Maximum time a request remains eligible before it is expired. */
     @NotNull(message = "The matchmaking timeout is required.")
     private Duration timeout = Duration.ofSeconds(120);
 
+    /** Delay between two scheduler cycles. */
     @NotNull(message = "The scheduler delay is required.")
     private Duration schedulerDelay = Duration.ofSeconds(1);
 
+    /** MMR assigned to a player the first time a rating row is created. */
     @Min(value = 0, message = "The initial MMR cannot be negative.")
     private int initialMmr = 1000;
 
+    /** Elo adjustment factor applied after a completed match. */
     @Min(value = 1, message = "The K-factor must be greater than zero.")
     private int kFactor = 32;
 
+    /** Ordered MMR windows selected according to the time already spent in the queue. */
     @Valid
     @NotEmpty(message = "At least one expansion threshold must be configured.")
     private List<Expansion> expansion = List.of(
@@ -54,6 +59,8 @@ public class MatchmakingProperties {
      */
     @AssertTrue(message = "Thresholds must start at 0, be strictly ordered, and occur before the timeout.")
     public boolean isConfigurationValid() {
+        // The first threshold defines the initial queue policy; later thresholds must widen it
+        // strictly before the request timeout so every valid request has a final policy.
         if (timeout == null || timeout.isZero() || timeout.isNegative()
                 || schedulerDelay == null || schedulerDelay.isZero() || schedulerDelay.isNegative()
                 || expansion == null || expansion.isEmpty()) {
@@ -95,12 +102,15 @@ public class MatchmakingProperties {
     @NoArgsConstructor
     public static class Expansion {
 
+        /** Time spent in the queue after which this threshold becomes active. */
         @NotNull(message = "The threshold activation time is required.")
         private Duration after;
 
+        /** Maximum absolute MMR difference, unless {@link #unlimited} is true. */
         @Min(value = 0, message = "The maximum MMR difference cannot be negative.")
         private Integer maxDifference;
 
+        /** Whether the threshold accepts every MMR difference. */
         private boolean unlimited;
 
         /**

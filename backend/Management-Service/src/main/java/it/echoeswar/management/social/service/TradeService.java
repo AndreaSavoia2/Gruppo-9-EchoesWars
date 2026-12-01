@@ -13,6 +13,7 @@ import it.echoeswar.management.deck.enumerated.DeckStatus;
 import it.echoeswar.management.deck.enumerated.DeckType;
 import it.echoeswar.management.deck.repository.DeckCardRepository;
 import it.echoeswar.management.game.repository.MatchRepository;
+import it.echoeswar.management.mission.service.MissionService;
 import it.echoeswar.management.social.config.TradingProperties;
 import it.echoeswar.management.social.entity.Friendship;
 import it.echoeswar.management.social.entity.Trade;
@@ -28,7 +29,7 @@ import it.echoeswar.management.social.repository.TradeRepository;
 import it.echoeswar.management.user.entity.User;
 import it.echoeswar.management.user.enumerated.AccountStatus;
 import it.echoeswar.management.user.repository.UserRepository;
-import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
@@ -59,7 +60,6 @@ import java.util.UUID;
  * constraints remain the final safeguard.</p>
  */
 @Service
-@RequiredArgsConstructor
 public class TradeService {
 
     private static final List<DeckStatus> ACTIVE_DECK_STATUSES = List.of(
@@ -76,6 +76,58 @@ public class TradeService {
     private final MatchRepository matchRepository;
     private final TradingProperties tradingProperties;
     private final Clock clock;
+    private final MissionService missionService;
+
+    @Autowired
+    public TradeService(
+            TradeRepository tradeRepository,
+            FriendshipRepository friendshipRepository,
+            UserRepository userRepository,
+            CardRepository cardRepository,
+            UserCardRepository userCardRepository,
+            DeckCardRepository deckCardRepository,
+            MatchRepository matchRepository,
+            TradingProperties tradingProperties,
+            Clock clock,
+            MissionService missionService
+    ) {
+        this.tradeRepository = tradeRepository;
+        this.friendshipRepository = friendshipRepository;
+        this.userRepository = userRepository;
+        this.cardRepository = cardRepository;
+        this.userCardRepository = userCardRepository;
+        this.deckCardRepository = deckCardRepository;
+        this.matchRepository = matchRepository;
+        this.tradingProperties = tradingProperties;
+        this.clock = clock;
+        this.missionService = missionService;
+    }
+
+    /** Backward-compatible constructor used by existing non-Spring callers. */
+    public TradeService(
+            TradeRepository tradeRepository,
+            FriendshipRepository friendshipRepository,
+            UserRepository userRepository,
+            CardRepository cardRepository,
+            UserCardRepository userCardRepository,
+            DeckCardRepository deckCardRepository,
+            MatchRepository matchRepository,
+            TradingProperties tradingProperties,
+            Clock clock
+    ) {
+        this(
+                tradeRepository,
+                friendshipRepository,
+                userRepository,
+                cardRepository,
+                userCardRepository,
+                deckCardRepository,
+                matchRepository,
+                tradingProperties,
+                clock,
+                null
+        );
+    }
 
     /**
      * Creates a pending proposal and reserves exactly one sender copy.
@@ -387,6 +439,9 @@ public class TradeService {
         trade.setUpdatedAt(now);
         sender.setLastTradeCompletedAt(now);
         recipient.setLastTradeCompletedAt(now);
+        if (missionService != null) {
+            missionService.recordCompletedTrade(senderUserId, recipientUserId);
+        }
         tradeRepository.flush();
         return TradeResponse.from(trade);
     }

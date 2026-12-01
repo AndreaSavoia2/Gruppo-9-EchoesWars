@@ -35,6 +35,15 @@ public interface UserCardRepository extends JpaRepository<UserCard, UserCardId> 
     )
     List<UserCard> findAllByUserIdAndCardIdIn(UUID userId, Collection<Long> cardIds);
 
+    /** Counts distinct catalog cards with at least one copy currently owned by the user. */
+    @Query("""
+            select count(userCard)
+            from UserCard userCard
+            where userCard.user.id = :userId
+              and userCard.quantity > 0
+            """)
+    long countDistinctCardsByUserId(@Param("userId") UUID userId);
+
     /**
      * Locks all collection rows needed by a deck mutation in ascending card order.
      *

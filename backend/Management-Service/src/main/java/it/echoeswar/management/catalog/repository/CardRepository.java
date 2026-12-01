@@ -9,9 +9,17 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.Collection;
 import java.util.List;
 
 public interface CardRepository extends JpaRepository<Card, Long> {
+
+    /** Loads the cards referenced by a match snapshot with all CardResponse associations. */
+    @EntityGraph(
+            type = EntityGraph.EntityGraphType.FETCH,
+            attributePaths = {"faction", "school", "tier", "effect"}
+    )
+    List<Card> findAllByCodeIn(Collection<String> codes);
 
     @Override
     @EntityGraph(

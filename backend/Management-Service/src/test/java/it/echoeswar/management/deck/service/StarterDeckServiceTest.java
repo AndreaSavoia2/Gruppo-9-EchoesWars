@@ -246,7 +246,7 @@ class StarterDeckServiceTest {
                 .nameIt("Comune")
                 .nameEn("Common")
                 .level(1)
-                .imageUrl("https://example.test/frame.png")
+                .frameUrl("https://example.test/frame.png")
                 .active(true)
                 .build();
         return Card.builder()

@@ -16,6 +16,7 @@ import it.echoeswar.management.game.entity.PlayerRating;
 import it.echoeswar.management.game.enumerated.MatchmakingRequestStatus;
 import it.echoeswar.management.game.matchmaking.ProgressiveMatchmakingPolicy;
 import it.echoeswar.management.game.payload.response.MatchmakingRequestResponse;
+import it.echoeswar.management.game.replay.MatchReplayAdapter;
 import it.echoeswar.management.game.repository.GameRuleVersionRepository;
 import it.echoeswar.management.game.repository.MatchRepository;
 import it.echoeswar.management.game.repository.MatchmakingChallengeRepository;
@@ -75,6 +76,8 @@ class MatchmakingServiceStarterDeckTest {
     private MatchInputSnapshotFactory snapshotFactory;
     @Mock
     private MatchExecutionService matchExecutionService;
+    @Mock
+    private MatchReplayAdapter matchReplayAdapter;
     @Captor
     private ArgumentCaptor<MatchmakingRequest> searchCaptor;
 
@@ -94,7 +97,8 @@ class MatchmakingServiceStarterDeckTest {
                 new MatchmakingProperties(),
                 matchmakingPolicy,
                 snapshotFactory,
-                matchExecutionService
+                matchExecutionService,
+                matchReplayAdapter
         );
     }
 

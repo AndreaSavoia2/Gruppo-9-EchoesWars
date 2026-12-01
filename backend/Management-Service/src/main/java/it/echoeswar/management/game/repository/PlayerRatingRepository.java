@@ -12,9 +12,14 @@ import java.util.UUID;
 
 /**
  * Access to MMR ratings reserved for matchmaking services.
+ *
+ * <p>The locking query is used while a match is completed. Both player rows are locked in a
+ * deterministic order before Elo values are calculated, preventing lost updates when matches
+ * finish concurrently.</p>
  */
 public interface PlayerRatingRepository extends JpaRepository<PlayerRating, UUID> {
 
+    /** Loads and locks one player's rating for an atomic Elo update. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("""
             select rating

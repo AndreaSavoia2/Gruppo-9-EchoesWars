@@ -18,6 +18,12 @@ import java.util.Map;
 
 /**
  * Builds the immutable JSON contract consumed by the Game Engine.
+ *
+ * <p>The snapshot is the boundary between mutable management data and deterministic execution.
+ * Its top-level sections are {@code rules}, unique {@code cardDefinitions}, ordered
+ * {@code players} with their decks, and a random {@code seed}. Values are sorted where order is
+ * not meaningful, so the same persisted snapshot can be replayed independently of later catalog
+ * or deck edits.</p>
  */
 @Component
 @RequiredArgsConstructor
@@ -32,6 +38,11 @@ public class MatchInputSnapshotFactory {
      *
      * <p>The management service persists this snapshot to retain reproducible input that is
      * independent of later catalog changes.</p>
+     *
+     * @param challenge accepted challenge containing the selected rule version and players
+     * @param playerOneDeck validated cards of the challenger/player one
+     * @param playerTwoDeck validated cards of the challenged/player two
+     * @return engine-compatible immutable input tree
      */
     public ObjectNode createSnapshot(
             Challenge challenge,
@@ -45,12 +56,14 @@ public class MatchInputSnapshotFactory {
             throw new IllegalArgumentException("A match deck contains no cards.");
         }
 
+        // Write the rule version and all scalar rule values into the snapshot, not by reference.
         GameRuleVersion rulesVersion = challenge.getRulesVersion();
         ObjectNode snapshot = objectMapper.createObjectNode();
         snapshot.put("challengeId", String.valueOf(challenge.getId()));
         snapshot.put("rulesVersion", String.valueOf(rulesVersion.getVersion()));
         appendRules(snapshot.putObject("rules"), rulesVersion);
 
+        // Deduplicate shared cards by code before writing the engine catalog section.
         Map<String, Card> cardsByCode = collectCardDefinitions(playerOneDeck, playerTwoDeck);
         appendCardDefinitions(snapshot.putArray("cardDefinitions"), cardsByCode);
 
@@ -71,6 +84,7 @@ public class MatchInputSnapshotFactory {
         return snapshot;
     }
 
+    /** Copies the selected rule values into the engine's expected JSON shape. */
     private void appendRules(ObjectNode rulesNode, GameRuleVersion rulesVersion) {
         rulesNode.put("id", rulesVersion.getId());
         rulesNode.put("version", rulesVersion.getVersion());
@@ -79,6 +93,7 @@ public class MatchInputSnapshotFactory {
         rulesNode.put("isActive", rulesVersion.isActive());
     }
 
+    /** Collects unique card definitions from both decks in stable code order. */
     private Map<String, Card> collectCardDefinitions(
             List<DeckCard> playerOneDeck,
             List<DeckCard> playerTwoDeck
@@ -95,6 +110,7 @@ public class MatchInputSnapshotFactory {
         return cardsByCode;
     }
 
+    /** Writes the immutable combat attributes needed by the engine for each card. */
     private void appendCardDefinitions(ArrayNode definitions, Map<String, Card> cardsByCode) {
         cardsByCode.values().forEach(card -> {
             ObjectNode definition = definitions.addObject();
@@ -112,6 +128,7 @@ public class MatchInputSnapshotFactory {
         });
     }
 
+    /** Writes one player and their sorted card quantities into the snapshot. */
     private void appendPlayer(ArrayNode players, String playerId, List<DeckCard> deckCards) {
         ObjectNode player = players.addObject();
         player.put("playerId", playerId);

@@ -77,7 +77,7 @@ public record SchoolResponse(
                 .code(school.getCode())
                 .nameIt(FormatterString.capitalizeFirstLetter(school.getNameIt()))
                 .nameEn(FormatterString.capitalizeFirstLetter(school.getNameEn()))
-                .imageUrl(school.getImageUrl())
+                .imageUrl(school.getIconDeskUrl())
                 .build();
     }
 }

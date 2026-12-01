@@ -45,9 +45,9 @@ public class CardConversionService {
     /**
      * Atomically destroys ten available copies of one card and records the matching credit grant.
      *
-     * <p>A wallet is locked first, matching other credit-changing flows. The user and collection
-     * row are then locked before active decks are checked, so a deck update cannot add the card
-     * between the eligibility check and the collection update.</p>
+     * <p>The user is locked before the wallet and collection row. This is the same lock order used
+     * by mission rewards and prevents a collection mutation from deadlocking with a mission update
+     * that is completing in the same account.</p>
      *
      * @param userId authenticated collection owner
      * @param cardId card to convert
@@ -62,10 +62,10 @@ public class CardConversionService {
             throw new IllegalArgumentException("The card identifier must be positive.");
         }
 
-        CreditWallet wallet = creditWalletRepository.findByUserIdForUpdate(userId)
-                .orElseThrow(() -> new ResourceNotFoundException("Credit wallet", "user id", userId));
         userRepository.findByIdForUpdate(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User", "id", userId));
+        CreditWallet wallet = creditWalletRepository.findByUserIdForUpdate(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Credit wallet", "user id", userId));
 
         UserCard userCard = userCardRepository.findByUserIdAndCardIdForUpdate(userId, cardId)
                 .orElseThrow(() -> new ResourceConflictException(

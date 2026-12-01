@@ -89,7 +89,7 @@ public record TierResponse(
                 .nameIt(FormatterString.capitalizeFirstLetter(tier.getNameIt()))
                 .nameEn(FormatterString.capitalizeFirstLetter(tier.getNameEn()))
                 .level(tier.getLevel())
-                .imageUrl(tier.getImageUrl())
+                .imageUrl(tier.getFrameUrl())
                 .build();
     }
 }

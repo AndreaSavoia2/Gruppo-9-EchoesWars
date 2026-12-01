@@ -11,6 +11,7 @@ import it.echoeswar.management.game.enumerated.MatchStatus;
 import it.echoeswar.management.game.matchmaking.EloRatingCalculator;
 import it.echoeswar.management.game.repository.MatchRepository;
 import it.echoeswar.management.game.repository.PlayerRatingRepository;
+import it.echoeswar.management.mission.service.MissionService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Async;
@@ -24,6 +25,12 @@ import java.util.UUID;
 
 /**
  * Runs simulations outside creation transactions and persists their outcome in a second transaction.
+ *
+ * <p>Execution has three explicit phases: a short transaction locks a pending match and changes
+ * it to RUNNING while reading its immutable snapshot; the engine runs without a database
+ * transaction; a second transaction stores the result, replay, ratings, mission progress, and
+ * credits. If any phase fails, a final locked transition records FAILED unless another worker has
+ * already completed the match.</p>
  */
 @Service
 @RequiredArgsConstructor
@@ -35,14 +42,20 @@ public class MatchExecutionService {
     private final MatchmakingProperties matchmakingProperties;
     private final SimulationService simulationService;
     private final MatchCreditRewardService matchCreditRewardService;
+    private final MissionService missionService;
     private final TransactionTemplate transactionTemplate;
 
     /**
      * Starts the asynchronous execution of a match already confirmed by the matchmaking commit.
+     * The method is called only after commit by both automatic matchmaking and friend challenges.
+     *
+     * @param matchId identifier of the pending match to execute
      */
     @Async("matchExecutionExecutor")
     public void executeAsync(Long matchId) {
         try {
+            // Claiming is transactional: only the worker that changes PENDING to RUNNING receives
+            // the snapshot and is allowed to invoke the engine.
             JsonNode inputSnapshot = transactionTemplate.execute(
                     transactionStatus -> claimExecution(matchId)
             );
@@ -50,8 +63,10 @@ public class MatchExecutionService {
                 return;
             }
 
-            // The engine is invoked outside any database transaction.
+            // The engine is invoked outside any database transaction so simulation time does not
+            // keep database locks open.
             SimulationResult simulationResult = simulationService.simulate(inputSnapshot);
+            // Completion and all idempotent side effects are committed together.
             transactionTemplate.executeWithoutResult(
                     transactionStatus -> completeExecution(matchId, simulationResult)
             );
@@ -63,6 +78,7 @@ public class MatchExecutionService {
         }
     }
 
+    /** Claims a pending match and returns its immutable engine input, or null when it is unavailable. */
     private JsonNode claimExecution(Long matchId) {
         Match match = matchRepository.findByIdForUpdateWithChallenge(matchId).orElse(null);
         if (match == null || match.getStatus() != MatchStatus.PENDING) {
@@ -82,6 +98,7 @@ public class MatchExecutionService {
         return inputSnapshot;
     }
 
+    /** Persists a successful engine result and applies completion side effects exactly once. */
     private void completeExecution(Long matchId, SimulationResult simulationResult) {
         Match match = matchRepository.findByIdForUpdateWithChallenge(matchId).orElse(null);
         if (match == null || match.getStatus() != MatchStatus.RUNNING) {
@@ -100,9 +117,16 @@ public class MatchExecutionService {
         match.setEndedAt(LocalDateTime.now());
 
         applyRatingsOnce(match, challenge);
+        // Mission progress and mission rewards are part of the same completion transaction.
+        // The null guard keeps lightweight unit tests that construct this service manually
+        // compatible; Spring always injects the service in the application.
+        if (missionService != null) {
+            missionService.recordCompletedMatch(match);
+        }
         matchCreditRewardService.awardCreditsOnce(match);
     }
 
+    /** Applies Elo updates once while locking both rating rows in deterministic order. */
     private void applyRatingsOnce(Match match, Challenge challenge) {
         if (match.getRatingAppliedAt() != null) {
             return;
@@ -146,6 +170,7 @@ public class MatchExecutionService {
         match.setRatingAppliedAt(LocalDateTime.now());
     }
 
+    /** Converts the stored outcome into the score used by the Elo formula. */
     private double scoreForPlayerOne(MatchResult result) {
         return switch (result) {
             case PLAYER_ONE_WIN -> 1.0;
@@ -154,6 +179,7 @@ public class MatchExecutionService {
         };
     }
 
+    /** Resolves the winning participant from the fixed player positions in the result. */
     private it.echoeswar.management.user.entity.User resolveWinner(
             Challenge challenge,
             MatchResult result
@@ -165,6 +191,7 @@ public class MatchExecutionService {
         };
     }
 
+    /** Records a terminal failure without overwriting an already completed match. */
     private void failExecution(Long matchId, RuntimeException exception) {
         Match match = matchRepository.findByIdForUpdateWithChallenge(matchId).orElse(null);
         if (match == null || match.getStatus() == MatchStatus.COMPLETED || match.getStatus() == MatchStatus.FAILED) {
@@ -176,6 +203,7 @@ public class MatchExecutionService {
         match.setEndedAt(LocalDateTime.now());
     }
 
+    /** Produces a stable diagnostic message even when an exception has no message. */
     private String failureReason(RuntimeException exception) {
         String message = exception.getMessage();
         return message == null || message.isBlank()

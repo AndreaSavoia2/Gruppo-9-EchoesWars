@@ -50,6 +50,19 @@ public class Mission extends AuditableEntity {
     @Column(name = "reward_credits", nullable = false)
     private long rewardCredits = 0L;
 
+    /** Primary counter required to complete the mission. */
+    @Builder.Default
+    @Column(name = "target_progress", nullable = false)
+    private long targetProgress = 1L;
+
+    /**
+     * Optional secondary counter used by compound requirements such as playing three games
+     * with at least two different Echo combinations.
+     */
+    @Builder.Default
+    @Column(name = "secondary_target_progress", nullable = false)
+    private long secondaryTargetProgress = 0L;
+
     @Builder.Default
     @Column(name = "is_active", nullable = false)
     private boolean active = true;

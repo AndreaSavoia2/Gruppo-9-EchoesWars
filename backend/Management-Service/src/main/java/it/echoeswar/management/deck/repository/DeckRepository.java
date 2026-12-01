@@ -77,6 +77,9 @@ public interface DeckRepository extends JpaRepository<Deck, Long> {
      */
     boolean existsByUserIdAndDeckType(UUID userId, DeckType deckType);
 
+    /** Returns every custom deck ever created by the user, including archived or disabled rows. */
+    List<Deck> findAllByUserIdAndDeckType(UUID userId, DeckType deckType);
+
     /**
      * Locks one playable deck while a match input snapshot is being created from it.
      */
