@@ -1,4 +1,4 @@
-package it.echoeswar.management.catalog.payload.request;
+package it.echoeswar.management.backoffice.payload.request;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.*;
@@ -11,7 +11,6 @@ import org.hibernate.validator.constraints.URL;
  * <p>The faction, school and tier are referenced by identifier: the service
  * resolves them and rejects the request if one of them does not exist.</p>
  *
- * @param code           unique catalog code of the card
  * @param nameIt         card name in Italian
  * @param nameEn         card name in English
  * @param descriptionIt  card description in Italian (optional)
@@ -30,32 +29,27 @@ import org.hibernate.validator.constraints.URL;
         description = "Payload for creating a card, referencing faction, school and tier by identifier"
 )
 public record CardRequest(
-        @Schema(description = "Unique catalog code of the card", example = "DOMINION_001",
-        requiredMode = Schema.RequiredMode.REQUIRED)
-        @NotBlank
-        @Size(max = 100)
-        String code,
 
         @Schema(description = "Card name in Italian", example = "Guardiano",
         requiredMode = Schema.RequiredMode.REQUIRED)
         @NotBlank
-        @Size(max = 100)
+        @Size(max = 150)
         String nameIt,
 
         @Schema(description = "Card name in English", example = "Guardian",
                 requiredMode = Schema.RequiredMode.REQUIRED)
         @NotBlank
-        @Size(max = 100)
+        @Size(max = 150)
         String nameEn,
 
         @Schema(description = "Card description in Italian, when available",
                 example = "Protegge gli alleati", nullable = true)
-        @Size(max = 250)
+        @Size(max = 5000)
         String descriptionIt,
 
         @Schema(description = "Card description in English, when available",
                 example = "Protects allies", nullable = true)
-        @Size(max = 250)
+        @Size(max = 5000)
         String descriptionEn,
 
         @Schema(description = "Attack value of the card", example = "8",
@@ -87,7 +81,7 @@ public record CardRequest(
                 requiredMode = Schema.RequiredMode.REQUIRED)
         @NotNull
         @Min(0)
-        @Max(127)
+        @Max(3)
         Byte maxCopyDeck,
 
         @Schema(description = "URL of the card artwork, when available",

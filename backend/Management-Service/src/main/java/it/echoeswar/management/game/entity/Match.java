@@ -93,4 +93,11 @@ public class Match extends CreatedAtEntity {
      */
     @Column(name = "rating_applied_at")
     private LocalDateTime ratingAppliedAt;
+
+    /**
+     * Timestamp at which both players received their match credit rewards.
+     * This value makes the reward operation idempotent, including in case of duplicate attempts.
+     */
+    @Column(name = "credit_rewards_applied_at")
+    private LocalDateTime creditRewardsAppliedAt;
 }

@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Builds the immutable JSON contract that the Game Engine will consume in a later phase.
+ * Builds the immutable JSON contract consumed by the Game Engine.
  */
 @Component
 @RequiredArgsConstructor
@@ -30,8 +30,8 @@ public class MatchInputSnapshotFactory {
     /**
      * Creates the complete snapshot of an already persisted challenge.
      *
-     * <p>The current engine does not yet read this contract. It is built by the management service
-     * to retain reproducible input that is independent of future catalog changes.</p>
+     * <p>The management service persists this snapshot to retain reproducible input that is
+     * independent of later catalog changes.</p>
      */
     public ObjectNode createSnapshot(
             Challenge challenge,

@@ -3,6 +3,7 @@ package it.echoeswar.management.catalog.payload.response;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import io.swagger.v3.oas.annotations.media.Schema;
 import it.echoeswar.management.catalog.entity.Card;
+import it.echoeswar.management.catalog.entity.Effect;
 import it.echoeswar.management.collection.entity.UserCard;
 import it.echoeswar.management.common.utils.FormatterString;
 import lombok.Builder;
@@ -31,8 +32,11 @@ import lombok.Builder;
  * @param schoolId       identifier of the school the card belongs to
  * @param schoolNameIt   school name in Italian
  * @param schoolNameEn   school name in English
- * @param schoolImageUrl URL of the image associated with the card school
  * @param tierLevel      level of the tier associated with the card
+ * @param effectNameIt        effect name in Italian, when the card has an effect
+ * @param effectNameEn        effect name in English, when the card has an effect
+ * @param effectDescriptionIt effect description in Italian, when the card has an effect
+ * @param effectDescriptionEn effect description in English, when the card has an effect
  */
 @Builder
 @Schema(
@@ -51,7 +55,7 @@ public record CardResponse(
 
         @Schema(
                 description = "Unique catalog code of the card.",
-                example = "DOMINION_001",
+                example = "DOM01",
                 accessMode = Schema.AccessMode.READ_ONLY,
                 requiredMode = Schema.RequiredMode.REQUIRED
         )
@@ -195,15 +199,6 @@ public record CardResponse(
         String schoolNameEn,
 
         @Schema(
-                description = "URL of the image associated with the card school, when available.",
-                example = "https://cdn.echoeswar.it/schools/warrior.png",
-                format = "uri",
-                nullable = true,
-                accessMode = Schema.AccessMode.READ_ONLY
-        )
-        String schoolImageUrl,
-
-        @Schema(
                 description = "Numeric level of the card tier.",
                 example = "1",
                 format = "int32",
@@ -212,6 +207,38 @@ public record CardResponse(
                 requiredMode = Schema.RequiredMode.REQUIRED
         )
         int tierLevel,
+
+        @Schema(
+                description = "Effect name in Italian, when the card has an effect.",
+                example = "Scudo protettivo",
+                nullable = true,
+                accessMode = Schema.AccessMode.READ_ONLY
+        )
+        String effectNameIt,
+
+        @Schema(
+                description = "Effect name in English, when the card has an effect.",
+                example = "Protective shield",
+                nullable = true,
+                accessMode = Schema.AccessMode.READ_ONLY
+        )
+        String effectNameEn,
+
+        @Schema(
+                description = "Effect description in Italian, when the card has an effect.",
+                example = "Riduce di 2 il danno subito dagli alleati.",
+                nullable = true,
+                accessMode = Schema.AccessMode.READ_ONLY
+        )
+        String effectDescriptionIt,
+
+        @Schema(
+                description = "Effect description in English, when the card has an effect.",
+                example = "Reduces damage taken by allies by 2.",
+                nullable = true,
+                accessMode = Schema.AccessMode.READ_ONLY
+        )
+        String effectDescriptionEn,
 
         @JsonInclude(JsonInclude.Include.NON_NULL)
         @Schema(
@@ -258,6 +285,7 @@ public record CardResponse(
      * @return a flattened response populated from the given card
      */
     public static CardResponse from(Card card, Integer quantity) {
+        Effect effect = card.getEffect();
         return CardResponse.builder()
                 .id(card.getId())
                 .code(FormatterString.capitalizeFirstLetter(card.getCode()))
@@ -268,7 +296,7 @@ public record CardResponse(
                 .attack(card.getAttack())
                 .defense(card.getDefense())
                 .cost(card.getPlayCost())
-                .artUrl(card.getImageUrl())
+                .artUrl(FormatterString.capitalizeFirstLetter(card.getImageUrl()))
                 .frameImageUrl(card.getTier().getImageUrl())
                 .echoesId(card.getFaction().getId())
                 .echoesNameIt(FormatterString.capitalizeFirstLetter(card.getFaction().getNameIt()))
@@ -276,8 +304,11 @@ public record CardResponse(
                 .schoolId(card.getSchool().getId())
                 .schoolNameIt(FormatterString.capitalizeFirstLetter(card.getSchool().getNameIt()))
                 .schoolNameEn(FormatterString.capitalizeFirstLetter(card.getSchool().getNameEn()))
-                .schoolImageUrl(card.getSchool().getImageUrl())
                 .tierLevel(card.getTier().getLevel())
+                .effectNameIt(effect == null ? null : FormatterString.capitalizeFirstLetter(effect.getNameIt()))
+                .effectNameEn(effect == null ? null : FormatterString.capitalizeFirstLetter(effect.getNameEn()))
+                .effectDescriptionIt(effect == null ? null : FormatterString.capitalizeFirstLetter(effect.getDescriptionIt()))
+                .effectDescriptionEn(effect == null ? null : FormatterString.capitalizeFirstLetter(effect.getDescriptionEn()))
                 .quantity(quantity)
                 .build();
     }

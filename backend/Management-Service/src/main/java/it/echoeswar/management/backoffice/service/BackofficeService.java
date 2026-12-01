@@ -1,13 +1,16 @@
 package it.echoeswar.management.backoffice.service;
 
+import it.echoeswar.management.backoffice.payload.request.CardRequest;
 import it.echoeswar.management.backoffice.payload.request.PackRequest;
 import it.echoeswar.management.backoffice.payload.request.PackUpdateVersionRequest;
+import it.echoeswar.management.backoffice.payload.response.FactionResponse;
 import it.echoeswar.management.backoffice.payload.response.PackResponse;
+import it.echoeswar.management.backoffice.payload.response.SchoolResponse;
+import it.echoeswar.management.backoffice.payload.response.TierResponse;
 import it.echoeswar.management.catalog.entity.Card;
 import it.echoeswar.management.catalog.entity.Faction;
 import it.echoeswar.management.catalog.entity.School;
 import it.echoeswar.management.catalog.entity.Tier;
-import it.echoeswar.management.catalog.payload.request.CardRequest;
 import it.echoeswar.management.catalog.payload.response.CardResponse;
 import it.echoeswar.management.catalog.repository.CardRepository;
 import it.echoeswar.management.catalog.repository.FactionRepository;
@@ -23,11 +26,14 @@ import it.echoeswar.management.pack.repository.GamePackageRepository;
 import it.echoeswar.management.pack.repository.PackagePullRuleRepository;
 import it.echoeswar.management.pack.repository.PackageVersionRepository;
 import it.echoeswar.management.pack.utils.ValidatePackUtils;
+import it.echoeswar.management.storage.CardImageStorageService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * Service containing the back-office business logic used by administrators
@@ -55,28 +61,43 @@ public class BackofficeService {
 
     private final PackagePullRuleRepository packagePullRuleRepository;
     private final PackageVersionRepository packageVersionRepository;
+    private final CardImageStorageService cardImageStorageService;
+
+    /**
+     * Uploads an illustration and assigns it to an existing card.
+     *
+     * @param cardId identifier of the card to update
+     * @param image PNG, JPEG or WebP illustration to store
+     * @return the updated card representation
+     * @throws ResourceNotFoundException if no card exists with {@code cardId}
+     */
+    @Transactional
+    public CardResponse uploadCardImage(long cardId, MultipartFile image) {
+        Card card = cardRepository.findById(cardId)
+                .orElseThrow(() -> new ResourceNotFoundException("Card", "id", cardId));
+
+        String imageUrl = cardImageStorageService.upload(card.getCode(), image);
+        card.setImageUrl(imageUrl);
+        return CardResponse.from(cardRepository.save(card));
+    }
 
     /**
      * Creates a new card in the catalog.
      *
-     * <p>The method first verifies that no card with the same code exists
-     * (case-insensitive), then resolves the faction, school and tier
-     * referenced by the request, and finally builds and persists the card.
-     * String fields are normalized through {@link FormatterString#normalizeLowerCase(String)} (String)
-     * before being saved.</p>
+     * <p>The method resolves the faction, school and tier referenced by the request,
+     * generates the card code on the server (first three letters of the faction code,
+     * followed by an incremental number, e.g. {@code DOM01}), and finally builds
+     * and persists the card. String fields are normalized through
+     * {@link FormatterString#normalizeLowerCase(String)} before being saved.</p>
      *
      * @param request the payload containing the card data and the identifiers
      *                of the related faction, school and tier
      * @return the {@link CardResponse} representing the newly created card
-     * @throws ResourceConflictException if a card with the same code already exists
      * @throws ResourceNotFoundException if the faction, school or tier
      *                                   referenced by the request does not exist
      */
     @Transactional
     public CardResponse createCard(CardRequest request){
-        if(cardRepository.existsByCodeIgnoreCase(request.code())){
-            throw new ResourceConflictException("Card code already exists: " + request.code());
-        }
 
         Faction faction = factionRepository.findById(request.echoesId())
                 .orElseThrow(() -> new ResourceNotFoundException("Faction", "id", request.echoesId()));
@@ -86,7 +107,7 @@ public class BackofficeService {
                 .orElseThrow(() -> new ResourceNotFoundException("Tier", "id", request.tierId()));
 
         Card card = Card.builder()
-                .code(FormatterString.normalizeLowerCase(request.code()))
+                .code(generateCardCode(faction))
                 .nameIt(FormatterString.normalizeLowerCase(request.nameIt()))
                 .nameEn(FormatterString.normalizeLowerCase(request.nameEn()))
                 .descriptionIt(FormatterString.normalizeLowerCase(request.descriptionIt()))
@@ -120,14 +141,8 @@ public class BackofficeService {
     @Transactional
     public PackResponse createPack(PackRequest request){
 
-        if(gamePackageRepository.existsByCodeIgnoreCase(request.code())){
-            throw new ResourceConflictException("Pack code already exists: " + request.code());
-        }
-
-
-
         GamePackage gamePackage = GamePackage.builder()
-                .code(FormatterString.normalizeLowerCase(request.code()))
+                .code(generatePackCode())
                 .nameIt(FormatterString.normalizeLowerCase(request.nameIt()))
                 .nameEn(FormatterString.normalizeLowerCase(request.nameEn()))
                 .descriptionIt(FormatterString.normalizeLowerCase(request.descriptionIt()))
@@ -163,7 +178,18 @@ public class BackofficeService {
 
     }
 
-    //Modificare il pacchetto con delle nuove regole
+    /**
+     * Updates the pull rules of a game package by publishing a new package version.
+     * <p>
+     * The latest version of the package is looked up and a new {@link PackageVersion} is created
+     * with an incremented version number, the requested price in credits and the current publication
+     * timestamp. A new {@link PackagePullRule} linked to that version is then built from the request,
+     * validated and persisted. Previous versions are left untouched.
+     *
+     * @param request the request containing the package id, the new price and the new pull rule parameters
+     * @return {@code "complete"} when the update has been performed successfully
+     * @throws ResourceNotFoundException if no version exists for the given package id
+     */
     @Transactional
     public String updatePullRulePack(PackUpdateVersionRequest request){
 
@@ -196,6 +222,73 @@ public class BackofficeService {
         return "complete";
     }
 
+    /**
+     * Retrieves all tiers.
+     *
+     * @return the list of all tiers as {@link TierResponse} objects, or an empty list if none exist
+     */
+    @Transactional(readOnly = true)
+    public List<TierResponse> getAllTiers() {
+        return tierRepository.findAll().stream()
+                .map(TierResponse::from)
+                .toList();
+    }
+
+    /**
+     * Retrieves all factions.
+     *
+     * @return the list of all factions as {@link FactionResponse} objects, or an empty list if none exist
+     */
+    @Transactional(readOnly = true)
+    public List<FactionResponse> getAllFactions() {
+        return factionRepository.findAll().stream()
+                .map(FactionResponse::from)
+                .toList();
+    }
+
+    /**
+     * Retrieves all schools.
+     *
+     * @return the list of all schools as {@link SchoolResponse} objects, or an empty list if none exist
+     */
+    @Transactional(readOnly = true)
+    public List<SchoolResponse> getAllSchools() {
+        return schoolRepository.findAll().stream()
+                .map(SchoolResponse::from)
+                .toList();
+    }
+
+    /**
+     * Prefix used to build game package codes (e.g. {@code PACK_01}).
+     */
+    private static final String CODE_PREFIX = "PACK";
+
+    /**
+     * Generates the next sequential game package code.
+     * <p>
+     * The code is built from {@link #CODE_PREFIX} and the highest existing number plus one,
+     * zero-padded to at least two digits (e.g. {@code PACK_01}, ..., {@code PACK_99}, {@code PACK_100}).
+     *
+     * @return the next available game package code
+     */
+    private String generatePackCode() {
+        int next = gamePackageRepository.findMaxNumber() + 1;
+        return String.format("%s_%02d", CODE_PREFIX, next);   // PACK_01, ..., PACK_99, PACK_100
+    }
+
+    /**
+     * Generates the next sequential card code for the given faction.
+     * The prefix is the first three letters of the faction code, followed directly
+     * by a zero-padded number (e.g. {@code DOM01}, {@code OBL11}).
+     *
+     * @param faction faction the card belongs to
+     * @return the next available card code
+     */
+    private String generateCardCode(Faction faction) {
+        String prefix = faction.getCode().name().substring(0, 3).toUpperCase();
+        int next = cardRepository.findMaxNumberByPrefix(prefix) + 1;
+        return String.format("%s%02d", prefix, next);   // DOM01, DOM02, ..., DOM100
+    }
 
 
 }

@@ -2,6 +2,7 @@ package it.echoeswar.management.credit.entity;
 
 import it.echoeswar.management.common.persistence.CreatedAtEntity;
 import it.echoeswar.management.credit.enumerated.TransactionType;
+import it.echoeswar.management.game.entity.Match;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -27,6 +28,11 @@ public class CreditTransaction extends CreatedAtEntity {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "wallet_id", nullable = false)
     private CreditWallet wallet;
+
+    /** Match that generated this movement, when the transaction is a match reward. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "match_id")
+    private Match match;
 
     @Column(name = "amount", nullable = false)
     private long amount;

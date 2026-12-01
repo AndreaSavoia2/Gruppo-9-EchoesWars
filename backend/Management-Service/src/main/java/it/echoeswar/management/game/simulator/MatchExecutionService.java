@@ -1,6 +1,7 @@
 package it.echoeswar.management.game.simulator;
 
 import tools.jackson.databind.JsonNode;
+import it.echoeswar.management.credit.service.MatchCreditRewardService;
 import it.echoeswar.management.game.config.MatchmakingProperties;
 import it.echoeswar.management.game.entity.Challenge;
 import it.echoeswar.management.game.entity.Match;
@@ -33,6 +34,7 @@ public class MatchExecutionService {
     private final PlayerRatingRepository playerRatingRepository;
     private final MatchmakingProperties matchmakingProperties;
     private final SimulationService simulationService;
+    private final MatchCreditRewardService matchCreditRewardService;
     private final TransactionTemplate transactionTemplate;
 
     /**
@@ -98,6 +100,7 @@ public class MatchExecutionService {
         match.setEndedAt(LocalDateTime.now());
 
         applyRatingsOnce(match, challenge);
+        matchCreditRewardService.awardCreditsOnce(match);
     }
 
     private void applyRatingsOnce(Match match, Challenge challenge) {
