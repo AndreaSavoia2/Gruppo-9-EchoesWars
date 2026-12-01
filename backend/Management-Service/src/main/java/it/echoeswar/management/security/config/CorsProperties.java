@@ -16,7 +16,7 @@ public record CorsProperties(String allowedOrigins) {
 
     public CorsProperties {
         allowedOrigins = allowedOrigins == null ? "" : allowedOrigins;
-
+        // TODO: localhost:5173
         if (parseOrigins(allowedOrigins).stream().anyMatch(origin -> origin.contains("*"))) {
             throw new IllegalArgumentException(
                     "CORS origins must be explicit; wildcard origins are not allowed."

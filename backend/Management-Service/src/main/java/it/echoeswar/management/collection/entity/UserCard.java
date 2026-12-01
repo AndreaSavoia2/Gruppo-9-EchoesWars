@@ -44,4 +44,15 @@ public class UserCard extends AuditableEntity {
 
     @Column(name = "quantity", nullable = false)
     private int quantity;
+
+    /**
+     * Copies held for pending outgoing trade proposals.
+     *
+     * <p>Reservations are stored with the quantity row, rather than as individual card
+     * instances, because collections store aggregated quantities. The database guarantees
+     * that this value is never negative or greater than {@link #quantity}.</p>
+     */
+    @Builder.Default
+    @Column(name = "reserved_quantity", nullable = false)
+    private int reservedQuantity = 0;
 }

@@ -8,6 +8,9 @@ import it.echoeswar.management.common.exception.ResourceNotFoundException;
 import it.echoeswar.management.common.utils.FormatterString;
 import it.echoeswar.management.credit.entity.CreditWallet;
 import it.echoeswar.management.credit.repository.CreditWalletRepository;
+import it.echoeswar.management.game.config.MatchmakingProperties;
+import it.echoeswar.management.game.entity.PlayerRating;
+import it.echoeswar.management.game.repository.PlayerRatingRepository;
 import it.echoeswar.management.security.auth.dto.request.RegisterRequest;
 import it.echoeswar.management.security.auth.dto.response.UserResponse;
 import it.echoeswar.management.security.auth.password.PasswordPolicy;
@@ -45,14 +48,18 @@ public class UserService {
     private final PasswordPolicy passwordPolicy;
     private final PasswordEncoder passwordEncoder;
     private final CreditWalletRepository creditWalletRepository;
+    private final PlayerRatingRepository playerRatingRepository;
+    private final MatchmakingProperties matchmakingProperties;
 
     /**
-     * Registers an active account with the default user role.
+     * Registers an active account with the default user role, wallet, and player rating.
      *
      * <p>The email is normalized before uniqueness checks and persistence, and the password is
-     * validated and encoded before it is stored. The database constraint remains the final
-     * protection against concurrent duplicate registrations; its violation is exposed as the
-     * same domain conflict returned by the pre-check.</p>
+     * validated and encoded before it is stored. The initial rating uses the configured
+     * matchmaking MMR and is persisted in the same transaction as the account and wallet.
+     * The database constraint remains the final protection against concurrent duplicate
+     * registrations; its violation is exposed as the same domain conflict returned by the
+     * pre-check.</p>
      */
     @Transactional
     public UserResponse register(RegisterRequest request) {
@@ -79,11 +86,17 @@ public class UserService {
                 .passwordChangedAt(Instant.now())
                 .role(userRole)
                 .build();
-        CreditWallet creditWallet = CreditWallet.builder().user(user).build();
         try {
             User savedUser = userRepository.saveAndFlush(user);
             // TODO: gestire il credit wallet in un suo try/catch in modo che non generi ambiguità in casi di errore
-            creditWalletRepository.saveAndFlush(creditWallet);
+            creditWalletRepository.saveAndFlush(CreditWallet.builder()
+                    .user(savedUser)
+                    .build());
+            playerRatingRepository.saveAndFlush(PlayerRating.builder()
+                    .userId(savedUser.getId())
+                    .user(savedUser)
+                    .mmr(matchmakingProperties.getInitialMmr())
+                    .build());
 
             return UserResponse.toUserResponse(savedUser);
         } catch (DataIntegrityViolationException exception) {

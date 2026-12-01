@@ -2,6 +2,8 @@ package it.echoeswar.management.deck.payload.response;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import it.echoeswar.management.deck.enumerated.DeckStatus;
+import it.echoeswar.management.deck.enumerated.DeckType;
+import it.echoeswar.management.deck.enumerated.StarterDeckCode;
 import lombok.Builder;
 
 import java.util.List;
@@ -28,6 +30,12 @@ public record DeckResponse(
 
         @Schema(description = "Deck lifecycle state.", example = "READY")
         DeckStatus status,
+
+        @Schema(description = "Whether this deck is custom-built or a selected starter deck.", example = "CUSTOM")
+        DeckType deckType,
+
+        @Schema(description = "Official starter code when deckType is STARTER.", nullable = true)
+        StarterDeckCode starterCode,
 
         @Schema(description = "Total number of cards in the deck.", example = "30", format = "int32")
         int totalCards,

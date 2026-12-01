@@ -10,12 +10,15 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import it.echoeswar.management.common.api.ResponseApi;
 import it.echoeswar.management.deck.enumerated.DeckStatusFilter;
+import it.echoeswar.management.deck.enumerated.StarterDeckCode;
 import it.echoeswar.management.deck.payload.request.CreateDeckRequest;
 import it.echoeswar.management.deck.payload.request.UpdateDeckRequest;
 import it.echoeswar.management.deck.payload.response.DeckDetailResponse;
 import it.echoeswar.management.deck.payload.response.DeckResponse;
 import it.echoeswar.management.deck.payload.response.DeckSummaryResponse;
+import it.echoeswar.management.deck.payload.response.StarterDeckResponse;
 import it.echoeswar.management.deck.service.DeckService;
+import it.echoeswar.management.deck.service.StarterDeckService;
 import it.echoeswar.management.security.userdetails.CustomUserDetails;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -48,6 +51,73 @@ import java.util.List;
 public class DeckController {
 
     private final DeckService deckService;
+    private final StarterDeckService starterDeckService;
+
+    @Operation(
+            summary = "List official starter decks",
+            description = "Returns the three official starter templates and their persisted card compositions. "
+                    + "Viewing a template does not grant its cards or make a selection."
+    )
+    @SecurityRequirement(name = "bearerAuth")
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Starter decks retrieved successfully",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = ResponseApi.class)
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "Bearer token is missing, invalid, expired, or revoked"
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "Only users can view starter decks"
+            )
+    })
+    @PreAuthorize("hasRole('USER')")
+    @GetMapping("/v1/private/starter-decks")
+    public ResponseEntity<?> getStarterDecks() {
+        List<StarterDeckResponse> starterDecks = starterDeckService.getAvailableStarterDecks();
+        return starterDecks.isEmpty()
+                ? ResponseApi.buildResponse(HttpStatus.OK, starterDecks, "No starter decks are configured.")
+                : ResponseApi.buildResponse(HttpStatus.OK, starterDecks);
+    }
+
+    @Operation(
+            summary = "Select the one-time starter deck",
+            description = "Permanently assigns the chosen official starter deck to the authenticated user. "
+                    + "Starter cards remain outside the user's collection and the selected deck cannot be edited or deleted."
+    )
+    @SecurityRequirement(name = "bearerAuth")
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "201",
+                    description = "Starter deck selected successfully",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = ResponseApi.class)
+                    )
+            ),
+            @ApiResponse(responseCode = "400", description = "The starter code is invalid"),
+            @ApiResponse(responseCode = "401", description = "Bearer token is missing, invalid, expired, or revoked"),
+            @ApiResponse(responseCode = "403", description = "Only users can select a starter deck"),
+            @ApiResponse(responseCode = "404", description = "The starter template is not configured"),
+            @ApiResponse(responseCode = "409", description = "The user has already selected a starter deck")
+    })
+    @PreAuthorize("hasRole('USER')")
+    @PostMapping("/v1/private/starter-decks/{starterCode}/select")
+    public ResponseEntity<?> selectStarterDeck(
+            @Parameter(hidden = true)
+            @AuthenticationPrincipal CustomUserDetails customUserDetails,
+            @Parameter(description = "Official starter deck code.", example = "VARKHUN")
+            @PathVariable StarterDeckCode starterCode
+    ) {
+        DeckDetailResponse deck = starterDeckService.selectStarterDeck(customUserDetails, starterCode);
+        return ResponseApi.buildResponse(HttpStatus.CREATED, deck, "Starter deck selected successfully.");
+    }
 
     @Operation(
             summary = "List decks for the current user",

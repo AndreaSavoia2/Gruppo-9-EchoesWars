@@ -36,8 +36,11 @@ public class Tier extends AuditableEntity {
     @Column(name = "level", nullable = false, unique = true)
     private int level;
 
-    @Column(name = "image_url", length = 500)
-    private String imageUrl;
+    @Column(name = "frame_url", length = 500)
+    private String frameUrl;
+
+    @Column(name = "mask_url", length = 500)
+    private String maskUrl;
 
     @Builder.Default
     @Column(name = "is_active", nullable = false)

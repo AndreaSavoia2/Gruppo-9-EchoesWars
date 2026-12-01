@@ -39,6 +39,12 @@ public class Faction extends AuditableEntity {
     @Column(name = "color_hex", nullable = false, length = 7, columnDefinition = "char(7)")
     private String colorHex;
 
+    @Column(name = "icon_desk_url", length = 500)
+    private String iconDeskUrl;
+
+    @Column(name = "icon_mobile_url", length = 500)
+    private String iconMobileUrl;
+
     @Builder.Default
     @Column(name = "is_active", nullable = false)
     private boolean active = true;
