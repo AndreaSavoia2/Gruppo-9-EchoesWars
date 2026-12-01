@@ -1,0 +1,22 @@
+// ==========================================================================
+// FONT
+// Cinzel (titoli) e Inter (testo), caricati dai file in shared/assets/fonts.
+// Sono font "variabili": un solo file contiene tutti i pesi.
+// Licenza: SIL Open Font License (vedi LICENSE-*.txt nella cartella dei font).
+// ==========================================================================
+
+@font-face {
+  font-family: "Cinzel";
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url("../assets/fonts/cinzel-latin-wght-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../assets/fonts/inter-latin-wght-normal.woff2") format("woff2");
+}

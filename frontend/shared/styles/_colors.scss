@@ -1,0 +1,38 @@
+// ==========================================================================
+// COLORI
+// Valori presi dalle variabili del Figma (nome Figma nel commento).
+// ==========================================================================
+
+// Sfondi
+$color-bg-primary: #fff9f0;      // background/primary – sfondo pagina
+$color-bg-secondary: #f7f1e5;    // background/secondary – navbar, sezioni alternate
+$color-bg-decorative: #e5c98b;   // background/decorativo-stati – bottoni, badge, stati attivi
+
+// Bordi
+$color-border: #b88a43;          // border/button – bordi, divisori
+
+// Testi
+$color-text-primary: #22252c;    // text/on-primary
+$color-text-secondary: #91633e;  // text/on-secondary – sottotitoli, breadcrumb
+
+// Stati
+$color-disabled: #aab5c2;        // disabled
+
+// Feedback (vantaggio / svantaggio / bonus, conferme, errori)
+$color-success: #5b6b1e;         // feedback/success
+$color-success-bg: #eef0dc;      // feedback/success-bg
+$color-error: #8b1e3f;           // feedback/error
+$color-error-bg: #f6e4e7;        // feedback/error-bg
+$color-info: #4a3f8c;            // feedback/info
+$color-info-bg: #e9e6f5;         // feedback/info-bg
+
+// Echi (fazioni). I nomi seguono i codici del backend:
+// DOMINION, WISDOM, DECEPTION, OBLIVION.
+$color-dominion: #b93428;        // fazioni/dominio
+$color-wisdom: #1765b5;          // fazioni/sapienza
+$color-deception: #237a43;       // fazioni/inganno
+$color-oblivion: #000000;        // fazioni/oblio
+
+// Oblio sulla carta: il nero puro coprirebbe la texture della cornice,
+// quindi sulla carta si usa un grigio molto scuro.
+$color-oblivion-card: #2a2a2a;
