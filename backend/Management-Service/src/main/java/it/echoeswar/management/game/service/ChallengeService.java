@@ -417,7 +417,6 @@ public class ChallengeService {
         UUID userId = user.getId();
         playerRatingRepository.findById(userId).orElseGet(() -> playerRatingRepository.save(
                 PlayerRating.builder()
-                        .userId(userId)
                         .user(user)
                         .mmr(matchmakingProperties.getInitialMmr())
                         .build()

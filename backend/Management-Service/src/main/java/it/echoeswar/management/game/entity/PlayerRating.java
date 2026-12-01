@@ -34,7 +34,7 @@ import java.util.UUID;
 @AllArgsConstructor
 public class PlayerRating extends AuditableEntity {
 
-    /** Identifier of the rated player and primary key of this one-to-one entity. */
+    /** Shared primary key derived from {@link #user}; leave it unset on a new rating. */
     @Id
     @Column(name = "user_id", nullable = false, updatable = false)
     private UUID userId;
