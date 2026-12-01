@@ -13,7 +13,8 @@ LOGIN PAGE (/login)                      SPRING BACKEND
 2. POST /auth/login { email, password }  ──►  checks and creates the token
                                                (+ refresh cookie, 7 days)
 3. receives { accessToken, ... }         ◄──
-4. saves the token (localStorage, key "echoeswar_token") and opens the Home
+4. saves the token (key "echoeswar_token") and opens the Home:
+   "Ricordami" ticked → localStorage (it stays after closing the browser), not ticked → sessionStorage
 ```
 
 Registration: `POST /auth/register { username, email, password }` → `201`, then the app logs in
@@ -39,5 +40,5 @@ Files: `src/api/auth.js` (login, register), `src/api/token.js` (save / read / de
 - CORS: in the backend `.env` `CORS_ALLOWED_ORIGINS=http://localhost:5173` (the React app), with `credentials` allowed (needed for the refresh cookie)
 
 ## ⚠️ Security rules
-- **Never** save the password: only the token goes in `localStorage`.
+- **Never** save the password: only the token goes in `localStorage` / `sessionStorage`.
 - Online, the app must use **https**.

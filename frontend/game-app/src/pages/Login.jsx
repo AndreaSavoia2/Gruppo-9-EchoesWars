@@ -1,18 +1,17 @@
 import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import AuthLayout from '../components/AuthLayout'
-import Button from '../components/Button'
+import AuthField from '../components/AuthField'
 import Notice from '../components/Notice'
-import PasswordField from '../components/PasswordField'
 import { login } from '../api/auth'
 import { useLanguage } from '../i18n/LanguageContext'
-import './Login.scss'
+import '../components/AuthForm.scss'
 
 // Reasons for which the app sends the user back here (/login?reason=...): each one has a message
 const REASONS = ['expired', 'logout', 'password']
 
 /**
- * /login · Login with email and password.
+ * /login · Login with email and password (Figma "Accesso" / "Accesso · Desktop").
  * After the login the token is saved and the user goes to the Home.
  *
  * @returns {JSX.Element}
@@ -26,8 +25,10 @@ export default function Login() {
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [remember, setRemember] = useState(false)
   const [sending, setSending] = useState(false)
   const [error, setError] = useState(null)
+  const [forgotOpen, setForgotOpen] = useState(false)
 
   /**
    * Sends email and password to the backend.
@@ -39,7 +40,7 @@ export default function Login() {
     setSending(true)
     setError(null)
     try {
-      await login(email.trim(), password)
+      await login(email.trim(), password, remember)
       navigate('/', { replace: true })
     } catch (err) {
       setError(err.status === 401 ? t('login.wrong') : t('login.failed'))
@@ -48,40 +49,62 @@ export default function Login() {
   }
 
   return (
-    <AuthLayout title={t('login.title')} subtitle={t('login.subtitle')}>
+    <AuthLayout
+      variant="login"
+      icon="/icons/auth/log-in.svg"
+      kicker={t('login.kicker')}
+      title={t('login.title')}
+      subtitle={t('login.subtitle')}
+    >
       {message && <Notice kind="info">{message}</Notice>}
 
-      <form onSubmit={send} noValidate className="login__form">
-        <div className="login__column">
-          <label htmlFor="email" className="login__label">
-            {t('login.email')}
-          </label>
-          <input
-            id="email"
-            type="email"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            autoComplete="email"
-            required
-            className="login__input"
-          />
-        </div>
-        <PasswordField id="password" label={t('login.password')} value={password} onTextChange={setPassword} autocomplete="current-password" />
+      <form onSubmit={send} noValidate className="auth-form">
+        <p className="auth-form__note">{t('login.required')}</p>
+        <AuthField
+          id="email"
+          type="email"
+          label={t('login.email')}
+          value={email}
+          onTextChange={setEmail}
+          placeholder={t('login.emailPlaceholder')}
+          autoComplete="email"
+        />
+        <AuthField
+          id="password"
+          type="password"
+          label={t('login.password')}
+          value={password}
+          onTextChange={setPassword}
+          placeholder={t('login.passwordPlaceholder')}
+          autoComplete="current-password"
+        />
+
+        <label className="auth-form__check auth-form__check--remember">
+          <input type="checkbox" checked={remember} onChange={(event) => setRemember(event.target.checked)} />
+          {t('login.remember')}
+        </label>
 
         {error && (
-          <p role="alert" className="login__text">
+          <p role="alert" className="auth-form__error">
             {error}
           </p>
         )}
 
-        <Button type="submit" disabled={!email.trim() || !password || sending}>
+        <button type="submit" disabled={!email.trim() || !password || sending} className="auth-form__submit">
           {sending ? t('login.sending') : t('login.submit')}
-        </Button>
+          <img src="/icons/auth/arrow-right.svg" alt="" width="18" height="18" />
+        </button>
+
+        {/* The backend cannot recover a password yet: we only say so */}
+        <button type="button" onClick={() => setForgotOpen(true)} className="auth-form__secondary">
+          {t('login.forgot')}
+        </button>
+        {forgotOpen && <Notice kind="info">{t('login.forgotInfo')}</Notice>}
       </form>
 
-      <p>
-        {t('login.noAccount')}{' '}
-        <Link to="/register" className="login__link">
+      <p className="auth-invite">
+        <span className="auth-invite__question">{t('login.noAccount')}</span>
+        <Link to="/register" className="auth-invite__link">
           {t('login.toRegister')}
         </Link>
       </p>

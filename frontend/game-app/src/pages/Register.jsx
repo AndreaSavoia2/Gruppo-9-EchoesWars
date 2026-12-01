@@ -1,18 +1,19 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import AuthLayout from '../components/AuthLayout'
-import Button from '../components/Button'
-import PasswordField from '../components/PasswordField'
+import AuthField from '../components/AuthField'
 import { register } from '../api/auth'
 import { useLanguage } from '../i18n/LanguageContext'
-import './Register.scss'
+import { PRIVACY_PAGE, TERMS_PAGE, siteLink } from '../data/site'
+import '../components/AuthForm.scss'
 
 // The same limits as the backend (RegisterRequest)
 const MAX_USERNAME = 20
 const MIN_PASSWORD = 12
 
 /**
- * /register · Creates a new account, then logs in and goes to the welcome screens.
+ * /register · Creates a new account (Figma "Registrazione" / "Registrazione · Desktop"),
+ * then logs in and goes to the welcome screens.
  *
  * @returns {JSX.Element}
  */
@@ -23,13 +24,14 @@ export default function Register() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [repeat, setRepeat] = useState('')
+  const [accepted, setAccepted] = useState(false)
   const [sending, setSending] = useState(false)
   const [error, setError] = useState(null)
 
   // Checks done straight away in the browser, before bothering the backend
   const tooShort = password.length > 0 && password.length < MIN_PASSWORD
   const different = repeat.length > 0 && repeat !== password
-  const ready = username.trim() && email.trim() && password.length >= MIN_PASSWORD && repeat === password
+  const ready = username.trim() && email.trim() && password.length >= MIN_PASSWORD && repeat === password && accepted
 
   /**
    * Sends the data to the backend.
@@ -52,71 +54,95 @@ export default function Register() {
   }
 
   return (
-    <AuthLayout title={t('register.title')} subtitle={t('register.subtitle')}>
-      <form onSubmit={send} noValidate className="register__form">
-        <div className="register__column">
-          <label htmlFor="username" className="register__label">
-            {t('register.username')}
-          </label>
-          <input
-            id="username"
-            type="text"
-            value={username}
-            onChange={(event) => setUsername(event.target.value)}
-            maxLength={MAX_USERNAME}
-            autoComplete="username"
-            aria-describedby="username-hint"
-            className="register__input"
-          />
-          <p id="username-hint" className="register__caption">
-            {t('register.usernameHint', { max: MAX_USERNAME })}
-          </p>
-        </div>
-        <div className="register__column-2">
-          <label htmlFor="email" className="register__label-2">
-            {t('register.email')}
-          </label>
-          <input
-            id="email"
-            type="email"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            autoComplete="email"
-            className="register__input-2"
-          />
-        </div>
-        <PasswordField
+    <AuthLayout
+      variant="register"
+      icon="/icons/auth/user-plus.svg"
+      kicker={t('register.kicker')}
+      title={t('register.title')}
+      subtitle={t('register.subtitle')}
+    >
+      <form onSubmit={send} noValidate className="auth-form">
+        <p className="auth-form__note auth-form__note--large">{t('register.required')}</p>
+        <AuthField
+          id="username"
+          label={t('register.username')}
+          value={username}
+          onTextChange={setUsername}
+          placeholder={t('register.usernamePlaceholder')}
+          autoComplete="username"
+          maxLength={MAX_USERNAME}
+          required
+          hint={t('register.usernameHint', { max: MAX_USERNAME })}
+        />
+        <AuthField
+          id="email"
+          type="email"
+          label={t('register.email')}
+          value={email}
+          onTextChange={setEmail}
+          placeholder={t('login.emailPlaceholder')}
+          autoComplete="email"
+          required
+        />
+        <AuthField
           id="password"
+          type="password"
           label={t('register.password')}
           value={password}
           onTextChange={setPassword}
-          autocomplete="new-password"
+          placeholder={t('register.passwordPlaceholder')}
+          autoComplete="new-password"
+          required
           hint={t('register.passwordHint', { min: MIN_PASSWORD })}
           error={tooShort ? t('register.passwordShort', { min: MIN_PASSWORD }) : null}
         />
-        <PasswordField
+        <AuthField
           id="repeat"
+          type="password"
           label={t('register.repeat')}
           value={repeat}
           onTextChange={setRepeat}
-          autocomplete="new-password"
+          placeholder={t('register.repeatPlaceholder')}
+          autoComplete="new-password"
+          required
           error={different ? t('register.different') : null}
         />
 
+        <label className="auth-form__check auth-form__check--consent">
+          <input type="checkbox" checked={accepted} onChange={(event) => setAccepted(event.target.checked)} />
+          <span>
+            {t('register.termsStart')}
+            <a href={siteLink(TERMS_PAGE)} target="_blank" rel="noreferrer">
+              {t('register.terms')}
+            </a>
+            {t('register.termsMiddle')}
+            <a href={siteLink(PRIVACY_PAGE)} target="_blank" rel="noreferrer">
+              {t('register.privacy')}
+            </a>
+            {t('register.termsEnd')} *
+          </span>
+        </label>
+
         {error && (
-          <p role="alert" className="register__text">
+          <p role="alert" className="auth-form__error">
             {error}
           </p>
         )}
 
-        <Button type="submit" disabled={!ready || sending}>
+        <button type="submit" disabled={!ready || sending} className="auth-form__submit auth-form__submit--bold">
           {sending ? t('register.sending') : t('register.submit')}
-        </Button>
+          <img src="/icons/auth/arrow-right.svg" alt="" width="18" height="18" />
+        </button>
       </form>
 
-      <p>
-        {t('register.hasAccount')}{' '}
-        <Link to="/login" className="register__link">
+      <p className="auth-safe">
+        <img src="/icons/auth/shield-check.svg" alt="" width="16" height="16" />
+        {t('register.safe')}
+      </p>
+
+      <p className="auth-invite">
+        <span className="auth-invite__question">{t('register.hasAccount')}</span>
+        <Link to="/login" className="auth-invite__link">
           {t('register.toLogin')}
         </Link>
       </p>

@@ -9,11 +9,12 @@ import { saveToken } from './token'
  * Errors: 401 = wrong email or password.
  * @param {string} email
  * @param {string} password
+ * @param {boolean} [remember=true] - "Ricordami": keep the login also after closing the browser
  * @returns {Promise<void>}
  */
-export async function login(email, password) {
+export async function login(email, password, remember = true) {
   const data = await apiPost('/auth/login', { email, password })
-  saveToken(data.accessToken)
+  saveToken(data.accessToken, remember)
 }
 
 /**
