@@ -38,7 +38,7 @@ services:
       - garage-data:/var/lib/garage/data
 
   garage-assets-init:
-    image: amazon/aws-cli:2
+    image: amazon/aws-cli:2.42.7
     depends_on:
       garage:
         condition: service_started
@@ -61,7 +61,12 @@ services:
         aws s3 sync /images \
           "s3://$${AWS_BUCKET}/images" \
           --endpoint-url http://garage:3900
+        aws s3api put-bucket-website \
+          --bucket "$${AWS_BUCKET}" \
+          --website-configuration '{"IndexDocument":{"Suffix":"index.html"}}' \
+          --endpoint-url http://garage:3900
         echo 'Garage seed images synchronized.'
+        echo 'Garage website access enabled.'
 
   jwt-key-init:
     image: eclipse-temurin:25-jdk
