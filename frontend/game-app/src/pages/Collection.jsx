@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import AppLayout from '../components/AppLayout'
 import Button from '../components/Button'
 import Skeleton from '../components/Skeleton'
@@ -6,8 +6,8 @@ import ErrorMessage from '../components/ErrorMessage'
 import CollectionTabs from '../components/collection/CollectionTabs'
 import Filter from '../components/collection/Filter'
 import CollectionCard from '../components/collection/CollectionCard'
-import { useFetch } from '../hooks/useFetch'
 import { getCollection, getCollectionFilters } from '../api/collection'
+import './Collection.scss'
 
 // The 4 filters: "key" = name used with the backend, "label" = text on the button
 const FILTERS = [
@@ -27,10 +27,32 @@ export default function Collection() {
   const [filters, setFilters] = useState(NO_FILTERS)
   const [openFilter, setOpenFilter] = useState(null) // e.g. 'school', or null
 
-  // When the filters change, the function changes → useFetch repeats the request
-  const loadCards = useCallback((signal) => getCollection(filters, signal), [filters])
-  const { data, loading, error } = useFetch(loadCards)
-  const { data: options } = useFetch(getCollectionFilters)
+  const [data, setData] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+
+  /** Downloads the cards that match the filters */
+  async function loadCards() {
+    try {
+      setData(await getCollection(filters))
+      setError(null)
+    } catch (err) {
+      setError(err)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  // [filters] = again every time the filters change
+  useEffect(() => {
+    loadCards()
+  }, [filters])
+
+  // The possible values of every filter (they never change, so only once)
+  const [options, setOptions] = useState(null)
+  useEffect(() => {
+    getCollectionFilters().then(setOptions).catch(() => setOptions(null))
+  }, [])
 
   const activeFilters = Object.values(filters).some((values) => values.length > 0)
 
@@ -55,26 +77,26 @@ export default function Collection() {
 
   return (
     <AppLayout activePage="collection" mobileBackground={null} desktopBackground="/images/collection-background.png">
-      <div className="flex flex-col gap-3 lg:gap-6">
+      <div className="collection__column">
         {/* Header: on mobile with the library image behind */}
-        <div className="relative -mx-5 -mt-8 flex h-27.5 flex-col justify-end gap-1 px-5 pb-4 lg:mx-0 lg:mt-0 lg:h-auto lg:gap-1.5 lg:p-0">
-          <div aria-hidden="true" className="absolute inset-0 -z-10 lg:hidden">
-            <img src="/images/collection-background.png" alt="" className="size-full object-cover" />
-            <div className="absolute inset-0 bg-linear-to-b from-background/5 via-background/75 via-55% to-background" />
+        <div className="collection__column-2">
+          <div aria-hidden="true" className="collection__box">
+            <img src="/images/collection-background.png" alt="" className="collection__image" />
+            <div className="collection__box-2" />
           </div>
-          <h1 className="font-title text-h2">Collezione</h1>
+          <h1 className="collection__title">Collezione</h1>
           {data ? (
-            <p className="text-ink-secondary lg:text-ink">{data.total} carte nella tua collezione</p>
+            <p className="collection__text">{data.total} carte nella tua collezione</p>
           ) : (
-            <Skeleton className="h-4 w-56" />
+            <Skeleton className="collection__skeleton" />
           )}
         </div>
 
-        <div className="flex flex-col gap-3 pt-3 lg:flex-row lg:items-center lg:gap-6 lg:pt-0">
+        <div className="collection__column-3">
           <CollectionTabs active="cards" />
 
           {/* Filters. "z-30" keeps them above the dark veil when a menu is open */}
-          <div className="relative z-30 flex flex-wrap gap-2">
+          <div className="collection__row">
             {FILTERS.map(({ key, label }) => (
               <Filter
                 key={key}
@@ -96,30 +118,30 @@ export default function Collection() {
             type="button"
             aria-label="Chiudi il menu"
             onClick={() => setOpenFilter(null)}
-            className="fixed inset-0 z-20 bg-[rgba(34,37,44,0.6)] opacity-60"
+            className="collection__button"
           />
         )}
 
         {activeFilters && data && (
-          <div className="flex items-center justify-between">
+          <div className="collection__row-2">
             <p>{data.foundCards} carte trovate</p>
-            <button type="button" onClick={resetAll} className="flex items-center gap-1 font-medium">
+            <button type="button" onClick={resetAll} className="collection__button-2">
               <span aria-hidden="true">✕</span> Azzera filtri
             </button>
           </div>
         )}
 
         {loading && (
-          <div className="grid grid-cols-3 gap-3 lg:grid-cols-[repeat(auto-fill,128px)] lg:gap-5">
+          <div className="collection__grid">
             {[1, 2, 3, 4, 5, 6].map((n) => (
-              <Skeleton key={n} className="aspect-[107/150] rounded-lg" />
+              <Skeleton key={n} className="collection__skeleton-2" />
             ))}
           </div>
         )}
         {error && <ErrorMessage />}
 
         {data?.cardList.length > 0 && (
-          <ul className="grid grid-cols-3 gap-3 lg:grid-cols-[repeat(auto-fill,128px)] lg:gap-5">
+          <ul className="collection__list">
             {data.cardList.map((card) => (
               <li key={card.id}>
                 <CollectionCard card={card} />
@@ -144,11 +166,11 @@ export default function Collection() {
  */
 function NoResults({ onReset, activeFilters }) {
   return (
-    <div className="flex flex-col items-center gap-3 rounded-2xl border border-gold bg-background p-5 text-center lg:max-w-md">
-      <span aria-hidden="true" className="flex size-16 items-center justify-center rounded-full border border-gold bg-gold/30 text-2xl">
+    <div className="collection__no-results">
+      <span aria-hidden="true" className="collection__no-results-label">
         🔍
       </span>
-      <h2 className="font-title text-[22px]">Nessuna carta trovata</h2>
+      <h2 className="collection__no-results-heading">Nessuna carta trovata</h2>
       <p>
         {activeFilters
           ? 'Nessuna carta della tua collezione corrisponde ai filtri scelti.'

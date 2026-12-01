@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import './Modal.scss'
 
 /**
  * Window in the foreground with a dark veil behind (e.g. "Convertire 10 copie?").
@@ -13,31 +14,34 @@ import { useEffect, useRef } from 'react'
 export default function Modal({ title, onClose, children }) {
   const popup = useRef(null)
 
+  // [] = only once, when the window opens: moves the keyboard focus inside it (first field or button)
   useEffect(() => {
-    // Moves the keyboard focus inside the window (on the first field or button)
     popup.current?.querySelector('input, button')?.focus()
+  }, [])
 
+  // The Esc key closes the window. "return" removes the listener when the window closes.
+  useEffect(() => {
     const onKey = (event) => event.key === 'Escape' && onClose()
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
 
   return (
-    <div className="fixed inset-0 z-40 flex items-center justify-center px-7.5">
+    <div className="modal">
       <button
         type="button"
         aria-label="Chiudi"
         onClick={onClose}
-        className="absolute inset-0 bg-[rgba(34,37,44,0.6)] opacity-60"
+        className="modal__button"
       />
       <div
         ref={popup}
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-title"
-        className="relative flex w-full max-w-[342px] flex-col gap-3 rounded-[20px] bg-background px-5 py-6 lg:max-w-md lg:p-8"
+        className="modal__column"
       >
-        <h2 id="modal-title" className="font-title text-[22px] lg:text-h2">
+        <h2 id="modal-title" className="modal__heading">
           {title}
         </h2>
         {children}

@@ -1,0 +1,283 @@
+// Styles of DailyLogins.jsx
+@use "../../../shared/styles/colors" as c;
+@use "../../../shared/styles/spacing" as sp;
+@use "../../../shared/styles/breakpoints" as bp;
+@use "../styles/text" as t;
+
+.daily-logins__column {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem; // 10px
+
+  @media (min-width: bp.$bp-desktop) {
+    gap: sp.$space-md;
+  }
+}
+
+.daily-logins__text {
+  display: none;
+
+  @media (min-width: bp.$bp-desktop) {
+    display: block;
+  }
+}
+
+.daily-logins__link {
+  display: none;
+  font-weight: t.$font-weight-medium;
+  text-decoration-line: underline;
+
+  @media (min-width: bp.$bp-desktop) {
+    display: block;
+  }
+}
+
+.daily-logins__link-2 {
+  margin-top: sp.$space-xs;
+  align-self: flex-start;
+  font-weight: t.$font-weight-medium;
+  text-decoration-line: underline;
+
+  @media (min-width: bp.$bp-desktop) {
+    display: none;
+  }
+}
+
+.daily-logins__caption {
+  font-size: t.$font-size-caption;
+  line-height: 1.4;
+  font-weight: t.$font-weight-medium;
+
+  @media (min-width: bp.$bp-desktop) {
+    display: none;
+  }
+}
+
+.daily-logins__skeleton {
+  height: 20rem; // 320px
+  border-radius: sp.$radius-lg;
+}
+
+.daily-logins__text-2 {
+  color: c.$color-text-secondary;
+}
+
+.daily-logins__column-2 {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem; // 10px
+
+  @media (min-width: bp.$bp-desktop) {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: sp.$space-md;
+  }
+}
+
+.daily-logins__section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem; // 10px
+
+  @media (min-width: bp.$bp-desktop) {
+    flex: 1;
+    border-radius: sp.$radius-lg;
+    border-style: solid;
+    border-width: 1px;
+    border-color: c.$color-bg-decorative;
+    background-color: c.$color-bg-primary;
+    padding: sp.$space-md;
+  }
+}
+
+.daily-logins__heading {
+  display: none;
+  font-family: t.$font-title;
+  font-size: t.$font-size-h2;
+
+  @media (min-width: bp.$bp-desktop) {
+    display: block;
+  }
+}
+
+.daily-logins__list {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.625rem; // 10px
+
+  @media (min-width: bp.$bp-desktop) {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+}
+
+.daily-logins__caption-2 {
+  font-size: t.$font-size-caption;
+  line-height: 1.4;
+  font-weight: t.$font-weight-medium;
+}
+
+.daily-logins__column-3 {
+  display: flex;
+  flex-direction: column;
+  gap: sp.$space-sm;
+
+  @media (min-width: bp.$bp-desktop) {
+    width: 25rem; // 400px
+    flex-shrink: 0;
+  }
+}
+
+.daily-logins__section-2 {
+  display: flex;
+  flex-direction: column;
+  gap: sp.$space-3xs;
+  border-radius: sp.$radius-lg;
+  border-style: solid;
+  border-width: 2px;
+  border-color: c.$color-border;
+  background-color: c.$color-bg-primary;
+  padding-inline: sp.$space-sm;
+  padding-block: 0.875rem; // 14px
+  line-height: 1.4;
+}
+
+.daily-logins__heading-2 {
+  font-weight: t.$font-weight-semibold;
+
+  @media (min-width: bp.$bp-desktop) {
+    font-size: t.$font-size-caption;
+  }
+}
+
+.daily-logins__label {
+  @media (min-width: bp.$bp-desktop) {
+    display: none;
+  }
+}
+
+.daily-logins__label-2 {
+  display: none;
+
+  @media (min-width: bp.$bp-desktop) {
+    display: inline;
+  }
+}
+
+.daily-logins__title {
+  display: none;
+  font-family: t.$font-title;
+  font-size: t.$font-size-h2;
+  line-height: 1.5;
+
+  @media (min-width: bp.$bp-desktop) {
+    display: block;
+  }
+}
+
+.daily-logins__caption-3 {
+  font-size: t.$font-size-caption;
+  font-weight: t.$font-weight-medium;
+}
+
+.daily-logins__section-3 {
+  display: none;
+  flex-direction: column;
+  gap: sp.$space-2xs;
+  border-radius: sp.$radius-lg;
+  border-style: solid;
+  border-width: 1px;
+  border-color: c.$color-bg-decorative;
+  background-color: c.$color-bg-primary;
+  padding: sp.$space-sm;
+
+  @media (min-width: bp.$bp-desktop) {
+    display: flex;
+  }
+}
+
+.daily-logins__heading-3 {
+  font-family: t.$font-title;
+  font-size: t.$font-size-h2;
+}
+
+.daily-logins__list-2 {
+  display: flex;
+  flex-direction: column;
+  gap: sp.$space-2xs;
+}
+
+.daily-logins__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: 0.5rem;
+  padding-inline: 0.625rem; // 10px
+  padding-block: sp.$space-2xs;
+
+  &--unlocked {
+    background-color: c.$color-success-bg;
+  }
+
+  &--not-unlocked {
+    background-color: c.$color-bg-secondary;
+  }
+}
+
+.daily-logins__label-3 {
+  font-weight: t.$font-weight-semibold;
+}
+
+.daily-logins__label-4 {
+  font-size: t.$font-size-caption;
+
+  &--unlocked {
+    color: c.$color-success;
+  }
+}
+
+.daily-logins__day {
+  display: flex;
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.75rem;
+  line-height: 1.4;
+  font-weight: t.$font-weight-semibold;
+
+  @media (min-width: bp.$bp-desktop) {
+    width: 2.875rem; // 46px
+    height: 2.875rem; // 46px
+  }
+}
+
+.daily-logins__day-label {
+  color: c.$color-success;
+}
+
+.daily-logins__day-label-2 {
+  font-size: t.$font-size-caption;
+  font-weight: t.$font-weight-medium;
+}
+
+.daily-logins__day--locked {
+  border-style: solid;
+  border-width: 1px;
+  border-color: c.$color-bg-decorative;
+  background-color: c.$color-bg-secondary;
+}
+
+.daily-logins__day--done {
+  border-style: solid;
+  border-width: 1px;
+  border-color: c.$color-success;
+  background-color: c.$color-success-bg;
+}
+
+.daily-logins__day--today {
+  border-style: solid;
+  border-width: 3px;
+  border-color: c.$color-text-primary;
+  background-color: c.$color-bg-primary;
+}

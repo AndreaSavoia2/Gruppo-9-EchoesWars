@@ -1,4 +1,4 @@
-import { apiGet, apiPost, apiPut } from './client'
+import { apiDelete, apiGet, apiPost, apiPut } from './client'
 import { ECHO_IDS, ECHO_NAMES, SCHOOL_NAMES, cardFromBackend } from './backend'
 import { getAllCards } from './collection'
 import { DECK_RULES } from '../data/rules'
@@ -12,11 +12,10 @@ const MAX_DECKS = 20
  *   → { id, name, status, totalCards, totalCost, factions: [{ id, nameIt }], cards: [CardResponse] }
  *   (in "cards", quantity = copies of that card IN THE DECK)
  * @param {string|number} id
- * @param {AbortSignal} signal
  * @returns {Promise<object>}
  */
-function getDetail(id, signal) {
-  return apiGet(`/private/decks/${id}`, signal)
+function getDetail(id) {
+  return apiGet(`/private/decks/${id}`)
 }
 
 /**
@@ -32,6 +31,7 @@ function deckFromBackend(d) {
   return {
     id: d.id,
     name: d.name,
+    starter: d.deckType === 'STARTER',
     valid: reasons.length === 0,
     reason: reasons[0] ?? null,
     cardCount: d.totalCards,
@@ -47,13 +47,12 @@ function deckFromBackend(d) {
  * The player's decks, with filters and sorting (applied here in the browser).
  * ✅ CONNECTED: GET /private/decks?status=READY + the detail of every deck
  *   (the backend list has no cards and points, the detail does)
- * @param {AbortSignal} signal
  * @param {{ school?: string[], echo?: string[], sort?: string[] }} [filters]
  * @returns {Promise<{ total: number, maximum: number, decks: object[] }>}
  */
-export async function getDecks(signal, filters = {}) {
-  const list = (await apiGet('/private/decks?status=READY', signal)) ?? []
-  const details = await Promise.all(list.map((m) => getDetail(m.id, signal)))
+export async function getDecks(filters = {}) {
+  const list = (await apiGet('/private/decks?status=READY')) ?? []
+  const details = await Promise.all(list.map((m) => getDetail(m.id)))
   const everyone = details.map(deckFromBackend)
 
   const school = filters.school ?? []
@@ -84,14 +83,15 @@ export async function getDeckFilters() {
  * A deck to edit.
  * ✅ CONNECTED: GET /private/decks/{id}
  * @param {string|number} id
- * @param {AbortSignal} signal
- * @returns {Promise<{ id: number, name: string, echoes: string[], cardList: { cardId: number, copies: number }[] }>}
+ * starter = true for the starter deck chosen at the first login: the backend does not allow to edit or delete it.
+ * @returns {Promise<{ id: number, name: string, starter: boolean, echoes: string[], cardList: { cardId: number, copies: number, card: object }[] }>}
  */
-export async function getDeck(id, signal) {
-  const d = await getDetail(id, signal)
+export async function getDeck(id) {
+  const d = await getDetail(id)
   return {
     id: d.id,
     name: d.name,
+    starter: d.deckType === 'STARTER',
     echoes: (d.factions ?? []).map((f) => f.nameIt),
     cardList: (d.cards ?? []).map((c) => ({ cardId: c.id, copies: c.quantity ?? 1, card: cardFromBackend(c) })),
   }
@@ -101,11 +101,10 @@ export async function getDeck(id, signal) {
  * The cards you OWN from the 2 chosen Echoes (to build the deck).
  * ✅ CONNECTED: uses the collection (GET /private/collections) and filters by Echo.
  * @param {string[]} echoes - e.g. ["Sapienza", "Oblio"]
- * @param {AbortSignal} signal
  * @returns {Promise<object[]>}
  */
-export async function getAvailableCards(echoes, signal) {
-  const all = await getAllCards(signal)
+export async function getAvailableCards(echoes) {
+  const all = await getAllCards()
   return all.filter((card) => echoes.includes(card.echo))
 }
 
@@ -126,4 +125,16 @@ export async function saveDeck(deck, id) {
     ? await apiPut(`/private/decks/${id}`, { name: deck.name, cards })
     : await apiPost('/private/decks', { name: deck.name, factionIds: deck.echoes.map((e) => ECHO_IDS[e]), cards })
   return { id: saved?.id }
+}
+
+/**
+ * Deletes a deck.
+ * ✅ CONNECTED: DELETE /private/decks/{id}
+ * ⚠️ Today the backend CORS only allows GET and POST: the browser blocks DELETE
+ *    until the backend adds it (the page then shows an error message).
+ * @param {string|number} id
+ * @returns {Promise<null>}
+ */
+export function deleteDeck(id) {
+  return apiDelete(`/private/decks/${id}`)
 }

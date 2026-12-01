@@ -3,6 +3,7 @@ import AppLayout from '../components/AppLayout'
 import PageHeader from '../components/PageHeader'
 import OptionButton from '../components/OptionButton'
 import ModeCard from '../components/ModeCard'
+import './HowToPlay.scss'
 
 // The 2 game modes. Fixed texts taken from the Figma (they do not come from the backend).
 // On mobile the short description is used, on desktop the long one + the steps.
@@ -49,16 +50,16 @@ const mode = [
 export default function HowToPlay() {
   return (
     <AppLayout activePage="play" mobileBackground="/images/play-background.png">
-      <div className="flex flex-col gap-6">
+      <div className="how-to-play__column">
         <PageHeader title="Come vuoi giocare?" subtitle="Prima scegli l’avversario, poi il mazzo.">
           {/* "‹ Home" link: desktop only (on mobile there is the bottom menu) */}
-          <Link to="/" className="hidden font-medium underline lg:block">
+          <Link to="/" className="how-to-play__link">
             ‹ Home
           </Link>
         </PageHeader>
 
         {/* 📱 Mobile: compact rows */}
-        <div className="flex flex-col gap-2.5 lg:hidden">
+        <div className="how-to-play__column-2">
           {mode.map((m) => (
             <OptionButton
               key={m.id}
@@ -71,7 +72,7 @@ export default function HowToPlay() {
         </div>
 
         {/* 💻 Desktop: two big cards side by side */}
-        <div className="hidden grid-cols-2 gap-6 lg:grid">
+        <div className="how-to-play__box">
           {mode.map((m) => (
             <ModeCard
               key={m.id}

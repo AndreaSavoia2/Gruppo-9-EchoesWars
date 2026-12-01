@@ -1,23 +1,26 @@
 import { Link } from 'react-router'
 import { menuItems } from '../data/menu'
+import { useLanguage } from '../i18n/LanguageContext'
+import './SidebarNav.scss'
 
 /**
  * Side menu: visible ONLY on desktop.
- * "hidden" = hidden · "lg:flex" = visible from 1024px up
+ * Hidden on mobile, visible from 1024px up: see SidebarNav.scss
  *
  * @param {object} props - the component props
  * @param {string} props.activePage - id of the current menu entry
  * @returns {JSX.Element}
  */
 export default function SidebarNav({ activePage }) {
+  const { t } = useLanguage()
   return (
     <nav
-      aria-label="Menu principale"
-      className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col gap-2 border-r border-gold bg-background px-4 py-7 lg:flex"
+      aria-label={t('menu.label')}
+      className="sidebar-nav"
     >
-      <p className="mb-6 font-title text-h2">Echoes&apos; War</p>
+      <p className="sidebar-nav__title">Echoes&apos; War</p>
 
-      <ul className="flex flex-col gap-1.5">
+      <ul className="sidebar-nav__list">
         {menuItems.map((entry) => {
           const active = entry.id === activePage
           return (
@@ -25,14 +28,14 @@ export default function SidebarNav({ activePage }) {
               <Link
                 to={entry.path}
                 aria-current={active ? 'page' : undefined}
-                className={`flex h-12 items-center gap-3 rounded-xl px-3.5 ${
-                  active ? 'bg-gold-active font-semibold' : 'font-medium hover:bg-gold/30'
+                className={`sidebar-nav__link ${
+                  active ? 'sidebar-nav__link--active' : 'sidebar-nav__link--not-active'
                 }`}
               >
                 {/* Small vertical bar: only on the active entry */}
-                {active && <span className="h-6 w-1 rounded-sm bg-ink" />}
-                <img src={entry.icon} alt="" className="size-6 object-cover" />
-                {entry.label}
+                {active && <span className="sidebar-nav__label" />}
+                <img src={entry.icon} alt="" className="sidebar-nav__image" />
+                {t(entry.labelKey)}
               </Link>
             </li>
           )

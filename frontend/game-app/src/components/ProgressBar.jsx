@@ -1,3 +1,5 @@
+import './ProgressBar.scss'
+
 /**
  * Progress bar (from the Figma "App/Barra progresso") with the value written next to it (e.g. 1/2).
  *
@@ -9,17 +11,17 @@
 export default function ProgressBar({ progress, total }) {
   const percent = Math.min(100, (progress / total) * 100)
   return (
-    <div className="flex items-center gap-2">
+    <div className="progress-bar">
       <div
         role="progressbar"
         aria-valuenow={progress}
         aria-valuemin={0}
         aria-valuemax={total}
-        className="h-2 flex-1 overflow-hidden rounded border border-ink-secondary bg-background-secondary"
+        className="progress-bar__box"
       >
-        <div className="h-full bg-gold-border" style={{ width: `${percent}%` }} />
+        <div className="progress-bar__box-2" style={{ width: `${percent}%` }} />
       </div>
-      <span className="text-caption leading-[1.4] font-medium">
+      <span className="progress-bar__label">
         {progress}/{total}
       </span>
     </div>

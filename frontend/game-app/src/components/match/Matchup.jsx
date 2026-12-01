@@ -1,3 +1,5 @@
+import './Matchup.scss'
+
 /**
  * Two circles "TU" (you) against the opponent (Simulation, Challenge waiting, Challenge accepted).
  * middle:          '• • •' or 'VS'
@@ -14,22 +16,22 @@
 export default function Matchup({ opponentInitials, middle = '• • •', withWaves = true, opponentFaded = true }) {
   const vs = middle === 'VS'
   return (
-    <div className="flex items-center justify-between px-5 lg:justify-center lg:gap-10 lg:py-10">
+    <div className="matchup">
       <Avatar text="TU" />
       <span
         aria-hidden={!vs}
-        className={`font-title lg:text-[36px] lg:text-ink lg:opacity-100 ${
-          vs ? 'text-[44px] text-ink-secondary' : 'text-[28px] opacity-45'
+        className={`matchup__title ${
+          vs ? 'matchup__title--vs' : 'matchup__title--not-vs'
         }`}
       >
         {middle}
       </span>
-      <div className="relative">
+      <div className="matchup__box">
         {withWaves && (
-          <span aria-hidden="true" className="lg:hidden">
-            <img src="/icons/waves/wave-3.svg" alt="" className="absolute top-1/2 left-1/2 size-42.5 max-w-none -translate-1/2 motion-safe:animate-pulse" />
-            <img src="/icons/waves/wave-2.svg" alt="" className="absolute top-1/2 left-1/2 size-35 max-w-none -translate-1/2" />
-            <img src="/icons/waves/wave-1.svg" alt="" className="absolute top-1/2 left-1/2 size-27.5 max-w-none -translate-1/2" />
+          <span aria-hidden="true" className="matchup__label">
+            <img src="/icons/waves/wave-3.svg" alt="" className="matchup__icon" />
+            <img src="/icons/waves/wave-2.svg" alt="" className="matchup__icon-2" />
+            <img src="/icons/waves/wave-1.svg" alt="" className="matchup__icon-3" />
           </span>
         )}
         <Avatar text={opponentInitials} faded={opponentFaded} />
@@ -49,8 +51,8 @@ export default function Matchup({ opponentInitials, middle = '• • •', with
 function Avatar({ text, faded = false }) {
   return (
     <div
-      className={`relative flex size-24 items-center justify-center rounded-full border-3 border-gold-border bg-gold font-title text-[34px] lg:size-35 lg:border-gold lg:bg-background-secondary lg:text-[28px] lg:opacity-100 ${
-        faded ? 'opacity-55' : ''
+      className={`matchup__avatar ${
+        faded ? 'matchup__avatar--faded' : ''
       }`}
     >
       {text}

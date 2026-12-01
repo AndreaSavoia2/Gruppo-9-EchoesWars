@@ -1,48 +1,38 @@
-import { useState } from 'react'
 import { Link } from 'react-router'
 import AppLayout from '../components/AppLayout'
 import PageHeader from '../components/PageHeader'
 import Notice from '../components/Notice'
 import SelectableRow from '../components/SelectableRow'
-import { LANGUAGES, chosenLanguage, saveLanguage } from '../utils/language'
+import { LANGUAGES } from '../utils/language'
+import { useLanguage } from '../i18n/LanguageContext'
+import './Language.scss'
 
 /**
  * /profile/language · Language choice (Italian or English).
- * The choice is saved straight away, as soon as a language is tapped.
+ * The choice is saved straight away and the whole app changes language at once.
  *
  * @returns {JSX.Element}
  */
 export default function Language() {
-  const [choice, setChoice] = useState(chosenLanguage().code)
-
-  /**
-   * Chooses and saves a language.
-   * @param {string} code - "it" or "en"
-   * @returns {void}
-   */
-  function choose(code) {
-    saveLanguage(code)
-    setChoice(code)
-  }
-
-  const chosenName = LANGUAGES.find((language) => language.code === choice)?.name
+  const { t, language, changeLanguage } = useLanguage()
+  const chosen = LANGUAGES.find((item) => item.code === language)
 
   return (
     <AppLayout mobileBackground={null}>
-      <div className="flex flex-col gap-4 lg:max-w-xl">
-        <PageHeader title="Lingua" subtitle="Scegli la lingua dell’app." />
-        <Link to="/profile" className="self-start font-medium underline">
-          ‹ Profilo
+      <div className="language__column">
+        <PageHeader title={t('language.title')} subtitle={t('language.subtitle')} />
+        <Link to="/profile" className="language__link">
+          {t('language.back')}
         </Link>
 
-        <ul className="flex flex-col gap-2.5">
-          {LANGUAGES.map((language) => (
-            <li key={language.code}>
+        <ul className="language__list">
+          {LANGUAGES.map((item) => (
+            <li key={item.code}>
               <SelectableRow
-                title={language.originalName}
-                detail={choice === language.code ? '✓ In uso' : language.name}
-                selected={choice === language.code}
-                onChoose={() => choose(language.code)}
+                title={item.originalName}
+                detail={language === item.code ? t('language.inUse') : item.code.toUpperCase()}
+                selected={language === item.code}
+                onChoose={() => changeLanguage(item.code)}
                 icon="/icons/globe.svg"
               />
             </li>
@@ -50,13 +40,13 @@ export default function Language() {
         </ul>
 
         {/* aria-live: the screen reader announces the language as soon as it changes */}
-        <p aria-live="polite" className="sr-only">
-          Lingua scelta: {chosenName}
+        <p aria-live="polite" className="visually-hidden">
+          {t('language.chosen', { name: chosen?.originalName })}
         </p>
 
-        {choice !== 'it' && (
+        {language !== 'it' && (
           <Notice kind="info" icon="🌍">
-            La traduzione in inglese è in preparazione: per ora i testi dell’app restano in italiano.
+            {t('language.partial')}
           </Notice>
         )}
       </div>

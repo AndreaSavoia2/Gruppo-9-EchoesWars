@@ -1,5 +1,6 @@
 import FieldCard from './FieldCard'
 import CardImage from '../card/CardImage'
+import './PlayerSide.scss'
 
 /**
  * One side of the battlefield (from the Figma "Battaglia/Lato giocatore"):
@@ -22,33 +23,33 @@ export default function PlayerSide({ name, status, atTop, hideCard, entering, pr
   // 7 · HP lost: the heart pulses (key = hp: the animation restarts at every new value)
   const hpHit = previousHp !== undefined && status.hp < previousHp
   const pill = (
-    <p className="flex items-center gap-2.5 rounded-full border-[1.5px] border-gold-border bg-gold px-3.5 py-2 leading-[1.4] font-semibold">
+    <p className="player-side">
       {name}
       <span
         key={status.hp}
-        className={`flex items-center gap-1 rounded-full bg-error px-2 py-0.5 text-background ${hpHit ? 'battle-hp-hit' : ''} ${
+        className={`player-side__label ${hpHit ? 'battle-hp-hit' : ''} ${
           status.hp <= 3 ? 'battle-hp-low' : ''
         }`}
       >
-        <span aria-hidden="true" className="text-caption font-medium">♥</span>
+        <span aria-hidden="true" className="player-side__label-2">♥</span>
         {status.hp} PV
       </span>
     </p>
   )
 
   return (
-    <section aria-label={name} className="flex flex-col items-center gap-3 px-4 py-2">
+    <section aria-label={name} className="player-side__section">
       {atTop && pill}
 
-      <div className="battle-field flex items-center justify-center gap-4.5">
+      <div className="player-side__row battle-field">
         <Pile label="Mazzo" count={status.deckCount}>
           {[6, 3, 0].map((offset) => (
             <span
               key={offset}
               style={{ top: offset, left: offset }}
-              className="absolute flex h-24.5 w-17.5 items-center justify-center rounded-md border-[1.5px] border-gold-border bg-background-secondary"
+              className="player-side__label-3"
             >
-              <img src="/icons/star.png" alt="" className="size-7.5 object-contain" />
+              <img src="/icons/star.png" alt="" className="player-side__icon" />
             </span>
           ))}
         </Pile>
@@ -65,15 +66,15 @@ export default function PlayerSide({ name, status, atTop, hideCard, entering, pr
           {status.lastDiscarded && (
             <>
               {[
-                [6, 'opacity-50'],
-                [3, 'opacity-50'],
-                [0, 'opacity-85'],
+                [6, 'player-side__discard--faded'],
+                [3, 'player-side__discard--faded'],
+                [0, 'player-side__discard--top'],
               ].map(([offset, opacity]) => (
-                <div key={offset} style={{ top: offset, left: offset }} className={`absolute ${opacity}`}>
-                  <CardImage card={status.lastDiscarded} className="h-24.5 w-17.5" />
+                <div key={offset} style={{ top: offset, left: offset }} className={`player-side__box ${opacity}`}>
+                  <CardImage card={status.lastDiscarded} className="player-side__card-image" />
                 </div>
               ))}
-              <span className="absolute top-0 left-0 h-24.5 w-17.5 rounded-md bg-[rgba(33,38,43,0.35)]" />
+              <span className="player-side__label-4" />
             </>
           )}
         </Pile>
@@ -95,10 +96,10 @@ export default function PlayerSide({ name, status, atTop, hideCard, entering, pr
  */
 function Pile({ label, count, children }) {
   return (
-    <div className="relative h-26.5 w-19">
+    <div className="player-side__pile">
       {children}
-      <span className="absolute top-0 right-0 rounded-full border-[1.5px] border-background bg-ink px-2 py-0.5 text-caption leading-[1.4] font-medium text-background">
-        <span className="sr-only">{label}: </span>
+      <span className="player-side__pile-label">
+        <span className="visually-hidden">{label}: </span>
         {count}
       </span>
     </div>

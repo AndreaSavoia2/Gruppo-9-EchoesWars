@@ -1,4 +1,5 @@
 import GameCard from './GameCard'
+import './CardImage.scss'
 
 /**
  * Shows a card in whatever format it comes from the backend:
@@ -19,5 +20,5 @@ export default function CardImage({ card, className = '' }) {
   }
   const src = typeof card === 'string' ? card : card?.image
   const alt = typeof card === 'object' ? (card?.name ?? '') : ''
-  return <img src={src} alt={alt} className={`rounded-lg object-cover ${className}`} />
+  return <img src={src} alt={alt} className={`card-image__image ${className}`} />
 }

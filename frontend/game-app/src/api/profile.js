@@ -7,11 +7,10 @@ import { apiGet, apiPost, apiPut } from './client'
  * ✅ CONNECTED (name and email): GET /auth/me → { username, email, ... }
  * ⚠️ STILL MISSING IN THE BACKEND: matches, wins, cards, language and consecutive logins
  *    (for now we show "–")
- * @param {AbortSignal} signal
  * @returns {Promise<object>}
  */
-export async function getProfile(signal) {
-  const me = await apiGet('/auth/me', signal)
+export async function getProfile() {
+  const me = await apiGet('/auth/me')
   return {
     name: `@${me.username}`,
     email: me.email,
@@ -27,11 +26,10 @@ export async function getProfile(signal) {
  * ⚠️ NOT IN THE BACKEND YET: the list of avatars.
  * Expected response: [ { "id": 3, "name": "Libro", "image": "https://...",
  *                        "available": true, "unlock": null, "inUse": true } ]
- * @param {AbortSignal} signal
  * @returns {Promise<object[]>}
  */
-export function getAvatar(signal) {
-  return apiGet('/profile/avatar', signal)
+export function getAvatar() {
+  return apiGet('/profile/avatar')
 }
 
 /**
@@ -75,4 +73,76 @@ export async function exit() {
  */
 export function changePassword(current, newPassword) {
   return apiPost('/auth/change-password', { currentPassword: current, newPassword })
+}
+
+/**
+ * Account data for the "Modifica dati" page.
+ * ✅ CONNECTED: GET /auth/me → { id, username, email, role, ... }
+ * ⚠️ The backend has no endpoint to change username or email yet: the page only shows them.
+ * @returns {Promise<{ name: string, email: string }>}
+ */
+export async function getAccount() {
+  const me = await apiGet('/auth/me')
+  return { name: me?.username ?? '', email: me?.email ?? '' }
+}
+
+/**
+ * The devices where the user is logged in.
+ * ✅ CONNECTED: GET /auth/sessions
+ *   → [{ sessionId, createdAt, lastUsedAt, expiresAt, ipAddress, userAgent, currentSession }]
+ * @returns {Promise<{ id: string, device: string, lastUsedAt: string, current: boolean }[]>}
+ */
+export async function getSessions() {
+  const sessions = (await apiGet('/auth/sessions')) ?? []
+  return sessions
+    .map((s) => ({ id: s.sessionId, device: deviceName(s.userAgent), lastUsedAt: s.lastUsedAt ?? s.createdAt, current: Boolean(s.currentSession) }))
+    .sort((a, b) => Number(b.current) - Number(a.current) || String(b.lastUsedAt).localeCompare(String(a.lastUsedAt)))
+}
+
+/**
+ * Logs out from ALL the devices (this one included).
+ * ✅ CONNECTED: POST /auth/logout-all → the backend closes every session.
+ * The token is deleted from this browser anyway.
+ * @returns {Promise<void>}
+ */
+export async function exitEverywhere() {
+  try {
+    await apiPost('/auth/logout-all')
+  } finally {
+    clearToken()
+  }
+}
+
+/**
+ * A short, readable device name from the browser "user agent" (shown to the user, in Italian).
+ * e.g. "Mozilla/5.0 (Windows NT 10.0; ...) Chrome/131..." → "Chrome su Windows"
+ * @param {string} [userAgent='']
+ * @returns {string}
+ */
+export function deviceName(userAgent = '') {
+  const ua = userAgent ?? ''
+  const browser = /Edg\//.test(ua)
+    ? 'Edge'
+    : /OPR\//.test(ua)
+      ? 'Opera'
+      : /Firefox\//.test(ua)
+        ? 'Firefox'
+        : /Chrome\//.test(ua)
+          ? 'Chrome'
+          : /Safari\//.test(ua)
+            ? 'Safari'
+            : null
+  const system = /Android/.test(ua)
+    ? 'Android'
+    : /iPhone|iPad|iPod/.test(ua)
+      ? 'iOS'
+      : /Windows/.test(ua)
+        ? 'Windows'
+        : /Mac OS X|Macintosh/.test(ua)
+          ? 'macOS'
+          : /Linux/.test(ua)
+            ? 'Linux'
+            : null
+  if (browser && system) return `${browser} su ${system}`
+  return browser ?? system ?? 'Dispositivo sconosciuto'
 }

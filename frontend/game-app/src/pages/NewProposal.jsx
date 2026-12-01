@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import AppLayout from '../components/AppLayout'
 import PageHeader from '../components/PageHeader'
@@ -9,10 +9,10 @@ import Skeleton from '../components/Skeleton'
 import ErrorMessage from '../components/ErrorMessage'
 import CardPair from '../components/trades/CardPair'
 import SelectableCard from '../components/trades/SelectableCard'
-import { useFetch } from '../hooks/useFetch'
-import { getTradeFriends, getFriendCards, getMyTradeCards, sendProposal } from '../api/trades'
+import { getCardsToAsk, getMyTradeCards, sendProposal } from '../api/trades'
+import { searchUsers } from '../api/friends'
 import { TRADE_RULES } from '../data/rules'
-import { shortDate } from '../utils/text'
+import './NewProposal.scss'
 
 /**
  * 10b-10f · /trades/new — a single page, 5 moments:
@@ -33,8 +33,9 @@ export default function NewProposal() {
     try {
       await sendProposal({ friendId: friend.id, offeredCardId: myCard.id, requestedCardId: theirCard.id })
       setStep(5)
-    } catch {
-      setSending({ inProgress: false, error: 'Invio non riuscito. Riprova.' })
+    } catch (err) {
+      // err.userText = the reason prepared by trades.js (e.g. the friend does not have the card)
+      setSending({ inProgress: false, error: err.userText ?? 'Invio non riuscito. Riprova.' })
     }
   }
 
@@ -50,16 +51,16 @@ export default function NewProposal() {
 
   return (
     <AppLayout activePage="trades">
-      <div className="flex flex-col gap-2.5 lg:max-w-3xl lg:gap-4">
+      <div className="new-proposal__column">
         <PageHeader title={title} subtitle={subtitle} />
 
         {back &&
           (step === 1 ? (
-            <Link to="/trades" className="mt-4 flex min-h-11 items-center self-start font-medium text-ink-secondary lg:mt-0">
+            <Link to="/trades" className="new-proposal__link">
               ‹ {back}
             </Link>
           ) : (
-            <button type="button" onClick={() => setStep(step - 1)} className="mt-4 flex min-h-11 items-center self-start font-medium text-ink-secondary lg:mt-0">
+            <button type="button" onClick={() => setStep(step - 1)} className="new-proposal__button">
               ‹ {back}
             </button>
           ))}
@@ -91,20 +92,20 @@ export default function NewProposal() {
 
         {step === 4 && (
           <>
-            <div className="mt-2 rounded-2xl border border-gold-border bg-background px-4 py-3.5">
+            <div className="new-proposal__box">
               <CardPair
                 left={{ label: 'Offri', card: myCard }}
                 right={{ label: `Chiedi a ${friend.name}`, card: theirCard }}
               />
             </div>
-            <ul className="flex flex-col gap-2 rounded-2xl border border-gold-border bg-background px-4 py-3.5 text-caption leading-[1.4]">
+            <ul className="new-proposal__list">
               <li>
                 • La proposta vale {TRADE_RULES.proposalHours} ore: se {friend.name} non risponde, scade da sola.
               </li>
               <li>• {myCard.name} resta riservata finché la proposta non viene accettata, rifiutata, annullata o scade.</li>
               <li>• Lo scambio avviene solo se {friend.name} accetta.</li>
             </ul>
-            <Button onClick={send} disabled={sending.inProgress} className="w-full lg:w-auto lg:min-w-60 lg:self-start">
+            <Button onClick={send} disabled={sending.inProgress} className="new-proposal__button-2">
               {sending.inProgress ? 'Invio…' : 'Invia proposta'}
             </Button>
             {sending.error && <ErrorMessage text={sending.error} />}
@@ -113,22 +114,22 @@ export default function NewProposal() {
 
         {step === 5 && (
           <>
-            <div className="mt-6 flex flex-col gap-3">
+            <div className="new-proposal__column-2">
               <Notice kind="success" withBar>
                 Proposta inviata a {friend.name}. Ti avvisiamo appena risponde.
               </Notice>
-              <div className="rounded-2xl border border-gold-border bg-background px-4 py-3.5">
+              <div className="new-proposal__box-2">
                 <CardPair left={{ label: 'Offri', card: myCard }} right={{ label: 'Chiedi', card: theirCard }} />
               </div>
-              <p className="text-center leading-[1.4] font-semibold">
+              <p className="new-proposal__text">
                 Scade tra {TRADE_RULES.proposalHours} ore se {friend.name} non risponde.
               </p>
             </div>
-            <div className="flex flex-col gap-2.5 lg:flex-row">
-              <LinkButton to="/trades?tab=sent" className="w-full lg:w-auto lg:min-w-60">
+            <div className="new-proposal__column-3">
+              <LinkButton to="/trades?tab=sent" className="new-proposal__button-3">
                 Vedi proposte inviate
               </LinkButton>
-              <LinkButton to="/trades" variant="secondary" className="w-full lg:w-auto lg:min-w-60">
+              <LinkButton to="/trades" variant="secondary" className="new-proposal__button-4">
                 Torna agli scambi
               </LinkButton>
             </div>
@@ -149,13 +150,13 @@ export default function NewProposal() {
 function Progress({ step }) {
   const names = ['Scegli l’amico', 'Scegli la carta da offrire', 'Scegli la carta che vuoi']
   return (
-    <div className="flex flex-col gap-1.5">
-      <p className="leading-[1.4] font-semibold">
+    <div className="new-proposal__progress">
+      <p className="new-proposal__progress-text">
         Passo {step} di 3 · {names[step - 1]}
       </p>
-      <div className="flex gap-1.5" aria-hidden="true">
+      <div className="new-proposal__progress-row" aria-hidden="true">
         {[1, 2, 3].map((n) => (
-          <span key={n} className={`h-1.5 flex-1 rounded-sm ${n <= step ? 'bg-gold-border' : 'bg-background-secondary'}`} />
+          <span key={n} className={`new-proposal__progress-label ${n <= step ? 'new-proposal__progress-label--on' : 'new-proposal__progress-label--off'}`} />
         ))}
       </div>
     </div>
@@ -164,6 +165,7 @@ function Progress({ step }) {
 
 /**
  * Step 1 of the trade proposal: choose the friend.
+ * The backend has no friend list yet: you search the friend by username.
  *
  * @param {object} props - the component props
  * @param {object|null} props.selected
@@ -172,25 +174,60 @@ function Progress({ step }) {
  * @returns {JSX.Element}
  */
 function FriendStep({ selected, onChoose, onNext }) {
-  const { data: friends, loading, error } = useFetch(getTradeFriends)
+  const [text, setText] = useState('')
+  const [users, setUsers] = useState(null)
+  const [error, setError] = useState(null)
+
+  /** Searches the users whose name contains the text */
+  async function search(value) {
+    try {
+      setUsers(await searchUsers(value))
+      setError(null)
+    } catch (err) {
+      setError(err)
+    }
+  }
+
+  // [text] = again every time the text changes, but only after a short pause (400 ms)
+  useEffect(() => {
+    const value = text.trim().replace(/^@/, '')
+    if (value.length < 2) {
+      setUsers(null)
+      return
+    }
+    const timer = setTimeout(() => search(value), 400)
+    return () => clearTimeout(timer)
+  }, [text])
+
   return (
     <>
-      {loading && <Skeleton className="h-72 rounded-2xl" />}
+      <label htmlFor="trade-friend" className="new-proposal__friend-step">
+        Nome utente dell’amico
+      </label>
+      <input
+        id="trade-friend"
+        type="text"
+        value={text}
+        onChange={(event) => setText(event.target.value)}
+        placeholder="Es. @kael"
+        autoComplete="off"
+        className="new-proposal__friend-step-input"
+      />
       {error && <ErrorMessage />}
-      {friends?.length === 0 && <p>Non hai ancora amici con cui scambiare. Aggiungili dalla sezione Amici.</p>}
-      <ul className="mt-2 flex flex-col gap-2.5 lg:grid lg:grid-cols-2">
-        {friends?.map((friend) => (
+      {users?.length === 0 && <p>Nessun giocatore con questo nome.</p>}
+      <ul className="new-proposal__friend-step-list">
+        {users?.map((friend) => (
           <li key={friend.id}>
             <SelectableRow
               title={friend.name}
-              detail={`Amico dal ${shortDate(friend.friendsSince)}`}
+              detail="Solo con gli amici puoi scambiare"
               selected={friend.id === selected?.id}
               onChoose={() => onChoose(friend)}
             />
           </li>
         ))}
       </ul>
-      <Button onClick={onNext} disabled={!selected} className="w-full lg:w-auto lg:min-w-60 lg:self-start">
+      <Button onClick={onNext} disabled={!selected} className="new-proposal__friend-step-button">
         Avanti
       </Button>
     </>
@@ -208,7 +245,7 @@ function FriendStep({ selected, onChoose, onNext }) {
  */
 function CardGrid({ cardList, choice, onChoose }) {
   return (
-    <ul className="mt-4 grid grid-cols-3 gap-x-3 gap-y-2.5 lg:grid-cols-5">
+    <ul className="new-proposal__card-grid">
       {cardList.map((card) => (
         <li key={card.id}>
           <SelectableCard card={card} choice={card.id === choice?.id} onChoose={() => onChoose(card)} />
@@ -228,13 +265,33 @@ function CardGrid({ cardList, choice, onChoose }) {
  * @returns {JSX.Element}
  */
 function MyCardStep({ choice, onChoose, onNext }) {
-  const { data: cardList, loading, error } = useFetch(getMyTradeCards)
+  const [cardList, setCardList] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+
+  /** Downloads your cards that you can offer */
+  async function load() {
+    try {
+      setCardList(await getMyTradeCards())
+      setError(null)
+    } catch (err) {
+      setError(err)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  // [] = only once, when the page opens
+  useEffect(() => {
+    load()
+  }, [])
+
   return (
     <>
-      {loading && <Skeleton className="mt-4 h-72 rounded-2xl" />}
+      {loading && <Skeleton className="new-proposal__my-card-step" />}
       {error && <ErrorMessage />}
       {cardList && <CardGrid cardList={cardList} choice={choice} onChoose={onChoose} />}
-      <Button onClick={onNext} disabled={!choice} className="w-full lg:w-auto lg:min-w-60 lg:self-start">
+      <Button onClick={onNext} disabled={!choice} className="new-proposal__my-card-step-button">
         Avanti
       </Button>
     </>
@@ -253,19 +310,41 @@ function MyCardStep({ choice, onChoose, onNext }) {
  * @returns {JSX.Element}
  */
 function TheirCardStep({ friend, rarity, choice, onChoose, onNext }) {
-  const load = useCallback((signal) => getFriendCards(friend.id, rarity, signal), [friend.id, rarity])
-  const { data: cardList, loading, error } = useFetch(load)
+  const [cardList, setCardList] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+
+  /** Downloads the cards of the game with the same rarity (the friend must own the chosen one) */
+  async function load() {
+    try {
+      setCardList(await getCardsToAsk(rarity))
+      setError(null)
+    } catch (err) {
+      setError(err)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  // again if the rarity changes
+  useEffect(() => {
+    load()
+  }, [rarity])
+
   return (
     <>
-      {loading && <Skeleton className="mt-4 h-72 rounded-2xl" />}
+      {loading && <Skeleton className="new-proposal__their-card-step" />}
       {error && <ErrorMessage />}
+      <p className="new-proposal__their-card-step-caption">
+        Scegli la carta che vuoi: la proposta parte solo se {friend.name} ne ha una copia libera.
+      </p>
       {cardList?.length === 0 && (
-        <p className="mt-4">
+        <p className="new-proposal__their-card-step-text">
           {friend.name} non ha carte {rarity.toLowerCase()} da scambiare. Torna indietro e scegli un’altra carta.
         </p>
       )}
       {cardList?.length > 0 && <CardGrid cardList={cardList} choice={choice} onChoose={onChoose} />}
-      <Button onClick={onNext} disabled={!choice} className="w-full lg:w-auto lg:min-w-60 lg:self-start">
+      <Button onClick={onNext} disabled={!choice} className="new-proposal__their-card-step-button">
         Rivedi la proposta
       </Button>
     </>

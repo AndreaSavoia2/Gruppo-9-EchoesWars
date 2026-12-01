@@ -1,13 +1,13 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import AppLayout from '../components/AppLayout'
 import Matchup from '../components/match/Matchup'
 import Button, { LinkButton } from '../components/Button'
 import Skeleton from '../components/Skeleton'
 import ErrorMessage from '../components/ErrorMessage'
-import { useFetch } from '../hooks/useFetch'
-import { cancelChallenge, getChallenge, sendChallenge } from '../api/challenges'
+import { cancelChallenge, getChallenge } from '../api/challenges'
 import { initials } from '../utils/text'
+import './ChallengeWaiting.scss'
 
 const WAIT_MS = 2000 // how often to ask whether the friend has answered
 const COUNTDOWN = 3 // seconds before starting the match
@@ -20,8 +20,26 @@ const COUNTDOWN = 3 // seconds before starting the match
 export default function ChallengeWaiting() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const loadChallenge = useCallback((signal) => getChallenge(id, signal), [id])
-  const { data: challenge, loading, error, reload } = useFetch(loadChallenge)
+  const [challenge, setChallenge] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+
+  /** Downloads the challenge status */
+  async function load() {
+    try {
+      setChallenge(await getChallenge(id))
+      setError(null)
+    } catch (err) {
+      setError(err)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  // [id] = again every time id changes
+  useEffect(() => {
+    load()
+  }, [id])
   const [cancelling, setCancelling] = useState(false)
 
   const pending = challenge?.status === 'pending'
@@ -30,9 +48,9 @@ export default function ChallengeWaiting() {
   // While it is pending, ask every 2 seconds whether the friend has answered
   useEffect(() => {
     if (!pending) return
-    const timer = setTimeout(reload, WAIT_MS)
-    return () => clearTimeout(timer)
-  }, [challenge, pending, reload])
+    const timer = setTimeout(load, WAIT_MS)
+    return () => clearTimeout(timer) // stops the timer if the page closes
+  }, [challenge, pending])
 
   /** Cancels the challenge and goes back to the friend list. */
   async function cancel() {
@@ -47,30 +65,29 @@ export default function ChallengeWaiting() {
 
   return (
     <AppLayout activePage="play" mobileBackground="/images/play-background.png" hideMobileMenu>
-      {loading && <Skeleton className="mx-auto h-8 w-64 lg:mx-0" />}
+      {loading && <Skeleton className="challenge-waiting__skeleton" />}
       {error && <ErrorMessage text="Impossibile caricare la sfida. Riprova più tardi." />}
 
       {pending && (
-        <div className="flex flex-1 flex-col gap-6" aria-live="polite">
-          <div className="flex flex-col gap-2.5 text-center lg:gap-1.5 lg:text-left">
-            <h1 className="font-title text-[22px] lg:text-h2">Richiesta inviata</h1>
+        <div className="challenge-waiting__column" aria-live="polite">
+          <div className="challenge-waiting__column-2">
+            <h1 className="challenge-waiting__title">Richiesta inviata</h1>
             <p>
-              Hai scelto {challenge.myDeck}. Aspettiamo la risposta di {challenge.friend.name}
-              <span className="lg:hidden">.</span>
-              <span className="hidden lg:inline">
-                : la richiesta scade tra <SecondsLeft expiresOn={challenge.expiresOn} /> secondi.
-              </span>
+              Aspettiamo la risposta di {challenge.friend.name}: la partita parte appena accetta.
             </p>
-            <p className="text-caption leading-[1.4] font-medium lg:hidden">
-              La richiesta scade tra <SecondsLeft expiresOn={challenge.expiresOn} /> secondi.
-            </p>
+            {/* The backend may not give an expiry: then we do not show the countdown */}
+            {challenge.expiresOn && (
+              <p className="challenge-waiting__caption">
+                La richiesta scade tra <SecondsLeft expiresOn={challenge.expiresOn} /> secondi.
+              </p>
+            )}
           </div>
 
-          <div className="mt-10 lg:mt-0">
+          <div className="challenge-waiting__box">
             <Matchup opponentInitials={initials(challenge.friend.name)} />
           </div>
 
-          <Button variant="secondary" onClick={cancel} disabled={cancelling} className="mt-auto min-h-12 w-full lg:mt-0 lg:w-auto lg:self-start">
+          <Button variant="secondary" onClick={cancel} disabled={cancelling} className="challenge-waiting__button">
             Annulla richiesta
           </Button>
         </div>
@@ -133,21 +150,18 @@ function ChallengeAccepted({ challenge }) {
   }, [seconds, navigate, challenge.matchId])
 
   return (
-    <div className="flex flex-col gap-6" aria-live="polite">
-      <div className="text-center lg:flex lg:flex-col lg:gap-1.5 lg:text-left">
-        <h1 className="font-title text-[22px] lg:text-h2">{challenge.friend.name} ha accettato!</h1>
-        <p className="hidden lg:block">
-          {challenge.myDeck} contro {challenge.friendDeck}. La simulazione parte tra {seconds}…
-        </p>
+    <div className="challenge-waiting__challenge-accepted" aria-live="polite">
+      <div className="challenge-waiting__challenge-accepted-box">
+        <h1 className="challenge-waiting__challenge-accepted-title">{challenge.friend.name} ha accettato!</h1>
+        <p className="challenge-waiting__challenge-accepted-text">La simulazione parte tra {seconds}…</p>
       </div>
 
-      <div className="mt-28 lg:mt-0">
+      <div className="challenge-waiting__challenge-accepted-box-2">
         <Matchup opponentInitials={initials(challenge.friend.name)} middle="VS" withWaves={false} opponentFaded={false} />
       </div>
 
-      <div className="flex flex-col gap-7 text-center lg:hidden">
-        <p className="whitespace-pre-wrap">{`${challenge.myDeck}  vs  ${challenge.friendDeck}`}</p>
-        <p className="leading-[1.4] font-semibold">La simulazione parte tra {seconds}…</p>
+      <div className="challenge-waiting__challenge-accepted-column">
+        <p className="challenge-waiting__challenge-accepted-text-2">La simulazione parte tra {seconds}…</p>
       </div>
     </div>
   )
@@ -164,41 +178,38 @@ function ChallengeEnded({ challenge }) {
   const navigate = useNavigate()
   const declined = challenge.status === 'declined'
 
-  /** Sends a new challenge to the same friend. */
-  async function sendAgain() {
-    const isNew = await sendChallenge(challenge.friend.id)
-    navigate(`/challenge/${isNew.id}/deck`)
-  }
+  /** Sends a new challenge to the same friend: back to the deck choice. */
+  const sendAgain = () => navigate(`/play/friend/${challenge.friend.id}?name=${encodeURIComponent(challenge.friend.name)}`)
 
   return (
-    <div className="flex flex-1 flex-col gap-6" aria-live="polite">
-      <div className="flex flex-col gap-2.5 text-center lg:gap-1.5 lg:text-left">
-        <h1 className="font-title text-[22px] lg:text-h2">{declined ? 'Sfida rifiutata' : 'Nessuna risposta'}</h1>
+    <div className="challenge-waiting__challenge-ended" aria-live="polite">
+      <div className="challenge-waiting__challenge-ended-column">
+        <h1 className="challenge-waiting__challenge-ended-title">{declined ? 'Sfida rifiutata' : 'Nessuna risposta'}</h1>
         <p>
           {declined
             ? `${challenge.friend.name} non può giocare adesso. Prova più tardi o sfida un altro amico.`
-            : `${challenge.friend.name} non ha risposto entro 60 secondi. La richiesta è scaduta.`}
+            : `${challenge.friend.name} non ha risposto in tempo, oppure la richiesta è stata annullata.`}
         </p>
       </div>
       <span
         aria-hidden="true"
-        className={`mx-auto mt-10 flex size-28 items-center justify-center rounded-full text-3xl lg:mx-0 lg:mt-0 ${
-          declined ? 'border-2 border-error bg-error-background' : 'border-2 border-gold bg-background'
+        className={`challenge-waiting__challenge-ended-label ${
+          declined ? 'challenge-waiting__challenge-ended-label--declined' : 'challenge-waiting__challenge-ended-label--not-declined'
         }`}
       >
         {declined ? '✕' : '⏱'}
       </span>
-      <div className="mt-auto flex flex-col gap-2.5 lg:mt-0 lg:flex-row">
+      <div className="challenge-waiting__challenge-ended-column-2">
         {declined ? (
-          <LinkButton to="/play/friend" className="w-full lg:w-auto lg:min-w-60">
+          <LinkButton to="/play/friend" className="challenge-waiting__challenge-ended-button">
             Sfida un altro amico
           </LinkButton>
         ) : (
-          <Button onClick={sendAgain} className="w-full lg:w-auto lg:min-w-60">
+          <Button onClick={sendAgain} className="challenge-waiting__challenge-ended-button-2">
             Invia di nuovo
           </Button>
         )}
-        <LinkButton to="/" variant="secondary" className="w-full lg:w-auto lg:min-w-60">
+        <LinkButton to="/" variant="secondary" className="challenge-waiting__challenge-ended-button-3">
           Torna alla home
         </LinkButton>
       </div>

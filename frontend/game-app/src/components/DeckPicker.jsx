@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import AppLayout from './AppLayout'
 import PageHeader from './PageHeader'
@@ -7,8 +7,8 @@ import Button from './Button'
 import Panel from './Panel'
 import Skeleton from './Skeleton'
 import ErrorMessage from './ErrorMessage'
-import { useFetch } from '../hooks/useFetch'
 import { getDecks } from '../api/decks'
+import './DeckPicker.scss'
 
 /**
  * "Scegli il mazzo" (choose the deck) screen: used both by the random match and by the friend challenge.
@@ -27,7 +27,26 @@ import { getDecks } from '../api/decks'
  * @returns {JSX.Element}
  */
 export default function DeckPicker({ subtitle, back, mobileNotice, buttonText, onConfirm }) {
-  const { data, loading, error } = useFetch(getDecks)
+  const [data, setData] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+
+  /** Downloads the decks of the player */
+  async function load() {
+    try {
+      setData(await getDecks())
+      setError(null)
+    } catch (err) {
+      setError(err)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  // [] = only once, when the page opens
+  useEffect(() => {
+    load()
+  }, [])
   const decks = data?.decks
   const [chosenId, setChosenId] = useState(null)
   const [sending, setSending] = useState({ inProgress: false, error: null })
@@ -39,47 +58,48 @@ export default function DeckPicker({ subtitle, back, mobileNotice, buttonText, o
     setSending({ inProgress: true, error: null })
     try {
       await onConfirm(chosenDeck)
-    } catch {
-      setSending({ inProgress: false, error: 'Qualcosa è andato storto. Riprova.' })
+    } catch (err) {
+      // err.userText = a precise message prepared by the api file (e.g. "Puoi sfidare solo i tuoi amici")
+      setSending({ inProgress: false, error: err.userText ?? 'Qualcosa è andato storto. Riprova.' })
     }
   }
 
   const legend = (
-    <p className="text-caption leading-[1.4] font-medium">🔒 = mazzo non valido: sistemalo in Collezione › Mazzi.</p>
+    <p className="deck-picker">🔒 = mazzo non valido: sistemalo in Collezione › Mazzi.</p>
   )
 
   return (
     <AppLayout activePage="play" mobileBackground="/images/deck-background.png" desktopBackground="/images/deck-background-desktop.png" hideMobileMenu>
-      <div className="flex flex-1 flex-col gap-3 lg:gap-6">
+      <div className="deck-picker__column">
         {/* 📱 Mobile: "‹ Indietro" (back) above the title */}
-        <Link to={back.path} className="-mt-6 self-start font-medium underline lg:hidden">
+        <Link to={back.path} className="deck-picker__link">
           ‹ {back.mobileText ?? 'Indietro'}
         </Link>
 
         <PageHeader title="Scegli il mazzo">
-          <p className="hidden lg:block">{subtitle}</p>
-          <Link to={back.path} className="hidden font-medium underline lg:block">
+          <p className="deck-picker__text">{subtitle}</p>
+          <Link to={back.path} className="deck-picker__link-2">
             ‹ {back.text}
           </Link>
         </PageHeader>
 
         {mobileNotice && (
-          <p className="flex gap-2.5 rounded-xl border border-info bg-info-background px-3.5 py-3 text-caption leading-[1.4] font-medium lg:hidden">
-            <span aria-hidden="true" className="text-body font-semibold">✓</span>
+          <p className="deck-picker__caption">
+            <span aria-hidden="true" className="deck-picker__label">✓</span>
             {mobileNotice}
           </p>
         )}
 
-        <div className="flex flex-1 items-start gap-6">
+        <div className="deck-picker__row">
           {/* List of decks: inside a panel on desktop */}
-          <section className="flex flex-1 flex-col gap-3 lg:gap-4 lg:self-stretch lg:rounded-2xl lg:border lg:border-gold lg:bg-background lg:p-6">
-            <h2 className="hidden font-title text-h2 lg:block">I tuoi mazzi</h2>
+          <section className="deck-picker__section">
+            <h2 className="deck-picker__heading">I tuoi mazzi</h2>
             {legend}
 
             {loading && (
-              <div className="grid grid-cols-3 gap-x-2.5 gap-y-3 lg:flex lg:flex-wrap lg:gap-5">
+              <div className="deck-picker__grid">
                 {[1, 2, 3, 4, 5, 6].map((n) => (
-                  <Skeleton key={n} className="h-58 rounded-2xl lg:w-35" />
+                  <Skeleton key={n} className="deck-picker__skeleton" />
                 ))}
               </div>
             )}
@@ -87,7 +107,7 @@ export default function DeckPicker({ subtitle, back, mobileNotice, buttonText, o
             {decks?.length === 0 && <p>Non hai ancora mazzi. Creane uno in Collezione › Mazzi.</p>}
 
             {decks?.length > 0 && (
-              <div className="grid grid-cols-3 gap-x-2.5 gap-y-3 lg:flex lg:flex-wrap lg:gap-5">
+              <div className="deck-picker__grid-2">
                 {decks.map((deck) => (
                   <MatchDeck
                     key={deck.id}
@@ -101,11 +121,11 @@ export default function DeckPicker({ subtitle, back, mobileNotice, buttonText, o
           </section>
 
           {/* 💻 Desktop: summary on the right */}
-          <div className="hidden w-85 shrink-0 lg:block">
+          <div className="deck-picker__box">
             <Panel title="Mazzo scelto">
               {chosenDeck ? (
                 <>
-                  <p className="leading-[1.4] font-semibold">{chosenDeck.name}</p>
+                  <p className="deck-picker__text-2">{chosenDeck.name}</p>
                   <p>
                     {chosenDeck.cardCount}/{chosenDeck.maxCards} carte · {chosenDeck.points}/{chosenDeck.maxPoints} punti
                     {chosenDeck.schools?.length > 0 && ` · ${chosenDeck.schools.join(' + ')}`}
@@ -114,7 +134,7 @@ export default function DeckPicker({ subtitle, back, mobileNotice, buttonText, o
               ) : (
                 <p>Nessun mazzo scelto.</p>
               )}
-              <Button className="min-h-12 w-full" onClick={confirm} disabled={!chosenDeck || sending.inProgress}>
+              <Button className="deck-picker__button" onClick={confirm} disabled={!chosenDeck || sending.inProgress}>
                 {sending.inProgress ? 'Attendi…' : buttonText}
               </Button>
               {sending.error && <ErrorMessage text={sending.error} />}
@@ -124,8 +144,8 @@ export default function DeckPicker({ subtitle, back, mobileNotice, buttonText, o
       </div>
 
       {/* 📱 Mobile: fixed bar at the bottom with the button */}
-      <div className="fixed inset-x-0 bottom-0 z-10 flex flex-col gap-1.5 border border-gold bg-background px-5 pt-3 pb-6 lg:hidden">
-        <p className="truncate leading-[1.4] font-semibold">
+      <div className="deck-picker__column-2">
+        <p className="deck-picker__text-3">
           {chosenDeck ? `Scelto: ${chosenDeck.name}` : 'Scegli un mazzo'}
         </p>
         <Button onClick={confirm} disabled={!chosenDeck || sending.inProgress}>

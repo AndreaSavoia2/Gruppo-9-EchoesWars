@@ -90,3 +90,12 @@ export function howLongAgo(isoDate) {
   if (hours < 24 && new Date(isoDate).toDateString() === new Date().toDateString()) return hours === 1 ? '1 ora fa' : `${hours} ore fa`
   return timeAgo(isoDate)
 }
+
+/**
+ * First letter in upper case: "aethyra" → "Aethyra"
+ * @param {string} [text='']
+ * @returns {string}
+ */
+export function capitalize(text = '') {
+  return text.charAt(0).toUpperCase() + text.slice(1)
+}

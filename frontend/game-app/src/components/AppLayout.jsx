@@ -1,6 +1,7 @@
 import TopBar from './TopBar'
 import SidebarNav from './SidebarNav'
 import BottomNav from './BottomNav'
+import './AppLayout.scss'
 
 /**
  * The "shell" of every page of the app:
@@ -26,27 +27,27 @@ export default function AppLayout({
   children,
 }) {
   return (
-    <div className="relative isolate min-h-screen lg:flex">
+    <div className="app-layout">
       {/* Decorative background: different image for mobile and desktop + cream veil */}
-      <div aria-hidden="true" className="fixed inset-0 -z-10">
+      <div aria-hidden="true" className="app-layout__box">
         <picture>
           <source media="(min-width: 1024px)" srcSet={desktopBackground} />
           {/* mobileBackground = null → no image on mobile, only the cream colour */}
           <img
             src={mobileBackground ?? desktopBackground}
             alt=""
-            className={`size-full object-cover ${mobileBackground ? '' : 'hidden lg:block'}`}
+            className={`app-layout__image ${mobileBackground ? '' : 'app-layout__image--not-mobile-background'}`}
           />
         </picture>
-        <div className="absolute inset-0 bg-background/92" />
+        <div className="app-layout__box-2" />
       </div>
 
       <SidebarNav activePage={activePage} />
 
-      <div className="flex min-h-screen flex-1 flex-col">
+      <div className="app-layout__column">
         <TopBar />
         {/* pb-28 on mobile: leaves room for the bottom menu */}
-        <main className="flex flex-1 flex-col px-5 pt-8 pb-28 lg:px-12 lg:py-8">{children}</main>
+        <main className="app-layout__main">{children}</main>
       </div>
 
       {!hideMobileMenu && <BottomNav activePage={activePage} />}

@@ -1,10 +1,9 @@
 import { Link } from 'react-router'
 import { useUser } from '../context/UserContext'
 import Skeleton from './Skeleton'
+import { useLanguage } from '../i18n/LanguageContext'
+import './TopBar.scss'
 
-// Formats numbers the Italian way with a dot: 1250 → "1.250"
-// (useGrouping: 'always' is needed because in Italian, by default, 1250 has no dot)
-const creditFormat = new Intl.NumberFormat('it-IT', { useGrouping: 'always' })
 
 /**
  * Top bar: avatar, user name and credits.
@@ -14,41 +13,45 @@ const creditFormat = new Intl.NumberFormat('it-IT', { useGrouping: 'always' })
  */
 export default function TopBar() {
   const { data: user, loading } = useUser()
+  const { t, locale } = useLanguage()
+  // Formats the credits in the chosen language: 1250 → "1.250" (it) or "1,250" (en)
+  // (useGrouping: 'always' is needed because in Italian, by default, 1250 has no dot)
+  const creditFormat = new Intl.NumberFormat(locale, { useGrouping: 'always' })
 
   return (
-    <header className="sticky top-0 z-10 flex h-18 items-center gap-3 border border-gold-border bg-background-secondary px-5">
+    <header className="top-bar">
       {/* Avatar: circle with an icon, goes to the profile */}
       <Link
         to="/profile"
-        aria-label="Il tuo profilo"
-        className="flex size-11 shrink-0 items-center justify-center rounded-full border-2 border-ink"
+        aria-label={t('topbar.profile')}
+        className="top-bar__link"
       >
         {user?.avatar ? (
-          <img src={user.avatar} alt="" className="size-8 object-contain" />
+          <img src={user.avatar} alt="" className="top-bar__icon" />
         ) : (
-          <img src="/icons/avatar.svg" alt="" className="size-6" />
+          <img src="/icons/avatar.svg" alt="" className="top-bar__icon-2" />
         )}
       </Link>
 
       {/* flex-1 = "take all the free space" → pushes the credits to the right */}
-      <div className="min-w-0 flex-1">
+      <div className="top-bar__box">
         {loading ? (
-          <Skeleton className="h-4 w-28" />
+          <Skeleton className="top-bar__skeleton" />
         ) : (
-          <p className="truncate font-medium">{user?.name}</p>
+          <p className="top-bar__text">{user?.name}</p>
         )}
       </div>
 
       {/* Credits: we only show them once they have arrived */}
       {loading ? (
-        <Skeleton className="h-11 w-24 rounded-full" />
+        <Skeleton className="top-bar__skeleton-2" />
       ) : (
         user && (
-          <div className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-ink bg-background-secondary px-3.5">
-            <img src="/icons/credits.svg" alt="" className="size-4" />
-            <span className="text-caption font-semibold">
+          <div className="top-bar__row">
+            <img src="/icons/credits.svg" alt="" className="top-bar__icon-3" />
+            <span className="top-bar__label">
               {creditFormat.format(user.credits)}
-              <span className="sr-only"> crediti</span>
+              <span className="visually-hidden"> {t('topbar.credits')}</span>
             </span>
           </div>
         )

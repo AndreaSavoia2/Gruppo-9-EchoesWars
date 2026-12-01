@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import AppLayout from '../components/AppLayout'
 import PageHeader from '../components/PageHeader'
@@ -6,9 +6,9 @@ import Notice from '../components/Notice'
 import Button from '../components/Button'
 import Skeleton from '../components/Skeleton'
 import ErrorMessage from '../components/ErrorMessage'
-import { useFetch } from '../hooks/useFetch'
 import { useUser } from '../context/UserContext'
 import { getAvatar, saveAvatar } from '../api/profile'
+import './EditAvatar.scss'
 
 /**
  * 11b / D11b · /profile/avatar
@@ -17,7 +17,26 @@ import { getAvatar, saveAvatar } from '../api/profile'
  */
 export default function EditAvatar() {
   const navigate = useNavigate()
-  const { data: avatar, loading, error } = useFetch(getAvatar)
+  const [avatar, setAvatar] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+
+  /** Downloads the list of avatars */
+  async function load() {
+    try {
+      setAvatar(await getAvatar())
+      setError(null)
+    } catch (err) {
+      setError(err)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  // [] = only once, when the page opens
+  useEffect(() => {
+    load()
+  }, [])
   const { reload: reloadUser } = useUser()
   const [selectedId, setSelectedId] = useState(null) // null = you have not touched anything yet
   const [saving, setSaving] = useState({ inProgress: false, error: null })
@@ -39,18 +58,18 @@ export default function EditAvatar() {
 
   return (
     <AppLayout mobileBackground={null}>
-      <div className="flex flex-col gap-2.5 lg:gap-4">
+      <div className="edit-avatar__column">
         <PageHeader title="Modifica avatar" subtitle="Scegli l’immagine che vedi in alto, accanto al tuo nome." />
-        <Link to="/profile" className="mt-3 self-start font-medium underline lg:mt-0">
+        <Link to="/profile" className="edit-avatar__link">
           ‹ Profilo
         </Link>
 
-        {loading && <Skeleton className="h-80 rounded-2xl" />}
+        {loading && <Skeleton className="edit-avatar__skeleton" />}
         {error && <ErrorMessage />}
 
         {avatar && (
           <>
-            <ul className="grid grid-cols-3 gap-x-7.75 gap-y-5 lg:grid-cols-[repeat(auto-fill,100px)] lg:gap-x-6">
+            <ul className="edit-avatar__list">
               {avatar.map((entry) => {
                 const chosenOne = entry.id === selected
                 return (
@@ -60,27 +79,27 @@ export default function EditAvatar() {
                       onClick={() => setSelectedId(entry.id)}
                       disabled={!entry.available}
                       aria-pressed={chosenOne}
-                      className="flex w-full flex-col items-center gap-1.5 text-center leading-[1.4] disabled:cursor-not-allowed"
+                      className="edit-avatar__button"
                     >
                       <span
-                        className={`relative flex size-22 items-center justify-center rounded-full ${
-                          chosenOne ? 'border-4 border-ink bg-gold' : 'border-[1.5px] border-gold-border'
-                        } ${entry.available ? 'bg-gold' : 'bg-background-secondary'}`}
+                        className={`edit-avatar__label ${
+                          chosenOne ? 'edit-avatar__label--chosen-one' : 'edit-avatar__label--not-chosen-one'
+                        } ${entry.available ? 'edit-avatar__label--available' : 'edit-avatar__label--not-available'}`}
                       >
-                        {entry.image && entry.available && <img src={entry.image} alt="" className="size-16 object-contain" />}
+                        {entry.image && entry.available && <img src={entry.image} alt="" className="edit-avatar__icon" />}
                         {!entry.available && (
-                          <span aria-hidden="true" className="flex size-16 items-center justify-center bg-gold/35 font-title text-[22px]">
+                          <span aria-hidden="true" className="edit-avatar__title">
                             🔒
                           </span>
                         )}
                         {chosenOne && (
-                          <span aria-hidden="true" className="absolute -right-1 -bottom-1 flex size-7 items-center justify-center rounded-full bg-ink font-semibold text-background">
+                          <span aria-hidden="true" className="edit-avatar__label-2">
                             ✓
                           </span>
                         )}
                       </span>
-                      <span className="font-semibold">{entry.name}</span>
-                      <span className="text-caption font-medium">
+                      <span className="edit-avatar__label-3">{entry.name}</span>
+                      <span className="edit-avatar__label-4">
                         {chosenOne ? '✓ In uso' : entry.available ? 'Disponibile' : entry.unlock}
                       </span>
                     </button>
@@ -92,7 +111,7 @@ export default function EditAvatar() {
             <Notice kind="info" icon="🔒">
               Gli avatar bloccati si sbloccano con gli accessi consecutivi e le Prove degli Echi.
             </Notice>
-            <Button onClick={save} disabled={selected === inUse || saving.inProgress} className="w-full lg:min-h-12 lg:w-auto lg:min-w-35 lg:self-start">
+            <Button onClick={save} disabled={selected === inUse || saving.inProgress} className="edit-avatar__button-2">
               {saving.inProgress ? 'Salvataggio…' : 'Salva avatar'}
             </Button>
             {saving.error && <ErrorMessage text={saving.error} />}

@@ -1,3 +1,5 @@
+import './ErrorMessage.scss'
+
 /**
  * Message to show when a fetch does not succeed.
  *
@@ -7,7 +9,7 @@
  */
 export default function ErrorMessage({ text = 'Impossibile caricare i dati. Riprova più tardi.' }) {
   return (
-    <p role="alert" className="text-caption font-medium text-error">
+    <p role="alert" className="error-message">
       {text}
     </p>
   )

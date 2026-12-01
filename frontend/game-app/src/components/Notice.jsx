@@ -1,8 +1,10 @@
+import './Notice.scss'
+
 // Coloured notice box (from the Figma). kind: info · error · success
 const styles = {
-  info: { box: 'border-info bg-info-background', icon: 'i', color: 'text-info' },
-  error: { box: 'border-error bg-error-background', icon: '⚠', color: 'text-error' },
-  success: { box: 'border-success bg-success-background', icon: '✓', color: 'text-success' },
+  info: { box: 'notice--info', icon: 'i', color: 'notice__icon--info' },
+  error: { box: 'notice--error', icon: '⚠', color: 'notice__icon--error' },
+  success: { box: 'notice--success', icon: '✓', color: 'notice__icon--success' },
 }
 
 /**
@@ -20,14 +22,14 @@ export default function Notice({ kind = 'info', icon, withBar = false, children 
   return (
     <p
       role={kind === 'error' ? 'alert' : undefined}
-      className={`flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-caption leading-[1.4] font-medium ${styleName.box} ${
-        withBar ? 'border-l-4' : 'border'
+      className={`notice ${styleName.box} ${
+        withBar ? 'notice--with-bar' : 'notice--not-with-bar'
       }`}
     >
-      <span aria-hidden="true" className={`text-body font-semibold ${styleName.color}`}>
+      <span aria-hidden="true" className={`notice__label ${styleName.color}`}>
         {icon ?? styleName.icon}
       </span>
-      <span className="flex-1">{children}</span>
+      <span className="notice__label-2">{children}</span>
     </p>
   )
 }

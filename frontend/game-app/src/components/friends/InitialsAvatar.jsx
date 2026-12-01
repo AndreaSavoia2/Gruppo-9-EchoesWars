@@ -1,4 +1,5 @@
 import { initials } from '../../utils/text'
+import './InitialsAvatar.scss'
 
 /**
  * Gold circle with the initials (e.g. "@lyra_eco" → "LE")
@@ -9,7 +10,7 @@ import { initials } from '../../utils/text'
  */
 export default function InitialsAvatar({ name }) {
   return (
-    <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-gold leading-[1.4] font-semibold">
+    <span aria-hidden="true" className="initials-avatar">
       {initials(name)}
     </span>
   )

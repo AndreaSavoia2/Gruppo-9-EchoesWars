@@ -15,18 +15,10 @@ const API_URL = import.meta.env.VITE_API_URL
  * @param {string} path - e.g. "/private/decks"
  * @param {object} [options]
  * @param {object} [options.body] - data to send as JSON
- * @param {AbortSignal} [options.signal] - to cancel the request
  * @param {boolean} [options.retry=true] - false after a token refresh, to avoid loops
  * @returns {Promise<any>} the response data
  */
-async function request(method, path, { body, signal, retry = true } = {}) {
-  // 🧪 Demo mode (npm run demo): the fake backend in demo.js answers.
-  // import() = the demo file is loaded ONLY in demo mode, it never ends up in the real app.
-  if (import.meta.env.VITE_DEMO === 'true') {
-    const { demoResponse } = await import('./demo')
-    return demoResponse(method, path, body)
-  }
-
+async function request(method, path, { body, retry = true } = {}) {
   if (!API_URL) {
     throw new Error('Manca VITE_API_URL nel file .env')
   }
@@ -36,7 +28,6 @@ async function request(method, path, { body, signal, retry = true } = {}) {
   try {
     response = await fetch(`${API_URL}${path}`, {
       method: method,
-      signal,
       credentials: 'include',
       headers: {
         Accept: 'application/json',
@@ -46,22 +37,20 @@ async function request(method, path, { body, signal, retry = true } = {}) {
       },
       body: body ? JSON.stringify(body) : undefined,
     })
-  } catch (error) {
+  } catch {
     // fetch "blows up" (no response) when the server is off or there is no network.
-    // A cancellation (AbortError) is passed on as it is.
-    if (error.name === 'AbortError') throw error
     throw makeError(`Server non raggiungibile (${path})`, 'network')
   }
 
   // 401 = token missing, fake or expired.
   // The token only lasts 15 minutes: we try to refresh it and repeat the request.
-  // If that is not possible (e.g. 7 days have passed) → back to the static login page.
+  // If that is not possible (e.g. 7 days have passed) → back to the Login page.
   if (response.status === 401 && !AUTH_PATHS.includes(path)) {
     if (retry && (await refreshToken())) {
-      return request(method, path, { body, signal, retry: false })
+      return request(method, path, { body, retry: false })
     }
     clearToken()
-    goToLogin('scaduto')
+    goToLogin('expired')
   }
 
   const json = await readJson(response)
@@ -170,11 +159,10 @@ function makeError(message, kind, status) {
 /**
  * Read data: apiGet('/private/decks')
  * @param {string} path
- * @param {AbortSignal} [signal]
  * @returns {Promise<any>}
  */
-export function apiGet(path, signal) {
-  return request('GET', path, { signal })
+export function apiGet(path) {
+  return request('GET', path)
 }
 
 /**

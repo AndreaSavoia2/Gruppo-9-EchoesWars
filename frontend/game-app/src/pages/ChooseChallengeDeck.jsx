@@ -1,33 +1,31 @@
-import { useCallback } from 'react'
-import { useNavigate, useParams } from 'react-router'
+import { useNavigate, useParams, useSearchParams } from 'react-router'
 import DeckPicker from '../components/DeckPicker'
-import { useFetch } from '../hooks/useFetch'
-import { getChallenge, chooseChallengeDeck } from '../api/challenges'
+import { sendChallenge } from '../api/challenges'
 
 /**
- * A2 / DA2 · /challenge/:id/deck — the request has been sent, in the meantime choose the deck
+ * A2 / DA2 · /play/friend/:userId?name=@kael — choose the deck and send the challenge.
+ * (The backend wants the deck together with the challenge.)
  *
  * @returns {JSX.Element}
  */
 export default function ChooseChallengeDeck() {
-  const { id } = useParams()
+  const { userId } = useParams()
+  const [params] = useSearchParams()
   const navigate = useNavigate()
-  const loadChallenge = useCallback((signal) => getChallenge(id, signal), [id])
-  const { data: challenge } = useFetch(loadChallenge)
-  const friendName = challenge?.friend.name ?? 'il tuo amico'
+  const friendName = params.get('name') ?? 'il tuo amico'
 
-  /** Saves the chosen deck for the challenge. */
+  /** Sends the challenge with the chosen deck, then the "waiting" screen. */
   async function confirm(deck) {
-    await chooseChallengeDeck(id, deck.id)
-    navigate(`/challenge/${id}`) // "In attesa" (waiting) screen
+    const challenge = await sendChallenge(userId, deck.id)
+    navigate(`/challenge/${challenge.id}`, { replace: true })
   }
 
   return (
     <DeckPicker
-      subtitle={`✓ Richiesta inviata a ${friendName}. Scegli il mazzo mentre aspetti: la partita parte quando accetta.`}
-      mobileNotice={`Richiesta inviata a ${friendName}. Scegli il mazzo mentre aspetti.`}
+      subtitle={`Scegli il mazzo per sfidare ${friendName}: la partita parte quando accetta.`}
+      mobileNotice={`Scegli il mazzo per sfidare ${friendName}.`}
       back={{ path: '/play/friend', text: 'Amici', mobileText: 'Amici' }}
-      buttonText="Conferma il mazzo"
+      buttonText="Invia la sfida"
       onConfirm={confirm}
     />
   )

@@ -10,11 +10,11 @@ import { startRandomMatch } from '../api/matches'
 export default function ChooseRandomDeck() {
   const navigate = useNavigate()
 
-  /** Starts a random match with the chosen deck. */
+  /** Starts the search for a random opponent with the chosen deck. */
   async function beginMatch(deck) {
-    const match = await startRandomMatch(deck.id)
-    // Go to the "Simulazione in corso" (simulation in progress) screen of this match
-    navigate(`/match/${match.id}`, { state: { isNew: true } })
+    const search = await startRandomMatch(deck.id)
+    // Go to the "Cerchiamo un avversario" (looking for an opponent) screen of this search
+    navigate(`/play/search/${search.id}`)
   }
 
   return (

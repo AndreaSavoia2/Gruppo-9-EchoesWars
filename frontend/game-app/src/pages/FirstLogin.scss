@@ -1,0 +1,227 @@
+// Styles of FirstLogin.jsx
+@use "../../../shared/styles/colors" as c;
+@use "../../../shared/styles/spacing" as sp;
+@use "../../../shared/styles/breakpoints" as bp;
+@use "../styles/text" as t;
+
+.first-login__main {
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+  background-color: c.$color-bg-primary;
+
+  @media (min-width: bp.$bp-desktop) {
+    flex-direction: row;
+  }
+}
+
+.first-login__box {
+  position: relative;
+  height: 58vh;
+  flex-shrink: 0;
+
+  @media (min-width: bp.$bp-desktop) {
+    height: auto;
+    flex: 1;
+  }
+}
+
+.first-login__image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  animation: appear 0.3s ease-out;
+}
+
+.first-login__section {
+  position: relative;
+  margin-top: -1 * sp.$space-md;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.875rem; // 14px
+  border-top-left-radius: 1.5rem;
+  border-top-right-radius: 1.5rem;
+  background-color: c.$color-bg-primary;
+  padding-inline: 1.25rem; // 20px
+  padding-top: 1.75rem; // 28px
+  padding-bottom: sp.$space-lg;
+
+  @media (min-width: bp.$bp-desktop) {
+    margin-top: 0;
+    max-width: 36rem; // 576px
+    justify-content: center;
+    border-radius: 0;
+    padding-inline: sp.$space-2xl;
+  }
+}
+
+.first-login__row {
+  display: flex;
+  align-items: center;
+  gap: sp.$space-2xs;
+}
+
+.first-login__label {
+  height: 0.625rem; // 10px
+  border-radius: sp.$radius-pill;
+  transition-property: all;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+
+  &--on {
+    width: 1.75rem; // 28px
+    background-color: c.$color-text-primary;
+  }
+
+  &--off {
+    width: 0.625rem; // 10px
+    background-color: c.$color-bg-decorative;
+  }
+}
+
+.first-login__caption {
+  margin-left: sp.$space-3xs;
+  font-size: t.$font-size-caption;
+}
+
+.first-login__title {
+  font-family: t.$font-title;
+  font-size: 1.375rem; // 22px
+
+  @media (min-width: bp.$bp-desktop) {
+    font-size: t.$font-size-h2;
+  }
+}
+
+.first-login__text {
+  @media (min-width: bp.$bp-desktop) {
+    min-height: 4.5rem; // 72px
+  }
+}
+
+.first-login__column {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: sp.$space-xs;
+  padding-top: sp.$space-sm;
+
+  @media (min-width: bp.$bp-desktop) {
+    margin-top: sp.$space-sm;
+  }
+}
+
+.first-login__button {
+  min-height: 2.75rem; // 44px
+  font-weight: t.$font-weight-medium;
+  text-decoration-line: underline;
+  text-underline-offset: 4px;
+}
+
+.first-login__choose-starter {
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+  gap: sp.$space-sm;
+  background-color: c.$color-bg-primary;
+  padding-inline: sp.$space-sm;
+  padding-block: sp.$space-lg;
+
+  @media (min-width: bp.$bp-desktop) {
+    margin-inline: auto;
+    max-width: 64rem; // 1024px
+    padding-inline: sp.$space-lg;
+  }
+}
+
+.first-login__choose-starter-column {
+  display: flex;
+  flex-direction: column;
+  gap: sp.$space-3xs;
+}
+
+.first-login__choose-starter-title {
+  font-family: t.$font-title;
+  font-size: 1.375rem; // 22px
+
+  @media (min-width: bp.$bp-desktop) {
+    font-size: t.$font-size-h2;
+  }
+}
+
+.first-login__choose-starter-skeleton {
+  height: 20rem; // 320px
+  border-radius: sp.$radius-lg;
+}
+
+.first-login__choose-starter-list {
+  display: grid;
+  gap: sp.$space-xs;
+
+  @media (min-width: bp.$bp-desktop) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.first-login__choose-starter-button {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: sp.$space-xs;
+  border-radius: sp.$radius-lg;
+  border-style: solid;
+  border-width: 2px;
+  background-color: c.$color-bg-primary;
+  padding: sp.$space-sm;
+  text-align: left;
+
+  &--chosen {
+    border-color: c.$color-text-primary;
+  }
+
+  &--not-chosen {
+    border-color: c.$color-border;
+  }
+}
+
+.first-login__choose-starter-title-2 {
+  font-family: t.$font-title;
+  font-size: t.$font-size-h2;
+}
+
+.first-login__choose-starter-label {
+  font-size: t.$font-size-caption;
+  font-weight: t.$font-weight-medium;
+  color: c.$color-text-secondary;
+}
+
+.first-login__choose-starter-label-2 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: sp.$space-2xs;
+}
+
+.first-login__choose-starter-card-image {
+  width: 100%;
+}
+
+.first-login__choose-starter-button-2 {
+  width: 100%;
+
+  @media (min-width: bp.$bp-desktop) {
+    width: auto;
+    align-self: flex-end;
+    padding-inline: 2.5rem; // 40px
+  }
+}
+
+.first-login__image--cover {
+  object-fit: cover;
+}
+
+.first-login__image--contain {
+  object-fit: contain;
+  padding: sp.$space-md;
+}

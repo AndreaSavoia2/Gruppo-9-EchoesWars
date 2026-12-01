@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import './ModeCard.scss'
 
 /**
  * Big card to choose the game mode (desktop version):
@@ -18,29 +19,29 @@ export default function ModeCard({ path, image, icon, title, description, steps,
   return (
     <Link
       to={path}
-      className="group flex flex-col overflow-hidden rounded-2xl border border-gold-border bg-background"
+      className="mode-card group"
     >
-      <img src={image} alt="" className="h-55 w-full object-cover" />
+      <img src={image} alt="" className="mode-card__image" />
 
-      <div className="flex flex-1 flex-col gap-4.5 p-7">
-        <div className="flex items-center gap-3.5">
-          <span className="flex size-13 shrink-0 items-center justify-center rounded-xl bg-gold">
-            <img src={icon} alt="" className="size-6" />
+      <div className="mode-card__column">
+        <div className="mode-card__row">
+          <span className="mode-card__label">
+            <img src={icon} alt="" className="mode-card__icon" />
           </span>
-          <h2 className="font-title text-[36px]">{title}</h2>
+          <h2 className="mode-card__heading">{title}</h2>
         </div>
 
-        <p className="text-ink-secondary">{description}</p>
+        <p className="mode-card__text">{description}</p>
 
-        <hr className="border-gold-border/50" />
+        <hr className="mode-card__hr" />
 
-        <p className="leading-[1.4] font-semibold">Come funziona</p>
+        <p className="mode-card__text-2">Come funziona</p>
 
         {/* <ol> = numbered list: we draw the numbers ourselves inside the small circles */}
-        <ol className="flex flex-col gap-3">
+        <ol className="mode-card__list">
           {steps.map((step, index) => (
-            <li key={step} className="flex items-center gap-3">
-              <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-gold leading-[1.4] font-semibold">
+            <li key={step} className="mode-card__item">
+              <span className="mode-card__label-2">
                 {index + 1}
               </span>
               {step}
@@ -49,7 +50,7 @@ export default function ModeCard({ path, image, icon, title, description, steps,
         </ol>
 
         {/* It looks like a button, but it is part of the link: the whole card is clickable */}
-        <span className="mt-auto flex h-12 items-center justify-center rounded-full bg-gold-border px-5 font-medium group-hover:brightness-95">
+        <span className="mode-card__label-3">
           {buttonText}
         </span>
       </div>

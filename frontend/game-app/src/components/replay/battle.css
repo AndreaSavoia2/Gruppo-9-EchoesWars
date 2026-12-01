@@ -1,5 +1,5 @@
 /* =========================================================================
-   Animated battle · plain CSS (no Tailwind)
+   Animated battle · plain CSS (the other styles of the battle are in the .scss files)
    All the classes start with "battle-" so they do not clash with the others.
    --battle-speed: 1 = normal, 2 = double speed (set by Replay.jsx)
    ========================================================================= */

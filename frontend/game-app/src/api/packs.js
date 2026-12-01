@@ -7,18 +7,16 @@ import { RARITY_BY_LEVEL, cardFromBackend } from './backend'
  *   GET /private/packs/purchases/unopened                       → [{ purchaseId, ... }]
  *   GET /private/packs/purchases/{id}/legendary-guarantee-progress
  *       → { cycleLength, completedOpeningsInCurrentCycle, openingsUntilGuaranteedLegendary, ... }
- * @param {AbortSignal} signal
  * @returns {Promise<{ availableItems: number, purchases: object[], legendary: { packs: number, total: number } }>}
  */
-export async function getPacks(signal) {
-  const purchases = (await apiGet('/private/packs/purchases/unopened', signal)) ?? []
+export async function getPacks() {
+  const purchases = (await apiGet('/private/packs/purchases/unopened')) ?? []
   let legendary = { packs: 0, total: 10 }
   if (purchases.length > 0) {
     try {
-      const p = await apiGet(`/private/packs/purchases/${purchases[0].purchaseId}/legendary-guarantee-progress`, signal)
+      const p = await apiGet(`/private/packs/purchases/${purchases[0].purchaseId}/legendary-guarantee-progress`)
       legendary = { packs: p.completedOpeningsInCurrentCycle, total: p.cycleLength }
-    } catch (error) {
-      if (error.name === 'AbortError') throw error
+    } catch {
       // if the progress does not arrive, we still show the packs
     }
   }

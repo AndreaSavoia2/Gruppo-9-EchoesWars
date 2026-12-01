@@ -1,4 +1,5 @@
 import { rarityColor } from '../../data/rarity'
+import './SelectableCard.scss'
 
 const reasons = { deck: '🔒 In mazzo', reserved: '⏳ Riservata' }
 
@@ -19,18 +20,18 @@ export default function SelectableCard({ card, choice, onChoose }) {
       onClick={onChoose}
       disabled={locked}
       aria-pressed={choice}
-      className="flex w-full flex-col items-start gap-1 text-left text-caption leading-[1.4] font-medium disabled:cursor-not-allowed"
+      className="selectable-card"
     >
-      <span className={`relative block aspect-[107/118] w-full overflow-hidden rounded-lg ${choice ? 'border-3 border-ink' : ''}`}>
+      <span className={`selectable-card__label ${choice ? 'selectable-card__label--choice' : ''}`}>
         {/* Cropped thumbnail: shows only the illustration (or the old complete image) */}
-        <img src={card.illustration ?? card.image} alt="" className="size-full object-cover" />
+        <img src={card.illustration ?? card.image} alt="" className="selectable-card__image" />
         {choice && (
-          <span className="absolute top-0.75 left-0.75 rounded-full border border-ink bg-gold px-2 py-0.75">✓ Scelta</span>
+          <span className="selectable-card__label-2">✓ Scelta</span>
         )}
         {locked && (
           <>
-            <span className="absolute inset-0 bg-[rgba(33,38,43,0.55)]" />
-            <span className="absolute bottom-1.5 left-1.5 rounded-lg bg-background px-1.5 py-0.75">{reasons[card.locked]}</span>
+            <span className="selectable-card__label-3" />
+            <span className="selectable-card__label-4">{reasons[card.locked]}</span>
           </>
         )}
       </span>

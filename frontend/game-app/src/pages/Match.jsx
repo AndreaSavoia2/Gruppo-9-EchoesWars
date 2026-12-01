@@ -1,4 +1,4 @@
-import { useCallback, useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router'
 import AppLayout from '../components/AppLayout'
 import Simulation from '../components/match/Simulation'
@@ -7,9 +7,9 @@ import Skeleton from '../components/Skeleton'
 import ErrorMessage from '../components/ErrorMessage'
 import ErrorScreen from '../components/ErrorScreen'
 import { LinkButton } from '../components/Button'
-import { useFetch } from '../hooks/useFetch'
 import { useUser } from '../context/UserContext'
 import { getMatch } from '../api/matches'
+import './Match.scss'
 
 // How often to ask for the status while the match is in progress
 const WAIT_MS = 2000
@@ -28,8 +28,26 @@ const WAIT_MS = 2000
 export default function Match() {
   // useParams reads the variable parts of the address: /match/42 → id = "42"
   const { id } = useParams()
-  const loadMatch = useCallback((signal) => getMatch(id, signal), [id])
-  const { data: match, loading, error, reload } = useFetch(loadMatch)
+  const [match, setMatch] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+
+  /** Downloads the match status */
+  async function load() {
+    try {
+      setMatch(await getMatch(id))
+      setError(null)
+    } catch (err) {
+      setError(err)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  // [id] = again every time id changes
+  useEffect(() => {
+    load()
+  }, [id])
   const { reload: reloadUser } = useUser()
   const navigate = useNavigate()
   const isNew = useLocation().state?.isNew === true
@@ -40,9 +58,9 @@ export default function Match() {
   // While the match is in progress, ask for the status every 2 seconds
   useEffect(() => {
     if (!inProgress) return
-    const timer = setTimeout(reload, WAIT_MS)
-    return () => clearTimeout(timer)
-  }, [match, inProgress, reload])
+    const timer = setTimeout(load, WAIT_MS)
+    return () => clearTimeout(timer) // stops the timer if the page closes
+  }, [match, inProgress])
 
   // New match and ready → off we go with the animated battle.
   // replace = the matchmaking page does not stay in the browser history
@@ -79,9 +97,9 @@ export default function Match() {
   return (
     <AppLayout activePage="play" mobileBackground="/images/play-background.png" desktopBackground={desktopBackground} hideMobileMenu>
       {loading && (
-        <div className="flex flex-col items-center gap-4 lg:items-start">
-          <Skeleton className="h-8 w-64" />
-          <Skeleton className="h-4 w-72" />
+        <div className="match__column">
+          <Skeleton className="match__skeleton" />
+          <Skeleton className="match__skeleton-2" />
         </div>
       )}
       {error && <ErrorMessage text="Impossibile caricare la partita. Riprova più tardi." />}

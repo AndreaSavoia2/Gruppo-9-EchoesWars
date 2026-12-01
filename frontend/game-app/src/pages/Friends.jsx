@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useEffect, useState } from 'react'
 import AppLayout from '../components/AppLayout'
 import PageHeader from '../components/PageHeader'
 import Tabs from '../components/Tabs'
@@ -9,10 +9,10 @@ import Skeleton from '../components/Skeleton'
 import ErrorMessage from '../components/ErrorMessage'
 import InitialsAvatar from '../components/friends/InitialsAvatar'
 import RequestCard from '../components/friends/RequestCard'
-import { useFetch } from '../hooks/useFetch'
 import { useRequestAction } from '../hooks/useRequestAction'
 import { addFriend, removeFriend, getFriendList } from '../api/friends'
 import { getRequests } from '../api/requests'
+import './Friends.scss'
 
 /**
  * 9 · 9b · 9c / D8 · /friends
@@ -20,21 +20,55 @@ import { getRequests } from '../api/requests'
  * @returns {JSX.Element}
  */
 export default function Friends() {
-  const { data: friends, loading, error, reload } = useFetch(getFriendList)
-  const { data: requests, reload: reloadRequests } = useFetch(getRequests)
+  const [friends, setFriends] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+
+  /** Downloads the list of friends */
+  async function loadFriends() {
+    try {
+      setFriends(await getFriendList())
+      setError(null)
+    } catch (err) {
+      setError(err)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  // [] = only once, when the page opens
+  useEffect(() => {
+    loadFriends()
+  }, [])
+
+  const [requests, setRequests] = useState(null)
+
+  /** Downloads the received requests */
+  async function loadRequests() {
+    try {
+      setRequests(await getRequests())
+    } catch (err) {
+      console.error(err)
+    }
+  }
+
+  // [] = only once, when the page opens
+  useEffect(() => {
+    loadRequests()
+  }, [])
   const friendRequests = requests?.filter((r) => r.kind === 'friendship') ?? []
 
-  // When you accept a friendship both the friends and the requests change
-  const reloadAll = useCallback(() => {
-    reload()
-    reloadRequests()
-  }, [reload, reloadRequests])
+  /** When you accept a friendship both the friends and the requests change: reload both. */
+  function reloadAll() {
+    loadFriends()
+    loadRequests()
+  }
   const actions = useRequestAction(reloadAll)
 
   const [name, setName] = useState('')
   const [addOutcome, setAddOutcome] = useState(null)
   const [toDelete, setToDelete] = useState(null)
-  const closeDelete = useCallback(() => setToDelete(null), [])
+  const closeDelete = () => setToDelete(null)
 
   /** Sends a friend request to the typed name. */
   async function add(event) {
@@ -55,15 +89,15 @@ export default function Friends() {
   async function remove() {
     await removeFriend(toDelete.id)
     setToDelete(null)
-    reload()
+    loadFriends()
   }
 
   const friendCount = friends?.length ?? 0
   const subtitle = friends && requests ? `${friendCount} amici · ${friendRequests.length} richieste` : ' '
 
   const addForm = (
-    <form onSubmit={add} className="flex items-center gap-2">
-      <label className="sr-only" htmlFor="cerca-amico">
+    <form onSubmit={add} className="friends">
+      <label className="visually-hidden" htmlFor="cerca-amico">
         Nome utente da aggiungere
       </label>
       <input
@@ -72,9 +106,9 @@ export default function Friends() {
         value={name}
         onChange={(event) => setName(event.target.value)}
         placeholder="Cerca per nome utente"
-        className="min-h-12 min-w-0 flex-1 rounded-[14px] border-[1.5px] border-ink bg-background px-3.5 placeholder:text-neutral"
+        className="friends__input"
       />
-      <Button type="submit" className="min-h-12 w-28 shrink-0">
+      <Button type="submit" className="friends__button">
         Aggiungi
       </Button>
     </form>
@@ -82,17 +116,17 @@ export default function Friends() {
 
   return (
     <AppLayout activePage="friends">
-      <div className="flex flex-col gap-2.5 lg:gap-6">
+      <div className="friends__column">
         <PageHeader title="Amici" subtitle={subtitle} />
 
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
-          <section className="flex flex-1 flex-col gap-2.5 pt-3 lg:rounded-2xl lg:border lg:border-gold lg:bg-background lg:p-4 lg:pt-4">
-            <h2 className="hidden font-title text-h2 lg:block">I tuoi amici ({friendCount})</h2>
+        <div className="friends__column-2">
+          <section className="friends__section">
+            <h2 className="friends__heading">I tuoi amici ({friendCount})</h2>
             {addForm}
             {addOutcome && <Notice kind={addOutcome.kind}>{addOutcome.text}</Notice>}
 
             {/* 📱 Mobile: Friends / Requests tabs */}
-            <div className="lg:hidden">
+            <div className="friends__box">
               <Tabs
                 tabs={[
                   { id: 'friends', label: `Amici (${friendCount})`, path: '/friends' },
@@ -103,32 +137,39 @@ export default function Friends() {
               />
             </div>
 
-            {loading && <Skeleton className="h-60 rounded-2xl" />}
+            {loading && <Skeleton className="friends__skeleton" />}
             {error && <ErrorMessage />}
 
+            {/* null = the backend has no friend list yet */}
+            {!loading && !error && friends === null && (
+              <p className="friends__text">
+                L’elenco degli amici arriverà presto. Intanto puoi aggiungere amici qui sopra e sfidarli da Gioca › Sfida un amico.
+              </p>
+            )}
+
             {friends?.length === 0 && (
-              <div className="flex flex-col items-center gap-3 rounded-2xl border border-gold bg-background px-5 py-6 text-center">
-                <span aria-hidden="true" className="flex size-16 items-center justify-center rounded-full border-2 border-gold bg-background-secondary text-2xl">
+              <div className="friends__column-3">
+                <span aria-hidden="true" className="friends__label-2">
                   👥
                 </span>
-                <h3 className="font-title text-[22px]">Non hai ancora amici</h3>
+                <h3 className="friends__subheading">Non hai ancora amici</h3>
                 <p>Scrivi il nome utente di un giocatore nel campo qui sopra e premi Aggiungi. Con gli amici puoi sfidarti e scambiare carte.</p>
               </div>
             )}
 
             {friends?.length > 0 && (
-              <ul className="flex flex-col gap-2.5">
+              <ul className="friends__list">
                 {friends.map((friend) => (
-                  <li key={friend.id} className="flex items-center gap-3 rounded-2xl border border-gold-border bg-background py-3 pr-2.5 pl-3.5">
+                  <li key={friend.id} className="friends__item">
                     <InitialsAvatar name={friend.name} />
-                    <span className="flex-1 truncate leading-[1.4] font-semibold">{friend.name}</span>
+                    <span className="friends__label-3">{friend.name}</span>
                     <button
                       type="button"
                       onClick={() => setToDelete(friend)}
                       aria-label={`Elimina ${friend.name} dagli amici`}
-                      className="flex size-11 shrink-0 items-center justify-center rounded-full border-[1.5px] border-error hover:bg-error-background"
+                      className="friends__button-2"
                     >
-                      <img src="/icons/trash.svg" alt="" className="size-6" />
+                      <img src="/icons/trash.svg" alt="" className="friends__icon" />
                     </button>
                   </li>
                 ))}
@@ -137,8 +178,8 @@ export default function Friends() {
           </section>
 
           {/* 💻 Desktop: friend requests on the right */}
-          <aside className="hidden w-100 shrink-0 flex-col gap-3 rounded-2xl border border-gold bg-background p-4 lg:flex">
-            <h2 className="font-title text-h2">Richieste ({friendRequests.length})</h2>
+          <aside className="friends__aside">
+            <h2 className="friends__heading-2">Richieste ({friendRequests.length})</h2>
             {actions.message && <Notice kind={actions.message.kind}>{actions.message.text}</Notice>}
             {friendRequests.length === 0 && <p>Nessuna richiesta di amicizia.</p>}
             {friendRequests.map((request) => (
@@ -157,7 +198,7 @@ export default function Friends() {
       {/* 9b · Remove friend */}
       {toDelete && (
         <Modal title={`Eliminare ${toDelete.name} dagli amici?`} onClose={closeDelete}>
-          <p className="text-ink-secondary">
+          <p className="friends__text-2">
             Non potrete più sfidarvi né scambiarvi carte. Potrai inviargli di nuovo una richiesta.
           </p>
           <Button variant="destructive" onClick={remove}>

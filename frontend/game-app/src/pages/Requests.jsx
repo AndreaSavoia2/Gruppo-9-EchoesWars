@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import AppLayout from '../components/AppLayout'
 import PageHeader from '../components/PageHeader'
@@ -6,9 +7,9 @@ import Notice from '../components/Notice'
 import Skeleton from '../components/Skeleton'
 import ErrorMessage from '../components/ErrorMessage'
 import RequestCard from '../components/friends/RequestCard'
-import { useFetch } from '../hooks/useFetch'
 import { useRequestAction } from '../hooks/useRequestAction'
 import { getRequests } from '../api/requests'
+import './Requests.scss'
 
 /**
  * R1-R6 / D15 · /requests?tab=all|friendship|challenges
@@ -18,8 +19,28 @@ import { getRequests } from '../api/requests'
 export default function Requests() {
   const [params] = useSearchParams()
   const tab = params.get('tab') ?? 'all'
-  const { data: requests, loading, error, reload } = useFetch(getRequests)
-  const { message, accept, decline } = useRequestAction(reload)
+  const [requests, setRequests] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+
+  /** Downloads the received requests. It is called again after accepting or declining one. */
+  async function load() {
+    try {
+      setRequests(await getRequests())
+      setError(null)
+    } catch (err) {
+      setError(err)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  // [] = only once, when the page opens
+  useEffect(() => {
+    load()
+  }, [])
+
+  const { message, accept, decline } = useRequestAction(load)
 
   const counting = (kind) => requests?.filter((r) => r.kind === kind).length ?? 0
   const total = requests?.length ?? 0
@@ -35,17 +56,17 @@ export default function Requests() {
 
   return (
     <AppLayout activePage="play">
-      <div className="flex flex-col gap-2.5 lg:gap-4">
+      <div className="requests__column">
         <PageHeader title="Richieste" subtitle={subtitle}>
-          <Link to="/" className="hidden font-medium underline lg:block">
+          <Link to="/" className="requests__link">
             ‹ Home
           </Link>
         </PageHeader>
-        <Link to="/" className="mt-3 self-start font-medium underline lg:hidden">
+        <Link to="/" className="requests__link-2">
           ‹ Home
         </Link>
 
-        <Tabs tabs={tabs} active={tab} label="Tipi di richiesta" className="lg:w-[480px]" />
+        <Tabs tabs={tabs} active={tab} label="Tipi di richiesta" className="requests__tabs" />
 
         {message && (
           <Notice kind={message.kind} icon={message.kind === 'info' ? '' : undefined}>
@@ -53,19 +74,19 @@ export default function Requests() {
           </Notice>
         )}
 
-        {loading && <Skeleton className="h-40 rounded-2xl" />}
+        {loading && <Skeleton className="requests__skeleton" />}
         {error && <ErrorMessage />}
 
         {requests && visibleItems.length === 0 && (
-          <div className="flex flex-col items-center gap-2 rounded-2xl border border-gold bg-background px-5 py-6 text-center lg:max-w-md">
-            <span aria-hidden="true" className="text-2xl">📭</span>
-            <h2 className="font-title text-[22px]">Nessuna richiesta</h2>
+          <div className="requests__column-2">
+            <span aria-hidden="true" className="requests__label">📭</span>
+            <h2 className="requests__heading">Nessuna richiesta</h2>
             <p>Qui trovi le richieste di amicizia e le sfide che ricevi.</p>
           </div>
         )}
 
         {visibleItems.length > 0 && (
-          <ul className="grid gap-2.5 lg:grid-cols-2 lg:gap-3">
+          <ul className="requests__list">
             {visibleItems.map((request) => (
               <li key={request.id}>
                 <RequestCard request={request} onAccept={() => accept(request)} onDecline={() => decline(request)} />

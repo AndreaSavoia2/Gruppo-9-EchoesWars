@@ -1,3 +1,5 @@
+import './LegendaryProgress.scss'
+
 /**
  * "Leggendaria garantita" (guaranteed legendary) counter: 10 notches = 10 packs.
  *
@@ -12,24 +14,24 @@ export default function LegendaryProgress({ packs, total }) {
   const notches = Array.from({ length: total }, (_, i) => i)
 
   return (
-    <div className="flex flex-col gap-2.5 rounded-2xl border border-gold-border bg-background px-4 py-3.5">
-      <div className="flex justify-between leading-[1.4] font-semibold">
+    <div className="legendary-progress">
+      <div className="legendary-progress__row">
         <p>★ Leggendaria garantita</p>
-        <p className="text-ink-secondary">
+        <p className="legendary-progress__text">
           {packs}/{total}
         </p>
       </div>
 
-      <div className="flex gap-1" aria-hidden="true">
+      <div className="legendary-progress__row-2" aria-hidden="true">
         {notches.map((i) => (
           <div
             key={i}
-            className={`h-2 flex-1 rounded ${i < packs ? 'bg-gold-border' : 'bg-background-secondary'}`}
+            className={`legendary-progress__box ${i < packs ? 'legendary-progress__box--on' : 'legendary-progress__box--off'}`}
           />
         ))}
       </div>
 
-      <p className="text-caption leading-[1.4] font-medium text-ink-secondary">
+      <p className="legendary-progress__caption">
         Mancano {missing} buste alla prossima carta leggendaria garantita.
       </p>
     </div>

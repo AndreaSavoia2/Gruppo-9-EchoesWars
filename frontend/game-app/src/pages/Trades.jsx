@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import AppLayout from '../components/AppLayout'
 import PageHeader from '../components/PageHeader'
@@ -9,10 +9,10 @@ import Button, { LinkButton } from '../components/Button'
 import Skeleton from '../components/Skeleton'
 import ErrorMessage from '../components/ErrorMessage'
 import CardPair from '../components/trades/CardPair'
-import { useFetch } from '../hooks/useFetch'
 import { cancelProposal, getTrades, declineTrade } from '../api/trades'
 import { TRADE_RULES } from '../data/rules'
 import { timeLeft } from '../utils/text'
+import './Trades.scss'
 
 const statusLabels = { accepted: '✓ Accettato', declined: 'Rifiutato', expired: 'Scaduto', cancelled: 'Annullato' }
 
@@ -24,28 +24,47 @@ const statusLabels = { accepted: '✓ Accettato', declined: 'Rifiutato', expired
 export default function Trades() {
   const [params] = useSearchParams()
   const tab = params.get('tab') ?? 'received'
-  const { data, loading, error, reload } = useFetch(getTrades)
+  const [data, setData] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+
+  /** Downloads the trades. It is called again after declining or cancelling a proposal. */
+  async function load() {
+    try {
+      setData(await getTrades())
+      setError(null)
+    } catch (err) {
+      setError(err)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  // [] = only once, when the page opens
+  useEffect(() => {
+    load()
+  }, [])
   const [toCancel, setToCancel] = useState(null)
-  const closeCancel = useCallback(() => setToCancel(null), [])
+  const closeCancel = () => setToCancel(null)
 
   /** Declines a received proposal. */
   async function decline(id) {
     await declineTrade(id)
-    reload()
+    load()
   }
 
   /** Cancels the proposal chosen in the confirmation window. */
   async function cancel() {
     await cancelProposal(toCancel.id)
     setToCancel(null)
-    reload()
+    load()
   }
 
   // 10a · Echo Market still locked
   if (data?.isLocked) {
     return (
       <AppLayout activePage="trades">
-        <div className="flex flex-col gap-5 lg:max-w-md">
+        <div className="trades__column">
           <PageHeader title="Scambi" subtitle="Scambia carte con i tuoi amici." />
           <MarketLocked {...data.isLocked} />
         </div>
@@ -61,13 +80,15 @@ export default function Trades() {
   ]
   const itemList = data?.[tab] ?? []
 
+  // No new proposal while paused, or if the backend says no (e.g. you already have an open proposal)
+  const blocked = isPaused || data?.canPropose === false
   const newButton = (
     <LinkButton
       to="/trades/new"
       variant="secondary"
-      aria-disabled={isPaused}
-      onClick={(event) => isPaused && event.preventDefault()}
-      className={`w-full lg:w-auto ${isPaused ? 'pointer-events-none opacity-40' : ''}`}
+      aria-disabled={blocked}
+      onClick={(event) => blocked && event.preventDefault()}
+      className={`trades__button ${blocked ? 'trades__button--blocked' : ''}`}
     >
       Nuova proposta
     </LinkButton>
@@ -75,16 +96,16 @@ export default function Trades() {
 
   return (
     <AppLayout activePage="trades">
-      <div className="flex flex-col gap-3 lg:gap-6">
+      <div className="trades__column-2">
         <PageHeader title="Scambi" subtitle="Una carta contro una della stessa rarità." />
 
-        <div className="flex items-center justify-between gap-6 pt-3 lg:pt-0">
+        <div className="trades__row">
           <Tabs tabs={tabs} active={tab} label="Proposte di scambio" />
-          <div className="hidden lg:block">{newButton}</div>
+          <div className="trades__box">{newButton}</div>
         </div>
 
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
-          <div className="flex flex-1 flex-col gap-3 lg:gap-4">
+        <div className="trades__column-3">
+          <div className="trades__column-4">
             {isPaused ? (
               <Notice kind="error" icon="⏸️" withBar>
                 Scambi in pausa per {TRADE_RULES.pauseHours} ore dopo lo scambio con {data.paused.withFriend}. Potrai accettare o
@@ -99,12 +120,12 @@ export default function Trades() {
               )
             )}
 
-            {loading && <Skeleton className="h-64 rounded-2xl" />}
+            {loading && <Skeleton className="trades__skeleton" />}
             {error && <ErrorMessage />}
             {data && itemList.length === 0 && <p>{emptyText[tab]}</p>}
 
             {itemList.length > 0 && (
-              <ul className="grid gap-3 lg:grid-cols-2 lg:gap-4">
+              <ul className="trades__list">
                 {itemList.map((proposal) => (
                   <li key={proposal.id}>
                     {tab === 'received' && (
@@ -117,13 +138,13 @@ export default function Trades() {
               </ul>
             )}
 
-            <div className="lg:hidden">{newButton}</div>
+            <div className="trades__box-2">{newButton}</div>
           </div>
 
           {/* 💻 Desktop: the rules on the right */}
-          <aside className="hidden w-100 shrink-0 flex-col gap-3 rounded-2xl border border-gold bg-background p-4 lg:flex">
-            <h2 className="font-title text-h2">Come funzionano gli scambi</h2>
-            <ul className="flex flex-col gap-2 text-caption">
+          <aside className="trades__aside">
+            <h2 className="trades__heading">Come funzionano gli scambi</h2>
+            <ul className="trades__list-2">
               <li>• Scambi carte solo con i tuoi amici.</li>
               <li>• 1 carta in cambio di 1 carta della stessa rarità.</li>
               <li>• Una proposta vale {TRADE_RULES.proposalHours} ore, poi scade se non rispondi.</li>
@@ -136,7 +157,7 @@ export default function Trades() {
 
       {toCancel && (
         <Modal title="Annullare la proposta?" onClose={closeCancel}>
-          <p className="text-ink-secondary">
+          <p className="trades__text">
             La proposta a {toCancel.friend.name} verrà ritirata e {toCancel.offered.name} tornerà disponibile.
           </p>
           <Button variant="destructive" onClick={cancel}>
@@ -157,7 +178,7 @@ const emptyText = {
   history: 'Non hai ancora fatto scambi.',
 }
 
-const panel = 'flex flex-col gap-2 rounded-2xl border border-gold-border bg-background px-4 py-3.5'
+const panel = 'trades__panel'
 
 /**
  * Proposal you received: "Ti offre" (offers you) ⇄ "Vuole" (wants)
@@ -172,20 +193,20 @@ function ReceivedProposal({ proposal, isPaused, onDecline }) {
   const navigate = useNavigate()
   return (
     <article className={panel}>
-      <div className="flex justify-between leading-[1.4]">
-        <h3 className="font-semibold">{proposal.friend.name}</h3>
-        <p className="text-caption font-medium text-ink-secondary">Scade tra {timeLeft(proposal.expiresOn)}</p>
+      <div className="trades__received-proposal-row">
+        <h3 className="trades__received-proposal-subheading">{proposal.friend.name}</h3>
+        <p className="trades__received-proposal-caption">Scade tra {timeLeft(proposal.expiresOn)}</p>
       </div>
       <CardPair
         left={{ label: 'Ti offre', card: proposal.offered }}
         right={{ label: 'Vuole', card: proposal.request }}
         showName={false}
       />
-      <div className="flex gap-2.5">
-        <Button onClick={() => navigate(`/trades/${proposal.id}`)} disabled={isPaused} className="flex-1 disabled:opacity-40">
+      <div className="trades__received-proposal-row-2">
+        <Button onClick={() => navigate(`/trades/${proposal.id}`)} disabled={isPaused} className="trades__received-proposal-button">
           Accetta
         </Button>
-        <Button variant="secondary" onClick={onDecline} className="flex-1">
+        <Button variant="secondary" onClick={onDecline} className="trades__received-proposal-button-2">
           Rifiuta
         </Button>
       </div>
@@ -203,10 +224,10 @@ function ReceivedProposal({ proposal, isPaused, onDecline }) {
  */
 function SentProposal({ proposal, onCancel }) {
   return (
-    <article className="flex flex-col gap-3">
-      <div className="flex justify-between leading-[1.4]">
-        <h3 className="font-semibold">A {proposal.friend.name}</h3>
-        <p className="text-caption font-medium text-info">⏳ In attesa · scade tra {timeLeft(proposal.expiresOn)}</p>
+    <article className="trades__sent-proposal">
+      <div className="trades__sent-proposal-row">
+        <h3 className="trades__sent-proposal-subheading">A {proposal.friend.name}</h3>
+        <p className="trades__sent-proposal-caption">⏳ In attesa · scade tra {timeLeft(proposal.expiresOn)}</p>
       </div>
       <div className={panel}>
         <CardPair left={{ label: 'Offri', card: proposal.offered }} right={{ label: 'Chiedi', card: proposal.request }} />
@@ -228,9 +249,9 @@ function SentProposal({ proposal, onCancel }) {
 function PastProposal({ proposal }) {
   return (
     <article className={panel}>
-      <div className="flex justify-between leading-[1.4]">
-        <h3 className="font-semibold">{proposal.friend.name}</h3>
-        <p className={`text-caption font-medium ${proposal.status === 'accepted' ? 'text-success' : 'text-ink-secondary'}`}>
+      <div className="trades__past-proposal-row">
+        <h3 className="trades__past-proposal-subheading">{proposal.friend.name}</h3>
+        <p className={`trades__past-proposal-caption ${proposal.status === 'accepted' ? 'trades__past-proposal-caption--accepted' : 'trades__past-proposal-caption--not-accepted'}`}>
           {statusLabels[proposal.status] ?? proposal.status}
         </p>
       </div>
@@ -251,15 +272,15 @@ function MarketLocked({ matches, requests }) {
   const notches = Array.from({ length: requests }, (_, i) => i)
   return (
     <>
-      <section className="flex flex-col items-center gap-3 rounded-2xl border border-gold-border bg-background px-5 py-6 text-center">
-        <span aria-hidden="true" className="text-2xl">🔒</span>
-        <h2 className="font-title text-[22px]">Il Mercato degli Echi si sblocca dopo {requests} partite valide</h2>
-        <div className="flex w-full gap-1" aria-hidden="true">
+      <section className="trades__market-locked">
+        <span aria-hidden="true" className="trades__market-locked-label">🔒</span>
+        <h2 className="trades__market-locked-heading">Il Mercato degli Echi si sblocca dopo {requests} partite valide</h2>
+        <div className="trades__market-locked-row" aria-hidden="true">
           {notches.map((i) => (
-            <span key={i} className={`h-2 flex-1 rounded ${i < matches ? 'bg-gold-border' : 'bg-background-secondary'}`} />
+            <span key={i} className={`trades__market-locked-label-2 ${i < matches ? 'trades__market-locked-label-2--on' : 'trades__market-locked-label-2--off'}`} />
           ))}
         </div>
-        <p className="leading-[1.4] font-semibold">
+        <p className="trades__market-locked-text">
           {matches} di {requests} partite giocate. Ne mancano {requests - matches}.
         </p>
       </section>

@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router'
 import AppLayout from '../components/AppLayout'
 import Button from '../components/Button'
@@ -7,11 +7,11 @@ import Skeleton from '../components/Skeleton'
 import ErrorMessage from '../components/ErrorMessage'
 import CardFiltersModal from '../components/decks/CardFiltersModal'
 import { NO_FILTERS, filterCards, countFilters } from '../components/decks/cardFilters'
-import { useFetch } from '../hooks/useFetch'
-import { getAvailableCards, getDeck, saveDeck } from '../api/decks'
+import { deleteDeck, getAvailableCards, getDeck, saveDeck } from '../api/decks'
 import { findEcho } from '../data/echoes'
 import { DECK_RULES } from '../data/rules'
 import CardImage from '../components/card/CardImage'
+import './DeckEditor.scss'
 
 /**
  * 5d · 5e · 5n · 5s · 5t / D5
@@ -24,9 +24,26 @@ export default function DeckEditor() {
   const { id } = useParams()
   const [params] = useSearchParams()
 
-  // Edit: first we download the saved deck
-  const loadDeck = useCallback((signal) => (id ? getDeck(id, signal) : Promise.resolve(null)), [id])
-  const { data: deck, loading, error } = useFetch(loadDeck)
+  const [deck, setDeck] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+
+  /** Edit: first we download the saved deck (a new deck has no id: nothing to download) */
+  async function load() {
+    try {
+      setDeck(await (id ? getDeck(id) : null))
+      setError(null)
+    } catch (err) {
+      setError(err)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  // [id] = again every time id changes
+  useEffect(() => {
+    load()
+  }, [id])
 
   if (!id) {
     const echoes = params.getAll('echo')
@@ -37,11 +54,49 @@ export default function DeckEditor() {
 
   return loading || error ? (
     <AppLayout activePage="collection" mobileBackground="/images/deck-background.png" desktopBackground="/images/deck-background-desktop.png">
-      {loading && <Skeleton className="h-40 rounded-2xl" />}
+      {loading && <Skeleton className="deck-editor__skeleton" />}
       {error && <ErrorMessage text="Impossibile caricare il mazzo. Riprova più tardi." />}
     </AppLayout>
+  ) : deck.starter ? (
+    <StarterDeck deck={deck} />
   ) : (
     <Editor id={id} echoes={deck.echoes} initialName={deck.name} initialCards={deck.cardList} />
+  )
+}
+
+/**
+ * The starter deck (chosen at the first login): only to look at.
+ * The backend does not allow to edit or delete it, so there are no buttons.
+ *
+ * @param {object} props - the component props
+ * @param {{ name: string, echoes: string[], cardList: { cardId: number, copies: number, card: object }[] }} props.deck
+ * @returns {JSX.Element}
+ */
+function StarterDeck({ deck }) {
+  const total = deck.cardList.reduce((sum, row) => sum + row.copies, 0)
+  return (
+    <AppLayout activePage="collection" mobileBackground="/images/deck-background.png" desktopBackground="/images/deck-background-desktop.png">
+      <div className="deck-editor__starter-deck-column">
+        <Link to="/collection/decks" className="deck-editor__starter-deck-link">
+          ‹ Mazzi
+        </Link>
+        <h1 className="deck-editor__starter-deck-title">{deck.name}</h1>
+        <p>
+          Mazzo iniziale · {deck.echoes.join(' + ')} · {total} carte. È pronto per giocare e non si può modificare: per un mazzo
+          tuo, creane uno nuovo.
+        </p>
+        <ul className="deck-editor__starter-deck-list">
+          {deck.cardList.map(({ cardId, copies, card }) => (
+            <li key={cardId} className="deck-editor__starter-deck-item">
+              <CardImage card={card} className="deck-editor__starter-deck-card-image" />
+              {copies > 1 && (
+                <span className="deck-editor__starter-deck-label">×{copies}</span>
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </AppLayout>
   )
 }
 
@@ -59,8 +114,26 @@ function Editor({ id, echoes, initialName = '', initialCards = [] }) {
   const navigate = useNavigate()
   // echoes.join() = "Sapienza,Oblio": this way the request starts again only if the Echoes really change
   const echoesKey = echoes.join()
-  const loadCards = useCallback((signal) => getAvailableCards(echoesKey.split(','), signal), [echoesKey])
-  const { data: cardList, loading, error } = useFetch(loadCards)
+  const [cardList, setCardList] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+
+  /** Downloads the cards you own of the 2 Echoes */
+  async function loadCards() {
+    try {
+      setCardList(await getAvailableCards(echoesKey.split(',')))
+      setError(null)
+    } catch (err) {
+      setError(err)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  // [echoesKey] = again only if the Echoes change
+  useEffect(() => {
+    loadCards()
+  }, [echoesKey])
 
   // The cards in the deck: { idOfCard: copies }. The insertion order is the order in the tray.
   const [inDeck, setInDeck] = useState(() =>
@@ -71,6 +144,8 @@ function Editor({ id, echoes, initialName = '', initialCards = [] }) {
   const [nameOpen, setNameOpen] = useState(false)
   const [name, setName] = useState(initialName)
   const [saving, setSaving] = useState({ inProgress: false, error: null })
+  const [deleteOpen, setDeleteOpen] = useState(false)
+  const [deleting, setDeleting] = useState({ inProgress: false, error: null })
 
   // Finds a card by id
   const byId = useMemo(() => Object.fromEntries((cardList ?? []).map((card) => [card.id, card])), [cardList])
@@ -121,8 +196,20 @@ function Editor({ id, echoes, initialName = '', initialCards = [] }) {
   const title = id ? initialName : 'Nuovo mazzo'
   const visibleCards = cardList ? filterCards(cardList, filters) : []
   const filterCount = countFilters(filters)
-  const closeFilters = useCallback(() => setFiltersOpen(false), [])
-  const closeName = useCallback(() => setNameOpen(false), [])
+  const closeFilters = () => setFiltersOpen(false)
+  const closeName = () => setNameOpen(false)
+  const closeDelete = () => setDeleteOpen(false)
+
+  /** Deletes the deck (only when editing an existing one) and goes back to the deck list. */
+  async function removeDeck() {
+    setDeleting({ inProgress: true, error: null })
+    try {
+      await deleteDeck(id)
+      navigate('/collection/decks')
+    } catch {
+      setDeleting({ inProgress: false, error: 'Non è stato possibile eliminare il mazzo. Riprova più tardi.' })
+    }
+  }
 
   return (
     <AppLayout
@@ -131,14 +218,23 @@ function Editor({ id, echoes, initialName = '', initialCards = [] }) {
       desktopBackground="/images/deck-background-desktop.png"
       hideMobileMenu
     >
-      <div className="-mx-5 -mt-8 lg:m-0 lg:flex lg:flex-col lg:gap-6">
+      <div className="deck-editor__editor-box">
         {/* 📱 Mobile: deck panel fixed at the top */}
-        <div className="sticky top-18 z-10 flex flex-col gap-2.5 border-b border-gold-border bg-background px-5 pt-4 pb-3 shadow-[0_6px_14px_rgba(33,38,43,0.12)] lg:hidden">
-          <div className="flex items-center gap-2.5">
-            <Link to="/collection/decks" className="flex min-h-11 items-center font-medium text-ink-secondary">
+        <div className="deck-editor__editor-column">
+          <div className="deck-editor__editor-row">
+            <Link to="/collection/decks" className="deck-editor__editor-link">
               ‹ Mazzi
             </Link>
-            <h1 className="truncate pl-3 font-title text-[22px]">{title}</h1>
+            <h1 className="deck-editor__editor-title">{title}</h1>
+            {id && (
+              <button
+                type="button"
+                onClick={() => setDeleteOpen(true)}
+                className="deck-editor__editor-button"
+              >
+                Elimina
+              </button>
+            )}
           </div>
           <Counters echoes={echoes} totalCards={totalCards} totalPoints={totalPoints} pointsOver={pointsOver} />
           <Tray cardList={tray} onRemove={removeCard} />
@@ -146,33 +242,33 @@ function Editor({ id, echoes, initialName = '', initialCards = [] }) {
         </div>
 
         {/* 💻 Desktop: header */}
-        <div className="hidden flex-col gap-1.5 lg:flex">
-          <h1 className="font-title text-h2">{title}</h1>
+        <div className="deck-editor__editor-column-2">
+          <h1 className="deck-editor__editor-title-2">{title}</h1>
           <p>
             {id ? 'Modifica le carte del mazzo.' : 'Passo 2 di 2'} · Aggiungi {DECK_RULES.cards} carte di {echoes.join(' e ')}.
           </p>
-          <Link to="/collection/decks" className="self-start font-medium underline">
+          <Link to="/collection/decks" className="deck-editor__editor-link-2">
             ‹ Mazzi
           </Link>
         </div>
 
-        <div className="flex flex-col gap-3.5 px-5 pt-4 pb-28 lg:flex-row lg:items-start lg:gap-6 lg:p-0">
+        <div className="deck-editor__editor-column-3">
           {/* Your collection (only the 2 Echoes) */}
-          <section className="flex flex-col gap-3.5 bg-background/86 lg:flex-1 lg:gap-5 lg:rounded-2xl lg:border lg:border-gold lg:bg-background lg:p-6">
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex flex-col gap-0.5 leading-[1.4] lg:flex-row lg:items-baseline lg:gap-3">
-                <h2 className="font-semibold lg:font-title lg:text-h2 lg:font-normal">La tua collezione</h2>
-                <p className="text-caption font-medium">Solo {echoes.join(' e ')}</p>
+          <section className="deck-editor__editor-section">
+            <div className="deck-editor__editor-row-2">
+              <div className="deck-editor__editor-column-4">
+                <h2 className="deck-editor__editor-heading">La tua collezione</h2>
+                <p className="deck-editor__editor-caption">Solo {echoes.join(' e ')}</p>
               </div>
-              <Button variant="secondary" onClick={() => setFiltersOpen(true)} className="w-auto min-w-37 shrink-0 lg:min-w-50">
+              <Button variant="secondary" onClick={() => setFiltersOpen(true)} className="deck-editor__editor-button-2">
                 ☰ Filtri{filterCount > 0 && ` (${filterCount})`}
               </Button>
             </div>
 
             {loading && (
-              <div className="grid grid-cols-3 gap-3">
+              <div className="deck-editor__editor-grid">
                 {[1, 2, 3].map((n) => (
-                  <Skeleton key={n} className="aspect-[107/150] rounded-lg" />
+                  <Skeleton key={n} className="deck-editor__editor-skeleton" />
                 ))}
               </div>
             )}
@@ -180,7 +276,7 @@ function Editor({ id, echoes, initialName = '', initialCards = [] }) {
             {cardList && visibleCards.length === 0 && <p>Nessuna carta corrisponde ai filtri.</p>}
 
             {visibleCards.length > 0 && (
-              <ul className="grid grid-cols-3 gap-x-3 gap-y-3.5 lg:grid-cols-[repeat(auto-fill,minmax(88px,1fr))] lg:gap-y-4">
+              <ul className="deck-editor__editor-list">
                 {visibleCards.map((card) => {
                   const copies = inDeck[card.id] ?? 0
                   return (
@@ -200,28 +296,28 @@ function Editor({ id, echoes, initialName = '', initialCards = [] }) {
           </section>
 
           {/* 💻 Desktop: "Il tuo mazzo" (your deck) on the right */}
-          <aside className="sticky top-24 hidden w-75 shrink-0 flex-col gap-4 rounded-2xl border border-gold bg-background p-4 lg:flex">
-            <h2 className="font-title text-h2">Il tuo mazzo</h2>
+          <aside className="deck-editor__editor-aside">
+            <h2 className="deck-editor__editor-heading-2">Il tuo mazzo</h2>
             <Bar label="Carte" value={totalCards} maximum={DECK_RULES.cards} text={`${totalCards}/${DECK_RULES.cards}`} />
             <Bar label="Costo totale" value={totalPoints} maximum={DECK_RULES.points} text={`${totalPoints}/${DECK_RULES.points} punti`} over={pointsOver > 0} />
-            <p className="text-caption leading-[1.4]">
+            <p className="deck-editor__editor-caption-2">
               Regole: solo i {DECK_RULES.echoes} Echi scelti · massimo {DECK_RULES.copies} copie per carta · costo massimo{' '}
               {DECK_RULES.points} punti
             </p>
             {/* With many cards the list scrolls inside, so "Salva" (save) stays visible */}
-            <ul className="flex max-h-[38vh] flex-col gap-1.5 overflow-y-auto">
+            <ul className="deck-editor__editor-list-2">
               {rows.map(({ card, copies }) => (
-                <li key={card.id} className="flex items-center gap-2 rounded-xl bg-background-secondary py-1.5 pr-1.5 pl-2">
-                  <span className="flex-1 truncate font-medium">{card.name}</span>
-                  <span className="text-caption">
+                <li key={card.id} className="deck-editor__editor-item">
+                  <span className="deck-editor__editor-label">{card.name}</span>
+                  <span className="deck-editor__editor-label-2">
                     {card.points} {card.points === 1 ? 'punto' : 'punti'}
                   </span>
-                  <span className="font-semibold">×{copies}</span>
+                  <span className="deck-editor__editor-label-3">×{copies}</span>
                   <button
                     type="button"
                     onClick={() => removeCard(card.id)}
                     aria-label={`Togli una copia di ${card.name}`}
-                    className="flex size-8 items-center justify-center rounded-full border border-ink hover:bg-background"
+                    className="deck-editor__editor-button-3"
                   >
                     −
                   </button>
@@ -229,23 +325,28 @@ function Editor({ id, echoes, initialName = '', initialCards = [] }) {
               ))}
             </ul>
             <DeckStatus missing={missing} pointsOver={pointsOver} />
-            <Button onClick={() => setNameOpen(true)} disabled={!valid} className="min-h-12 w-full">
+            <Button onClick={() => setNameOpen(true)} disabled={!valid} className="deck-editor__editor-button-4">
               Salva mazzo
             </Button>
+            {id && (
+              <Button variant="destructive" onClick={() => setDeleteOpen(true)} className="deck-editor__editor-button-5">
+                Elimina mazzo
+              </Button>
+            )}
           </aside>
         </div>
       </div>
 
       {/* 📱 Mobile: bottom bar with the status and "Salva mazzo" */}
-      <div className="fixed inset-x-0 bottom-0 z-10 flex h-24 items-center gap-3 border-t border-gold-border bg-background px-5 pb-5 lg:hidden">
-        <p className={`text-caption leading-[1.4] font-medium ${pointsOver > 0 ? 'text-error' : ''}`} aria-live="polite">
+      <div className="deck-editor__editor-row-3">
+        <p className={`deck-editor__editor-caption-3 ${pointsOver > 0 ? 'deck-editor__editor-caption-3--has-points-over' : ''}`} aria-live="polite">
           {pointsOver > 0
             ? `⚠ ${pointsOver} punti oltre il limite di ${DECK_RULES.points}`
             : missing > 0
               ? `Mancano ${missing} ${missing === 1 ? 'carta' : 'carte'}`
               : '✓ Mazzo completo'}
         </p>
-        <Button onClick={() => setNameOpen(true)} disabled={!valid} className="flex-1 disabled:opacity-55">
+        <Button onClick={() => setNameOpen(true)} disabled={!valid} className="deck-editor__editor-button-6">
           Salva mazzo
         </Button>
       </div>
@@ -265,20 +366,20 @@ function Editor({ id, echoes, initialName = '', initialCards = [] }) {
       {/* 5s · Give the deck a name */}
       {nameOpen && (
         <Modal title="Dai un nome al mazzo" onClose={closeName}>
-          <p className="text-ink-secondary">
+          <p className="deck-editor__editor-text">
             Il mazzo è completo: {totalCards} carte, {totalPoints}/{DECK_RULES.points} punti, {echoes.join(' + ')}.
           </p>
-          <label className="flex flex-col gap-2 leading-[1.4] font-semibold">
+          <label className="deck-editor__editor-label-4">
             Nome del mazzo
             <input
               type="text"
               value={name}
               onChange={(event) => setName(event.target.value)}
               maxLength={DECK_RULES.nameLength}
-              className="h-12 rounded-xl border-[1.5px] border-ink bg-background px-4 font-normal"
+              className="deck-editor__editor-input"
             />
           </label>
-          <p className="text-caption leading-[1.4] font-medium">
+          <p className="deck-editor__editor-caption-4">
             Massimo {DECK_RULES.nameLength} caratteri · puoi cambiarlo dopo
           </p>
           <Button onClick={save} disabled={!name.trim() || saving.inProgress}>
@@ -288,6 +389,20 @@ function Editor({ id, echoes, initialName = '', initialCards = [] }) {
             Torna al mazzo
           </Button>
           {saving.error && <ErrorMessage text={saving.error} />}
+        </Modal>
+      )}
+
+      {/* Delete the deck (only when editing) */}
+      {deleteOpen && (
+        <Modal title={`Eliminare ${name || 'il mazzo'}?`} onClose={closeDelete}>
+          <p className="deck-editor__editor-text-2">Il mazzo verrà eliminato per sempre. Le carte restano nella tua collezione.</p>
+          <Button variant="destructive" onClick={removeDeck} disabled={deleting.inProgress}>
+            {deleting.inProgress ? 'Eliminazione…' : 'Elimina mazzo'}
+          </Button>
+          <Button variant="secondary" onClick={closeDelete}>
+            Annulla
+          </Button>
+          {deleting.error && <ErrorMessage text={deleting.error} />}
         </Modal>
       )}
     </AppLayout>
@@ -305,19 +420,19 @@ function Editor({ id, echoes, initialName = '', initialCards = [] }) {
  * @returns {JSX.Element}
  */
 function Counters({ echoes, totalCards, totalPoints, pointsOver }) {
-  const pill = 'rounded-full border-[1.2px] px-2.5 py-1 text-caption leading-[1.4] font-medium'
+  const pill = 'deck-editor__pill'
   return (
-    <div className="flex flex-wrap gap-1.5">
-      <span className={`${pill} border-ink bg-background-secondary`}>
+    <div className="deck-editor__counters">
+      <span className={`${pill} deck-editor__counters-label`}>
         {totalCards}/{DECK_RULES.cards} carte
       </span>
-      <span className={`${pill} ${pointsOver > 0 ? 'border-error bg-error-background text-error' : 'border-ink bg-background-secondary'}`}>
+      <span className={`${pill} ${pointsOver > 0 ? 'deck-editor__counters-label-2--has-points-over' : 'deck-editor__counters-label-2--not-has-points-over'}`}>
         {totalPoints}/{DECK_RULES.points} punti
       </span>
       {echoes.map((name) => {
         const echo = findEcho(name)
         return (
-          <span key={name} className={`${pill} bg-background ${echo?.border} ${echo?.text}`}>
+          <span key={name} className={`${pill} deck-editor__counters-label-3 ${echo?.border} ${echo?.text}`}>
             {name}
           </span>
         )
@@ -337,16 +452,16 @@ function Counters({ echoes, totalCards, totalPoints, pointsOver }) {
 function Tray({ cardList, onRemove }) {
   const boxes = Array.from({ length: DECK_RULES.cards }, (_, i) => cardList[i])
   return (
-    <div className="h-36.5 overflow-x-auto rounded-xl bg-[rgba(33,38,43,0.06)] p-2">
-      <ul className="grid w-max grid-cols-[repeat(15,44px)] grid-rows-2 gap-1.5">
+    <div className="deck-editor__tray">
+      <ul className="deck-editor__tray-list">
         {boxes.map((card, i) => (
           <li key={i}>
             {card ? (
-              <button type="button" onClick={() => onRemove(card.id)} aria-label={`Togli ${card.name}`} className="block">
-                <CardImage card={card} className="h-15.5 w-11" />
+              <button type="button" onClick={() => onRemove(card.id)} aria-label={`Togli ${card.name}`} className="deck-editor__tray-button">
+                <CardImage card={card} className="deck-editor__tray-card-image" />
               </button>
             ) : (
-              <span className="block h-15.5 w-11 rounded-[5px] border-[1.2px] border-dashed border-gold-border bg-background/60" />
+              <span className="deck-editor__tray-label" />
             )}
           </li>
         ))}
@@ -378,24 +493,24 @@ function DeckCard({ card, copies, limit, deckFull, onAdd }) {
       onClick={onAdd}
       disabled={soldOut || deckFull}
       aria-label={`Aggiungi ${card.name}`}
-      className="flex w-full flex-col items-start gap-1 text-left text-caption leading-[1.4] font-medium disabled:cursor-not-allowed"
+      className="deck-editor__deck-card"
     >
-      <span className={`relative block aspect-[107/150] w-full ${soldOut ? 'lg:opacity-50' : ''}`}>
-        <CardImage card={card} className="size-full" />
-        <span className="absolute -top-1.5 right-1 rounded-full border-[1.5px] border-background bg-ink px-1.75 py-0.5 text-background">
+      <span className={`deck-editor__deck-card-label ${soldOut ? 'deck-editor__deck-card-label--sold-out' : ''}`}>
+        <CardImage card={card} className="deck-editor__deck-card-card-image" />
+        <span className="deck-editor__deck-card-label-2">
           ×{card.amount}
         </span>
         {copies > 0 && (
-          <span className="absolute bottom-1 left-1 rounded-full border border-ink bg-gold px-1.75 py-0.5 lg:hidden">
+          <span className="deck-editor__deck-card-label-3">
             Nel mazzo {copies}
           </span>
         )}
       </span>
-      <span className="lg:font-semibold">{card.name}</span>
-      <span className={`${echo?.text} lg:text-ink`}>
+      <span className="deck-editor__deck-card-label-4">{card.name}</span>
+      <span className={`${echo?.text} deck-editor__deck-card-label-5`}>
         {card.points} {card.points === 1 ? 'punto' : 'punti'} · {card.echo}
       </span>
-      <span className="hidden lg:block">{desktopStatus}</span>
+      <span className="deck-editor__deck-card-label-6">{desktopStatus}</span>
     </button>
   )
 }
@@ -413,13 +528,13 @@ function DeckCard({ card, copies, limit, deckFull, onAdd }) {
  */
 function Bar({ label, value, maximum, text, over = false }) {
   return (
-    <div className="flex flex-col gap-1.5 leading-[1.4]">
-      <div className="flex justify-between font-semibold">
+    <div className="deck-editor__bar">
+      <div className="deck-editor__bar-row">
         <span>{label}</span>
-        <span className={over ? 'text-error' : ''}>{text}</span>
+        <span className={over ? 'deck-editor__bar-label--over' : ''}>{text}</span>
       </div>
-      <div className="h-2 overflow-hidden rounded border border-ink-secondary bg-background-secondary">
-        <div className={`h-full ${over ? 'bg-error' : 'bg-gold-border'}`} style={{ width: `${Math.min(100, (value / maximum) * 100)}%` }} />
+      <div className="deck-editor__bar-box">
+        <div className={`deck-editor__bar-box-2 ${over ? 'deck-editor__bar-box-2--over' : 'deck-editor__bar-box-2--not-over'}`} style={{ width: `${Math.min(100, (value / maximum) * 100)}%` }} />
       </div>
     </div>
   )
@@ -432,8 +547,8 @@ function Bar({ label, value, maximum, text, over = false }) {
  */
 function PointsNotice() {
   return (
-    <p role="alert" className="flex gap-2.5 rounded-xl border border-error bg-error-background px-3.5 py-3 text-caption leading-[1.4] font-medium">
-      <span aria-hidden="true" className="text-error">⚠</span>
+    <p role="alert" className="deck-editor__points-notice">
+      <span aria-hidden="true" className="deck-editor__points-notice-label">⚠</span>
       Hai superato il costo massimo. Togli una carta o scegline una che costa meno.
     </p>
   )
@@ -451,13 +566,13 @@ function DeckStatus({ missing, pointsOver }) {
   if (pointsOver > 0) return <PointsNotice />
   if (missing > 0) {
     return (
-      <p className="rounded-xl border border-info bg-info-background px-3.5 py-3 text-caption leading-[1.4] font-medium">
+      <p className="deck-editor__deck-status-caption">
         Mancano {missing} {missing === 1 ? 'carta' : 'carte'} per completare il mazzo.
       </p>
     )
   }
   return (
-    <p className="rounded-xl border border-success bg-success-background px-3.5 py-3 text-caption leading-[1.4] font-medium">
+    <p className="deck-editor__deck-status-caption-2">
       ✓ Mazzo completo: puoi salvarlo.
     </p>
   )

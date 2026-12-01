@@ -1,5 +1,6 @@
 import CardImage from '../card/CardImage'
 import { useCountDown } from '../../hooks/useCountDown'
+import './FieldCard.scss'
 
 /**
  * Dashed space where the played card sits, with the DEF at the bottom right.
@@ -24,24 +25,24 @@ export default function FieldCard({ card, entering = false, previousDef, destroy
   const animation = card && entering ? 'battle-draw' : !card && destroyed ? 'battle-destroyed' : ''
 
   return (
-    <div className="relative flex h-46 w-33 items-center justify-center rounded-[10px] border-2 border-dashed border-gold-border bg-background/25">
+    <div className="field-card">
       {shown && (
-        <div className={`relative ${animation}`}>
+        <div className={`field-card__box ${animation}`}>
           {animation === 'battle-draw' ? (
             // Two faces: the back is visible until the card flips
             <span className="battle-faces">
               <span className="battle-face">
-                <CardImage card={shown} className="h-43.5 w-31" />
+                <CardImage card={shown} className="field-card__card-image" />
               </span>
               <span className="battle-face battle-face-back" aria-hidden="true">
                 <img src="/icons/star.png" alt="" />
               </span>
             </span>
           ) : (
-            <CardImage card={shown} className="h-43.5 w-31" />
+            <CardImage card={shown} className="field-card__card-image-2" />
           )}
           <span
-            className={`absolute -right-1 -bottom-3 rounded-full bg-ink px-2 py-0.5 text-caption leading-[1.4] font-medium text-background ${
+            className={`field-card__label-4 ${
               counting ? 'battle-def-hit' : ''
             }`}
           >

@@ -1,54 +1,36 @@
-import { apiGet } from './client'
 import { getPacks } from './packs'
 import { getRequests } from './requests'
+import { getMatchHistory, getTrials } from './progress'
 
 /**
- * The Home data. ⚠️ GET /dashboard is NOT in the backend yet:
- * if it does not answer, the data is taken from the other endpoints (see below).
- *
- * Expected response:
- * {
- *   "newRequests": 2,                          // number of unread requests
- *   "legendary": { "packs": 7, "total": 10 },
- *   "recentMatches": [
- *     { "id": 1, "outcome": "victory", "opponent": "@name", "round": 14 }
- *   ],                                         // outcome: "victory" or "defeat"
- *   "trials": {
- *     "completedCount": 3,
- *     "totals": 12,
- *     "highlighted": [
- *       { "id": 1, "title": "...", "reward": "10 crediti", "progress": 0, "total": 1 }
- *     ]
- *   }
- * }
- *
- * @param {AbortSignal} signal
- * @returns {Promise<object>}
- */
-export async function getDashboard(signal) {
-  try {
-    return await apiGet('/dashboard', signal)
-  } catch (error) {
-    if (error.name === 'AbortError') throw error
-    return dashboardFromOtherEndpoints(signal)
-  }
-}
-
-/**
- * ⚠️ The backend has no /dashboard yet: we build the Home with the endpoints that exist.
+ * The Home data, built from the backend endpoints (there is no single /dashboard endpoint):
  *   ✅ new requests          ← GET /private/friendships/requests/received
  *   ✅ guaranteed legendary  ← GET /private/packs/purchases/unopened (+ progress)
- *   ⏳ recent matches and Echo Trials: null → the Home shows "Presto disponibile" (coming soon)
- * If these endpoints do not answer either, the Home still shows the greeting and PLAY.
- * @param {AbortSignal} signal
- * @returns {Promise<{ newRequests: number, legendary: object|null, recentMatches: null, trials: null }>}
+ *   ✅ recent matches        ← GET /matches/completed (the last 3)
+ *   ✅ Echo Trials           ← GET /private/missions (3 not completed yet)
+ * If one of them does not answer, its box shows "Presto disponibile" and the rest of the Home still works.
+ *
+ * Result:
+ * {
+ *   newRequests: 2,
+ *   legendary: { packs: 7, total: 10 },
+ *   recentMatches: [{ id, outcome: "victory", opponent: "Con il mazzo Aethyra", detail: "Oggi, 21:30" }],
+ *   trials: { completedCount: 3, totals: 12, highlighted: [{ id, title, reward, progress, total }] }
+ * }
+ *
+ * @returns {Promise<object>}
  */
-async function dashboardFromOtherEndpoints(signal) {
-  const [requests, packs] = await Promise.allSettled([getRequests(signal), getPacks(signal)])
+export async function getDashboard() {
+  const [requests, packs, matches, trials] = await Promise.allSettled([getRequests(), getPacks(), getMatchHistory(), getTrials()])
+  // allSettled: every call is waited for, even if one of them fails
+  const value = (result) => (result.status === 'fulfilled' ? result.value : null)
+
   return {
-    newRequests: requests.status === 'fulfilled' ? requests.value.length : 0,
-    legendary: packs.status === 'fulfilled' ? packs.value.legendary : null,
-    recentMatches: null,
-    trials: null,
+    newRequests: value(requests)?.length ?? 0,
+    legendary: value(packs)?.legendary ?? null,
+    recentMatches: value(matches)?.slice(0, 3) ?? null,
+    trials: value(trials)
+      ? { ...value(trials), highlighted: value(trials).trials.filter((t) => !t.claimed).slice(0, 3) }
+      : null,
   }
 }

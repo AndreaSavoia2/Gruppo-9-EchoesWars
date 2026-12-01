@@ -33,12 +33,16 @@ export function cardFromBackend(c) {
     school: c.schoolNameIt,
     rarity: RARITY_BY_LEVEL[c.tierLevel] ?? 'Comune',
     amount: c.quantity ?? 0,
-    // If the backend has no image yet, use the local copy named after the card code (e.g. DOM01.webp)
-    illustration: c.artUrl || (c.code ? `/images/illustrations/${c.code}.webp` : null),
-    frame: c.frameImageUrl || null, // if missing, <GameCard> uses the local frames
-    // ⚠️ The backend does not send the card effect yet (e.g. "PIERCING")
-    effect: null,
-    ability: null,
+    // Images: links sent by the backend (the card is drawn in layers, see GameCard.jsx)
+    illustration: c.illustrationUrl ?? c.artUrl ?? null, // null → placeholder
+    frame: c.frameUrl ?? c.frameImageUrl ?? null, // frame of the rarity
+    frameMask: c.frameMaskUrl ?? null, // parts of the frame to colour with the Echo colour
+    echoColor: c.echoesColor ?? null, // e.g. "#1765B5"
+    echoIcon: c.echoesIconMobileUrl ?? null,
+    schoolIcon: c.schoolIconMobileUrl ?? null,
+    // Effect of the card (name + rule text), null if the card has no effect
+    effect: c.effectNameIt ? { name: c.effectNameIt, text: c.effectDescriptionIt ?? '' } : null,
+    ability: c.effectNameIt ?? null, // used by the "Abilità" filter
   }
 }
 
@@ -47,18 +51,17 @@ export function cardFromBackend(c) {
  * The backend answers { content, totalPages, totalElements, currentPage }
  * and gives at most 10 items per page.
  * @param {string} path - e.g. "/private/collections"
- * @param {AbortSignal} signal - to cancel if the page is closed
  * @param {string} [order] - sorting parameters, e.g. "sortBy=card.id&direction=ASC"
  * @returns {Promise<{ items: object[], total: number }>}
  */
-export async function allPages(path, signal, order = '') {
+export async function allPages(path, order = '') {
   const items = []
   let page = 0
   let pageCount = 1
   let total = 0
   // At most 100 pages (= 1000 items): a safety brake
   while (page < pageCount && page < 100) {
-    const data = await apiGet(`${path}?pageNumber=${page}&pageSize=10${order ? `&${order}` : ''}`, signal)
+    const data = await apiGet(`${path}?pageNumber=${page}&pageSize=10${order ? `&${order}` : ''}`)
     items.push(...(data?.content ?? []))
     pageCount = data?.totalPages ?? 0
     total = data?.totalElements ?? items.length

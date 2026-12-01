@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import CardImage from '../card/CardImage'
+import './EnlargedCard.scss'
 
 /**
  * 6e / D6c · Enlarged card: dark veil + "Chiudi" (close) button + big card + name.
@@ -13,31 +14,35 @@ import CardImage from '../card/CardImage'
 export default function EnlargedCard({ card, onClose }) {
   const close = useRef(null)
 
+  // [] = only once, when the card opens: moves the keyboard focus onto the "Chiudi" button
   useEffect(() => {
-    // Moves the keyboard focus onto the "Chiudi" button
     close.current?.focus()
+  }, [])
+
+  // The Esc key closes the card. "return" removes the listener when the card closes.
+  useEffect(() => {
     const onKey = (event) => event.key === 'Escape' && onClose()
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
 
   return (
-    <div className="fixed inset-0 z-40 flex items-center justify-center px-5">
+    <div className="enlarged-card">
       {/* Dark veil: tapping it closes the window */}
       <button
         type="button"
         aria-label="Chiudi"
         tabIndex={-1}
         onClick={onClose}
-        className="absolute inset-0 bg-ink opacity-85"
+        className="enlarged-card__button"
       />
 
-      <div role="dialog" aria-modal="true" aria-label={`Carta ingrandita: ${card.name}`} className="relative flex flex-col items-end gap-3.5 lg:gap-4">
+      <div role="dialog" aria-modal="true" aria-label={`Carta ingrandita: ${card.name}`} className="enlarged-card__column">
         <button
           ref={close}
           type="button"
           onClick={onClose}
-          className="flex min-h-11 w-30 items-center justify-center rounded-full border-[1.5px] border-ink bg-background font-medium lg:w-32.5"
+          className="enlarged-card__button-2"
         >
           ✕ Chiudi
         </button>
@@ -47,10 +52,10 @@ export default function EnlargedCard({ card, onClose }) {
             Desktop: at most 785px high, but smaller if the screen is short. */}
         <CardImage
           card={card}
-          className="aspect-[560/785] w-[min(362px,calc(100vw-40px))] rounded-lg object-cover lg:h-[min(785px,calc(100vh-140px))] lg:w-auto lg:rounded-3xl"
+          className="enlarged-card__card-image"
         />
 
-        <p className="w-full text-center leading-[1.4] font-semibold text-background">{card.name}</p>
+        <p className="enlarged-card__text">{card.name}</p>
       </div>
     </div>
   )

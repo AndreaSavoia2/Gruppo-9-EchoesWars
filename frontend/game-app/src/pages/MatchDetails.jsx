@@ -1,18 +1,18 @@
-import { useCallback } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import AppLayout from '../components/AppLayout'
 import PageHeader from '../components/PageHeader'
 import { LinkButton } from '../components/Button'
 import Skeleton from '../components/Skeleton'
 import ErrorMessage from '../components/ErrorMessage'
-import { useFetch } from '../hooks/useFetch'
 import { getMatch } from '../api/matches'
 import { readableDate, initials } from '../utils/text'
+import './MatchDetails.scss'
 
 const outcomes = {
-  victory: { text: 'Vittoria', icon: '/icons/victory.svg', emoji: '🏆', styleName: 'border-success bg-success-background text-success' },
-  draw: { text: 'Pareggio', icon: '/icons/draw.svg', emoji: '🤝', styleName: 'border-neutral bg-background-secondary text-neutral' },
-  defeat: { text: 'Sconfitta', icon: '/icons/defeat.svg', emoji: '✕', styleName: 'border-error bg-error-background text-error' },
+  victory: { text: 'Vittoria', icon: '/icons/victory.svg', emoji: '🏆', styleName: 'match-details__outcome--victory' },
+  draw: { text: 'Pareggio', icon: '/icons/draw.svg', emoji: '🤝', styleName: 'match-details__outcome--draw' },
+  defeat: { text: 'Sconfitta', icon: '/icons/defeat.svg', emoji: '✕', styleName: 'match-details__outcome--defeat' },
 }
 
 /**
@@ -22,24 +22,42 @@ const outcomes = {
  */
 export default function MatchDetails() {
   const { id } = useParams()
-  const loadMatch = useCallback((signal) => getMatch(id, signal), [id])
-  const { data: match, loading, error } = useFetch(loadMatch)
+  const [match, setMatch] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+
+  /** Downloads the match */
+  async function load() {
+    try {
+      setMatch(await getMatch(id))
+      setError(null)
+    } catch (err) {
+      setError(err)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  // [id] = again every time id changes
+  useEffect(() => {
+    load()
+  }, [id])
 
   return (
     <AppLayout activePage="play" mobileBackground="/images/play-background.png">
-      <div className="flex flex-col gap-2.5 lg:gap-6">
+      <div className="match-details__column">
         <PageHeader title="Dettaglio partita" subtitle={match ? readableDate(match.playedOn) : ''}>
-          <Link to={`/match/${id}`} className="hidden font-medium underline lg:block">
+          <Link to={`/match/${id}`} className="match-details__link">
             ‹ Risultato
           </Link>
         </PageHeader>
 
         {/* 📱 Mobile: "‹ Risultato" under the title, dark gold colour */}
-        <Link to={`/match/${id}`} className="mt-2 flex min-h-11 items-center self-start font-medium text-ink-secondary lg:hidden">
+        <Link to={`/match/${id}`} className="match-details__link-2">
           ‹ Risultato
         </Link>
 
-        {loading && <Skeleton className="h-96 rounded-2xl" />}
+        {loading && <Skeleton className="match-details__skeleton" />}
         {error && <ErrorMessage text="Impossibile caricare la partita. Riprova più tardi." />}
         {match && <Content match={match} />}
       </div>
@@ -69,43 +87,43 @@ function Content({ match }) {
 
   return (
     <>
-      <div className="flex flex-col gap-2.5 lg:flex-row lg:items-start lg:gap-6">
+      <div className="match-details__content">
         {/* Outcome + the two players */}
-        <section className="flex flex-col items-center gap-2.5 rounded-2xl border border-gold-border bg-background px-4 py-3.5 lg:w-105 lg:gap-3 lg:border-gold lg:p-6">
-          <p className={`flex items-center gap-1.5 rounded-full border-[1.5px] px-3.5 py-1.5 leading-[1.4] font-semibold lg:border ${outcome.styleName}`}>
-            <img src={outcome.icon} alt="" className="size-4.5 lg:hidden" />
-            <span aria-hidden="true" className="hidden lg:inline">{outcome.emoji}</span>
+        <section className="match-details__content-section">
+          <p className={`match-details__content-text ${outcome.styleName}`}>
+            <img src={outcome.icon} alt="" className="match-details__content-icon" />
+            <span aria-hidden="true" className="match-details__content-label">{outcome.emoji}</span>
             {outcome.text}
           </p>
-          <div className="flex items-start gap-2 lg:items-center lg:gap-6">
+          <div className="match-details__content-row">
             <Player initials="TU" name="Tu" deck={match.myDeck} />
-            <span className="mt-3 font-title text-[28px] text-ink-secondary lg:mt-0 lg:text-[36px] lg:text-ink">VS</span>
+            <span className="match-details__content-title">VS</span>
             <Player initials={initials(opponent.name)} name={opponent.name} deck={opponent.deck} />
           </div>
         </section>
 
         {/* Stats: <dl> = list of "name → value" */}
-        <section className="flex flex-col rounded-2xl border border-gold-border bg-background px-4 pt-3 pb-1.5 lg:flex-1 lg:gap-2.5 lg:border-gold lg:p-6">
-          <p className="text-caption lg:leading-[1.4] lg:font-medium">Valori: Tu – {opponent.name}</p>
+        <section className="match-details__content-section-2">
+          <p className="match-details__content-caption">Valori: Tu – {opponent.name}</p>
           <dl>
             {stats.map(([label, value]) => (
               <div
                 key={label}
-                className="flex items-center justify-between border-b-[0.5px] border-gold-border py-2 last:border-b-0 lg:border-b-0 lg:py-1"
+                className="match-details__content-row-2"
               >
                 <dt>{label}</dt>
-                <dd className="leading-[1.4] font-semibold">{value}</dd>
+                <dd className="match-details__content-value">{value}</dd>
               </div>
             ))}
           </dl>
         </section>
       </div>
 
-      <div className="flex flex-col gap-2.5 lg:flex-row lg:gap-4">
-        <LinkButton to={`/match/${match.id}/replay`} className="w-full lg:min-h-12 lg:w-50">
+      <div className="match-details__content-column">
+        <LinkButton to={`/match/${match.id}/replay`} className="match-details__content-button">
           ▶ Rivedi partita
         </LinkButton>
-        <LinkButton to="/" variant="secondary" className="w-full lg:min-h-12 lg:w-50">
+        <LinkButton to="/" variant="secondary" className="match-details__content-button-2">
           Torna alla home
         </LinkButton>
       </div>
@@ -124,12 +142,12 @@ function Content({ match }) {
  */
 function Player({ initials, name, deck }) {
   return (
-    <div className="flex w-35 flex-col items-center gap-1 text-center leading-[1.4] lg:w-auto">
-      <span className="flex size-16 items-center justify-center rounded-full border-2 border-gold-border bg-gold font-title text-2xl lg:size-18 lg:border lg:border-gold lg:bg-background-secondary lg:text-h2">
+    <div className="match-details__player">
+      <span className="match-details__player-title">
         {initials}
       </span>
-      <span className="font-semibold">{name}</span>
-      <span className="text-caption font-medium">{deck}</span>
+      <span className="match-details__player-label">{name}</span>
+      <span className="match-details__player-label-2">{deck}</span>
     </div>
   )
 }

@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import './Tabs.scss'
 
 /**
  * "Pill" tabs (Carte · Mazzi · Buste, Ricevute · Inviate · Storico...).
@@ -8,12 +9,12 @@ import { Link } from 'react-router'
  * @param {{ id: string, label: string, path: string }[]} props.tabs
  * @param {string} props.active
  * @param {string} props.label - accessible name of the tab list
- * @param {string} [props.className='lg:w-105']
+ * @param {string} [props.className='tabs--default-width']
  * @returns {JSX.Element}
  */
-export default function Tabs({ tabs, active, label, className = 'lg:w-105' }) {
+export default function Tabs({ tabs, active, label, className = 'tabs--default-width' }) {
   return (
-    <nav aria-label={label} className={`flex w-full rounded-full bg-background-secondary p-1 ${className}`}>
+    <nav aria-label={label} className={`tabs ${className}`}>
       {tabs.map((tab) => {
         const isSelected = tab.id === active
         return (
@@ -21,8 +22,8 @@ export default function Tabs({ tabs, active, label, className = 'lg:w-105' }) {
             key={tab.id}
             to={tab.path}
             aria-current={isSelected ? 'page' : undefined}
-            className={`flex min-h-11 flex-1 items-center justify-center rounded-full font-medium ${
-              isSelected ? 'border-[1.5px] border-ink bg-gold' : 'hover:bg-background'
+            className={`tabs__link ${
+              isSelected ? 'tabs__link--is-selected' : 'tabs__link--not-is-selected'
             }`}
           >
             {tab.label}

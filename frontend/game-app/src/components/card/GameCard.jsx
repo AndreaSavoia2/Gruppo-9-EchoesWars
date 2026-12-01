@@ -1,43 +1,47 @@
-import { useLayoutEffect, useRef } from 'react'
-import { FRAMES, normalizeCard, pickFrame } from '../../data/cards'
+import { useId, useLayoutEffect, useRef } from 'react'
+import { CARD_ZONES, normalizeCard } from '../../data/cards'
+import './GameCard.scss'
 
 /**
- * 🃏 A game card, built in LAYERS (as in the team's card.html file):
+ * 🃏 A game card, built in LAYERS (all the images come from the backend):
  *
- *   layer 1 (bottom): the illustration      → changes for every card
- *   layer 2:          the frame (image)     → one per Echo + rarity (+ school)
- *   layer 3 (top):    the texts             → cost, name, school, echo, description, ATK, DEF
+ *   layer 1 (bottom): the illustration       → changes for every card        (illustrationUrl)
+ *   layer 2:          the frame              → one per rarity                (frameUrl)
+ *   layer 3:          the Echo colour        → mask painted with the colour  (frameMaskUrl + echoesColor)
+ *   layer 4:          school and Echo icons  → small images in the band      (schoolIconMobileUrl, echoesIconMobileUrl)
+ *   layer 5 (top):    the texts              → cost, name, school, echo, description, ATK, DEF
  *
- * Why layers and not a single image? With 100 cards only a few frames are needed
- * + 100 illustrations, and the texts (name, values) come from the backend: if a
- * number changes there is no need to redraw the image.
+ * Why layers and not a single image? With 3 frames + 1 mask per rarity the backend can make
+ * every Echo colour, and the texts come from the backend: if a number changes there is no need to redraw anything.
  *
  * The card adapts to ANY width: all the sizes are in "card points"
  * (the card is 750 × 1050 points) and 1 point = card width / 750.
  * Just give the width with className, e.g. <GameCard card={...} className="w-40" />
  *
- * Expected data (⚠️ TO BE CONFIRMED with the backend):
+ * Expected data (made by cardFromBackend in src/api/backend.js):
  * {
  *   "code": "DOM01", "name": "Cadetto",
  *   "atk": 5, "def": 4, "cost": 3,
- *   "echo": "DOMINION", "school": "WARRIOR", "rarity": "COMMON",   // Italian is fine too
- *   "effect": "PIERCING",          // or null
- *   "description": "Giovane recluta…",   // used when there is no effect
- *   "illustration": "https://…/illustrations/DOM01.webp",  // or null (shows a placeholder)
- *   "frame": "https://…/cornici/dominio_comune.webp"      // the file NAME decides the zones
+ *   "echo": "Dominio", "school": "Guerriero", "rarity": "Comune",
+ *   "effect": { "name": "Assalto", "text": "…" },   // or null
+ *   "description": "Giovane recluta…",               // used when there is no effect
+ *   "illustration": "https://…/illustrations/DOM01.webp",   // or null (shows a placeholder)
+ *   "frame": "https://…/frames/COMMON.webp", "frameMask": "https://…/masks/COMMON.webp",
+ *   "echoColor": "#B3261E", "echoIcon": "https://…", "schoolIcon": "https://…"
  * }
  * def: if the DEF dropped in battle, pass the current DEF (e.g. { ...card, def: 1 }).
  *
  * @param {object} props - the component props
  * @param {object} props.card
- * @param {string} [props.className='w-full']
+ * @param {string} [props.className='game-card--full-width']
  * @returns {JSX.Element}
  */
-export default function GameCard({ card: rawCard, className = 'w-full' }) {
+export default function GameCard({ card: rawCard, className = 'game-card--full-width' }) {
   const card = normalizeCard(rawCard)
-  const frame = pickFrame(card) // { name, src }
-  const z = FRAMES[frame.name]
+  const z = CARD_ZONES
   const rootEl = useRef(null)
+  // Unique id for the SVG colour filter (letters and numbers only, so that url(#id) always works)
+  const tintId = 'tint' + useId().replace(/[^a-zA-Z0-9]/g, '')
 
   // Position calculations (as in the team's file)
   const bandY = z.artBottom + (z.text[1] - z.artBottom) * 0.42 // "School · Echo" band
@@ -54,36 +58,57 @@ export default function GameCard({ card: rawCard, className = 'w-full' }) {
     const observer = new ResizeObserver(fit)
     observer.observe(el)
     return () => observer.disconnect()
-  }, [card.name, card.description, card.effect?.name, frame.name])
+  }, [card.name, card.description, card.effect?.name])
 
   return (
     <article
       ref={rootEl}
       aria-label={screenReaderText(card)}
-      className={`relative aspect-[750/1050] shrink-0 font-['EB_Garamond',serif] text-[#3a2916] select-none [container-type:inline-size] ${className}`}
+      className={`game-card ${card.frame ? 'game-card--frame' : 'game-card--not-frame'} ${className}`}
       style={{ '--u': 'calc(100cqw / 750)' }}
     >
+      {/* 0. No frame from the backend: a simple dark card with a gold border, so the white texts stay readable */}
+      {!card.frame && <div className="game-card__box" />}
+
       {/* 1. Illustration (or placeholder) */}
       {card.illustration ? (
-        <img src={card.illustration} alt="" className="absolute object-cover" style={zone(z.art[0], z.art[1] - 6, z.art[2], z.artBottom + 6)} />
+        <img src={card.illustration} alt="" className="game-card__image" style={zone(z.art[0], z.art[1] - 6, z.art[2], z.artBottom + 6)} />
       ) : (
         <div
-          className="absolute grid place-items-center bg-[radial-gradient(circle_at_50%_35%,#7d6a58,#2b241d_80%)] font-['Cormorant_Garamond',serif] font-bold tracking-[0.2em] text-[#f4e8d0]/40"
+          className="game-card__grid"
           style={{ ...zone(z.art[0], z.art[1] - 6, z.art[2], z.artBottom + 6), fontSize: u(26) }}
         >
           ILLUSTRAZIONE
         </div>
       )}
 
-      {/* 2. Frame */}
-      <img src={frame.src} alt="" className="pointer-events-none absolute inset-0 size-full" />
+      {/* 2. Frame of the rarity */}
+      {card.frame && <img src={card.frame} alt="" className="game-card__image-2" />}
 
-      {/* 3. Texts. aria-hidden: the screen reader already reads the aria-label of the card */}
+      {/* 3. Echo colour: the mask (white shape on transparent) says which parts of the frame to colour.
+             The SVG filter paints the white shape with the Echo colour.
+             multiply = the colour mixes with the frame, so its texture stays visible.
+             Why SVG and not CSS mask-image? mask-image needs CORS headers on the image server, an SVG <image> does not. */}
+      {card.frame && card.frameMask && card.echoColor && (
+        <svg viewBox="0 0 750 1050" className="game-card__icon" aria-hidden="true">
+          <filter id={tintId}>
+            <feFlood floodColor={card.echoColor} />
+            <feComposite in2="SourceAlpha" operator="in" />
+          </filter>
+          <image href={card.frameMask} width="750" height="1050" preserveAspectRatio="none" filter={`url(#${tintId})`} />
+        </svg>
+      )}
+
+      {/* 4. Icons of the school and of the Echo, in the band under the illustration */}
+      {card.schoolIcon && <img src={card.schoolIcon} alt="" className="game-card__image-3" style={zone(118, bandY - 28, 174, bandY + 28)} />}
+      {card.echoIcon && <img src={card.echoIcon} alt="" className="game-card__image-4" style={zone(440, bandY - 28, 496, bandY + 28)} />}
+
+      {/* 5. Texts. aria-hidden: the screen reader already reads the aria-label of the card */}
       <div aria-hidden="true">
         <StatValue style={zone(56, 50, 136, 130)}>{card.cost}</StatValue>
 
         <div
-          className="absolute flex items-center justify-center text-center leading-[1.05] font-['Cormorant_Garamond',serif] font-bold"
+          className="game-card__row"
           style={{ ...zone(z.name[0] + 10, z.name[1], z.name[2] - 10, z.name[3]), fontSize: u(40) }}
         >
           {card.name}
@@ -95,17 +120,17 @@ export default function GameCard({ card: rawCard, className = 'w-full' }) {
         {/* Parchment: effect (if any) or description in italics */}
         <div
           data-fit={card.effect ? 25 : 29}
-          className="absolute flex items-center justify-center overflow-hidden"
+          className="game-card__row-2"
           style={zone(z.text[0] + 26, z.text[1] + 16, z.text[2] - 26, z.text[3] - 64)}
         >
-          <div className="w-full text-center leading-[1.18]">
+          <div className="game-card__box-2">
             {card.effect ? (
               <>
-                <b className="mb-[0.25em] block font-bold">Effetto: {card.effect.name}</b>
-                <p>{card.effect.text}</p>
+                <b className="game-card__b">Effetto: {card.effect.name}</b>
+                {card.effect.text && <p>{card.effect.text}</p>}
               </>
             ) : (
-              <i className="font-medium">{card.description}</i>
+              <i className="game-card__i">{card.description}</i>
             )}
           </div>
         </div>
@@ -130,7 +155,7 @@ export function screenReaderText(card) {
     `${card.name}${card.rarity ? `, carta ${card.rarity}` : ''}.`,
     [card.echo && `Eco ${card.echo}`, card.school && `scuola ${card.school}`].filter(Boolean).join(', ') + '.',
     `Costo ${card.cost}, ATK ${card.atk}, DEF ${card.def}.`,
-    card.effect ? `Effetto ${card.effect.name}: ${card.effect.text}` : 'Nessun effetto.',
+    card.effect ? `Effetto ${card.effect.name}${card.effect.text ? `: ${card.effect.text}` : '.'}` : 'Nessun effetto.',
     !card.effect && card.description ? card.description : '',
   ]
   // Removes the empty parts (e.g. ". " if Echo and school are missing)
@@ -167,7 +192,7 @@ const zone = (x0, y0, x1, y1) => ({ left: u(x0), top: u(y0), width: u(x1 - x0), 
 function StatValue({ style, children }) {
   return (
     <div
-      className="absolute flex items-center justify-center font-['Playfair_Display',serif] leading-none font-black text-white tabular-nums"
+      className="game-card__stat-value"
       style={{ ...style, fontSize: u(88), textShadow: `0 ${u(3)} ${u(6)} #000a` }}
     >
       {children}
@@ -187,7 +212,7 @@ function Band({ style, children }) {
   return (
     <div
       data-band
-      className="absolute flex items-center justify-start overflow-hidden leading-none font-bold whitespace-nowrap text-[#f3e5c2]"
+      className="game-card__band"
       style={{ ...style, fontSize: u(26) }}
     >
       {children}

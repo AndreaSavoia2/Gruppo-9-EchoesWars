@@ -11,17 +11,43 @@ export const LANGUAGES = [
 const STORAGE_KEY = 'echoeswar_language' // name of the "drawer" in localStorage
 
 /**
- * The language chosen by the user (Italian if they never chose one).
+ * The language of the app, chosen in this order:
+ *   1. "?lang=en" in the address (the static website passes it in its "Accedi" / "Log in" links) → it is also saved
+ *   2. the language saved in the browser (last choice, from the link or from Profile → Language)
+ *   3. the browser language (English if the browser is in English, otherwise Italian)
  * @returns {{ code: string, name: string, originalName: string }}
  */
 export function chosenLanguage() {
-  let code = null
-  try {
-    code = localStorage.getItem(STORAGE_KEY)
-  } catch {
-    // localStorage not available (e.g. private browsing): we use Italian
+  const find = (code) => LANGUAGES.find((language) => language.code === code)
+
+  const fromLink = find(new URLSearchParams(window.location.search).get('lang'))
+  if (fromLink) {
+    remember(fromLink.code)
+    return fromLink
   }
-  return LANGUAGES.find((language) => language.code === code) ?? LANGUAGES[0]
+
+  let saved = null
+  try {
+    saved = localStorage.getItem(STORAGE_KEY)
+  } catch {
+    // localStorage not available (e.g. private browsing)
+  }
+  if (find(saved)) return find(saved)
+
+  return navigator.language?.startsWith('en') ? find('en') : LANGUAGES[0]
+}
+
+/**
+ * Saves the language code in the browser.
+ * @param {string} code - "it" or "en"
+ * @returns {void}
+ */
+function remember(code) {
+  try {
+    localStorage.setItem(STORAGE_KEY, code)
+  } catch {
+    // nothing to do: the choice is valid while the page stays open
+  }
 }
 
 /**
@@ -30,11 +56,7 @@ export function chosenLanguage() {
  * @returns {void}
  */
 export function saveLanguage(code) {
-  try {
-    localStorage.setItem(STORAGE_KEY, code)
-  } catch {
-    // nothing to do: the choice is valid while the page stays open
-  }
+  remember(code)
   applyLanguage()
 }
 

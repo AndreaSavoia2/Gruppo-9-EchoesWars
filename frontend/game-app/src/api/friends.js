@@ -2,12 +2,12 @@ import { apiDelete, apiGet, apiPost } from './client'
 
 /**
  * ⚠️ NOT IN THE BACKEND YET: the list of your friends.
- * Expected response: [ { "id": 3, "name": "@lyra_eco" } ]
- * @param {AbortSignal} signal
- * @returns {Promise<object[]>}
+ * Until it exists we do not call the backend and return null: the page shows "coming soon".
+ * When it arrives: return apiGet('/private/friendships') mapped to [ { "id": 3, "name": "@lyra_eco" } ]
+ * @returns {Promise<object[]|null>}
  */
-export function getFriendList(signal) {
-  return apiGet('/friends', signal)
+export async function getFriendList() {
+  return null
 }
 
 /**
@@ -26,19 +26,20 @@ export function addFriend(name) {
  * Searches users by name (for suggestions while typing).
  * ✅ CONNECTED: GET /private/users?username=... → [{ id, username }]
  * @param {string} text
- * @param {AbortSignal} signal
  * @returns {Promise<{ id: string, name: string }[]>}
  */
-export async function searchUsers(text, signal) {
-  const users = await apiGet(`/private/users?username=${encodeURIComponent(text.replace(/^@/, ''))}`, signal)
+export async function searchUsers(text) {
+  const users = await apiGet(`/private/users?username=${encodeURIComponent(text.replace(/^@/, ''))}`)
   return (users ?? []).map((u) => ({ id: u.id, name: `@${u.username}` }))
 }
 
 /**
- * ⚠️ NOT IN THE BACKEND YET: removes a friend.
- * @param {string|number} id
+ * Removes a friend.
+ * ✅ CONNECTED: DELETE /private/friendships/{friendshipId}
+ * ⚠️ Today the backend CORS does not allow DELETE from the browser.
+ * @param {string|number} id - id of the friendship
  * @returns {Promise<object>}
  */
 export function removeFriend(id) {
-  return apiDelete(`/friends/${id}`)
+  return apiDelete(`/private/friendships/${id}`)
 }

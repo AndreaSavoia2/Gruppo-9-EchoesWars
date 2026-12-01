@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import CardImage from '../card/CardImage'
 import './pack-opening.css'
+import './PackOpening.scss'
 
 // How long the opening phases last (milliseconds)
 const SHAKE_MS = 420 // the pack shakes
@@ -160,7 +161,7 @@ export default function PackOpening({ cardList, summary, onDone }) {
               const flipped = flippedSet.has(i)
               const rarity = card.rarity === 'Rara' ? 'opening-rare' : card.rarity === 'Leggendaria' ? 'opening-legendary' : ''
               return (
-                <li key={`${card.id ?? 'c'}-${i}`} className="contents">
+                <li key={`${card.id ?? 'c'}-${i}`} className="pack-opening__item">
                   <button
                     type="button"
                     onClick={() => flip(i)}
@@ -173,7 +174,7 @@ export default function PackOpening({ cardList, summary, onDone }) {
                         <img src="/icons/star.png" alt="" />
                       </span>
                       <span className="opening-face opening-front">
-                        <CardImage card={card} className="size-full" />
+                        <CardImage card={card} className="pack-opening__card-image" />
                         {card.isNew && <span className="opening-new">Nuova!</span>}
                         {flipped && card.rarity === 'Leggendaria' && <Sparkles />}
                       </span>

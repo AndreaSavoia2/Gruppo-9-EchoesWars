@@ -5,8 +5,10 @@ import PageHeader from '../components/PageHeader'
 import Notice from '../components/Notice'
 import Button from '../components/Button'
 import ErrorMessage from '../components/ErrorMessage'
+import PasswordField from '../components/PasswordField'
 import { changePassword } from '../api/profile'
 import { clearToken, goToLogin } from '../api/token'
+import './ChangePassword.scss'
 
 // The backend wants at least 12 characters (PasswordPolicy)
 const MIN_LENGTH = 12
@@ -60,14 +62,14 @@ export default function ChangePassword() {
   if (status.isDone) {
     return (
       <AppLayout mobileBackground={null}>
-        <div className="flex flex-col gap-4 lg:max-w-xl">
+        <div className="change-password__column">
           <PageHeader title="Password cambiata" subtitle="Per sicurezza abbiamo chiuso tutte le sessioni aperte." />
           <Notice kind="success">La nuova password è attiva. Rifai l’accesso con la nuova password.</Notice>
           <Button
             onClick={() => {
-              if (!goToLogin('password')) window.location.href = '/'
+              goToLogin('password')
             }}
-            className="w-full lg:min-h-12 lg:w-auto lg:min-w-50 lg:self-start"
+            className="change-password__button"
           >
             Vai all’accesso
           </Button>
@@ -78,9 +80,9 @@ export default function ChangePassword() {
 
   return (
     <AppLayout mobileBackground={null}>
-      <form onSubmit={send} noValidate className="flex flex-col gap-4 lg:max-w-xl">
+      <form onSubmit={send} noValidate className="change-password__form">
         <PageHeader title="Cambia password" subtitle="Serve la password attuale." />
-        <Link to="/profile" className="self-start font-medium underline">
+        <Link to="/profile" className="change-password__link">
           ‹ Profilo
         </Link>
 
@@ -119,73 +121,12 @@ export default function ChangePassword() {
           Dopo il cambio dovrai rifare l’accesso su tutti i dispositivi.
         </Notice>
 
-        <Button type="submit" disabled={!ready || status.inProgress} className="w-full lg:min-h-12 lg:w-auto lg:min-w-50 lg:self-start">
+        <Button type="submit" disabled={!ready || status.inProgress} className="change-password__button-2">
           {status.inProgress ? 'Salvataggio…' : 'Cambia password'}
         </Button>
         {status.error && <ErrorMessage text={status.error} />}
       </form>
     </AppLayout>
-  )
-}
-
-/**
- * A password field with label, help text and error message.
- * The "Mostra" (show) button reveals what is being typed.
- *
- * @param {object} props - the component props
- * @param {string} props.id - id of the field (links label and messages)
- * @param {string} props.label - text above the field
- * @param {string} props.value - typed text
- * @param {Function} props.onTextChange - called with the new text
- * @param {string} props.autocomplete - helps the browser suggest/save the password
- * @param {string} [props.hint] - hint under the field
- * @param {string|null} [props.error] - error message (red)
- * @returns {JSX.Element}
- */
-function PasswordField({ id, label, value, onTextChange, autocomplete, hint, error }) {
-  const [visible, setVisible] = useState(false)
-  // aria-describedby: the screen reader also reads hint and error
-  const description = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ') || undefined
-
-  return (
-    <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="font-semibold">
-        {label}
-      </label>
-      <div className="flex gap-2">
-        <input
-          id={id}
-          type={visible ? 'text' : 'password'}
-          value={value}
-          onChange={(event) => onTextChange(event.target.value)}
-          autoComplete={autocomplete}
-          aria-invalid={Boolean(error)}
-          aria-describedby={description}
-          className={`min-h-12 min-w-0 flex-1 rounded-[14px] border-[1.5px] bg-background px-3.5 ${
-            error ? 'border-error' : 'border-ink'
-          }`}
-        />
-        <button
-          type="button"
-          onClick={() => setVisible(!visible)}
-          aria-pressed={visible}
-          aria-label={visible ? `Nascondi ${label.toLowerCase()}` : `Mostra ${label.toLowerCase()}`}
-          className="min-h-12 shrink-0 rounded-[14px] border-[1.5px] border-ink px-3.5 font-medium hover:bg-background-secondary"
-        >
-          {visible ? 'Nascondi' : 'Mostra'}
-        </button>
-      </div>
-      {hint && (
-        <p id={`${id}-hint`} className="text-caption text-ink-secondary">
-          {hint}
-        </p>
-      )}
-      {error && (
-        <p id={`${id}-error`} className="text-caption font-medium text-error">
-          {error}
-        </p>
-      )}
-    </div>
   )
 }
 

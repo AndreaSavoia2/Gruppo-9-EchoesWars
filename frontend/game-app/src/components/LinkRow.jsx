@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import './LinkRow.scss'
 
 /**
  * Clickable Profile row: icon in a gold square, title, detail, arrow.
@@ -14,16 +15,16 @@ export default function LinkRow({ path, icon, title, detail }) {
   return (
     <Link
       to={path}
-      className="flex w-full items-center gap-3.5 rounded-2xl border border-gold-border bg-background px-4 py-3.5 hover:bg-background-secondary"
+      className="link-row"
     >
-      <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-gold">
-        <img src={icon} alt="" className="size-6" />
+      <span className="link-row__label">
+        <img src={icon} alt="" className="link-row__icon" />
       </span>
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5 leading-[1.4]">
-        <span className="font-semibold">{title}</span>
-        <span className="text-caption font-medium text-ink-secondary">{detail}</span>
+      <span className="link-row__label-2">
+        <span className="link-row__label-3">{title}</span>
+        <span className="link-row__label-4">{detail}</span>
       </span>
-      <img src="/icons/arrow-right.svg" alt="" className="size-6 shrink-0" />
+      <img src="/icons/arrow-right.svg" alt="" className="link-row__icon-2" />
     </Link>
   )
 }

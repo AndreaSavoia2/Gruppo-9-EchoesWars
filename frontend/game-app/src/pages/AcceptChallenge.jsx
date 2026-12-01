@@ -1,6 +1,6 @@
 import { useNavigate, useParams, useSearchParams } from 'react-router'
 import DeckPicker from '../components/DeckPicker'
-import { acceptRequest } from '../api/requests'
+import { acceptChallenge } from '../api/challenges'
 
 /**
  * R7 / D15b · /requests/:id/deck — you accepted a challenge: choose the deck and the match starts
@@ -15,7 +15,7 @@ export default function AcceptChallenge() {
 
   /** Accepts the challenge with the chosen deck and opens the match. */
   async function start(deck) {
-    const { matchId } = await acceptRequest(id, deck.id)
+    const { matchId } = await acceptChallenge(id, deck.id)
     navigate(`/match/${matchId}`, { state: { isNew: true } })
   }
 

@@ -1,0 +1,192 @@
+// Styles of CardFiltersModal.jsx
+@use "../../../../shared/styles/colors" as c;
+@use "../../../../shared/styles/spacing" as sp;
+@use "../../../../shared/styles/breakpoints" as bp;
+@use "../../styles/text" as t;
+
+.card-filters-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+}
+
+.card-filters-modal__button {
+  position: absolute;
+  inset: 0;
+  background-color: rgba(34,37,44,0.6);
+  opacity: 60%;
+}
+
+.card-filters-modal__column {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  display: flex;
+  max-height: 90vh;
+  flex-direction: column;
+  border-top-left-radius: 28px;
+  border-top-right-radius: 28px;
+  background-color: c.$color-bg-primary;
+
+  @media (min-width: bp.$bp-desktop) {
+    inset-inline: auto;
+    top: 50%;
+    bottom: auto;
+    left: 50%;
+    width: 35rem; // 560px
+    translate: -50% -50%;
+    border-radius: 28px;
+  }
+}
+
+.card-filters-modal__column-2 {
+  display: flex;
+  flex-direction: column;
+  gap: sp.$space-sm;
+  overflow-y: auto;
+  padding-inline: 1.25rem; // 20px
+  padding-top: sp.$space-xs;
+  padding-bottom: sp.$space-sm;
+}
+
+.card-filters-modal__label {
+  margin-inline: auto;
+  height: 0.25rem; // 4px
+  width: 2.5rem; // 40px
+  border-radius: 0.25rem;
+  background-color: c.$color-border;
+
+  @media (min-width: bp.$bp-desktop) {
+    display: none;
+  }
+}
+
+.card-filters-modal__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.card-filters-modal__heading {
+  font-family: t.$font-title;
+  font-size: 1.375rem; // 22px
+}
+
+.card-filters-modal__button-2 {
+  display: flex;
+  width: 2.75rem; // 44px
+  height: 2.75rem; // 44px
+  align-items: center;
+  justify-content: center;
+  border-radius: sp.$radius-pill;
+  border-style: solid;
+  border-width: 1.5px;
+  border-color: c.$color-text-primary;
+  font-size: 1.25rem; // 20px
+  line-height: 1.4;
+}
+
+.card-filters-modal__fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: sp.$space-3xs;
+}
+
+.card-filters-modal__legend {
+  margin-bottom: sp.$space-3xs;
+  line-height: 1.4;
+  font-weight: t.$font-weight-semibold;
+}
+
+.card-filters-modal__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: sp.$space-3xs;
+}
+
+.card-filters-modal__label-2 {
+  display: flex;
+  min-height: 2.75rem; // 44px
+  cursor: pointer;
+  align-items: center;
+  gap: sp.$space-xs;
+  border-radius: 14px;
+  padding-inline: sp.$space-2xs;
+
+  &--is-selected {
+    background-color: c.$color-bg-secondary;
+    font-weight: t.$font-weight-semibold;
+  }
+}
+
+.card-filters-modal__label-3 {
+  display: flex;
+  width: 1.375rem; // 22px
+  height: 1.375rem; // 22px
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.25rem;
+
+  :where(.peer):focus-visible ~ & {
+    outline-style: solid;
+    outline-width: 2px;
+  }
+
+  &--is-selected {
+    background-color: c.$color-text-primary;
+  }
+
+  &--not-is-selected {
+    border-style: solid;
+    border-width: 1.5px;
+    border-color: c.$color-text-primary;
+    background-color: c.$color-bg-primary;
+  }
+}
+
+.card-filters-modal__icon {
+  width: 1.375rem; // 22px
+  height: 1.375rem; // 22px
+}
+
+.card-filters-modal__button-3 {
+  align-self: flex-start;
+  font-weight: t.$font-weight-medium;
+  text-decoration-line: underline;
+}
+
+.card-filters-modal__row-2 {
+  display: flex;
+  gap: sp.$space-xs;
+  border-top-style: solid;
+  border-top-width: 1px;
+  border-color: c.$color-bg-decorative;
+  padding-inline: 1.25rem; // 20px
+  padding-top: sp.$space-xs;
+  padding-bottom: sp.$space-md;
+}
+
+.card-filters-modal__button-4 {
+  display: flex;
+  min-height: 2.75rem; // 44px
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  border-radius: sp.$radius-pill;
+  border-style: solid;
+  border-width: 1.5px;
+  border-color: c.$color-text-primary;
+  font-weight: t.$font-weight-medium;
+}
+
+.card-filters-modal__button-5 {
+  display: flex;
+  min-height: 2.75rem; // 44px
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  border-radius: sp.$radius-pill;
+  background-color: c.$color-border;
+  font-weight: t.$font-weight-medium;
+}

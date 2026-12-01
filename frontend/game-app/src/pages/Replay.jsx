@@ -1,17 +1,17 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import Skeleton from '../components/Skeleton'
 import ErrorMessage from '../components/ErrorMessage'
 import PlayerSide from '../components/replay/PlayerSide'
 import CardImage from '../components/card/CardImage'
-import { useFetch } from '../hooks/useFetch'
 import { useUser } from '../context/UserContext'
 import { getReplay } from '../api/matches'
 import '../components/replay/battle.css'
+import './Replay.scss'
 
 // Style of the Pause / x2 / Skip buttons (like the Exit button)
 const CONTROL_CLASSES =
-  'flex min-h-11 items-center justify-center rounded-full border-[1.5px] border-ink bg-background px-3 font-medium hover:bg-background-secondary'
+  'replay__control'
 
 // How long every moment of the round lasts (in milliseconds)
 const DURATION = { cards: 1500, clash: 1500, outcome: 2000 }
@@ -30,8 +30,26 @@ const DURATION = { cards: 1500, clash: 1500, outcome: 2000 }
 export default function Replay({ way = 'replay' }) {
   const { id } = useParams()
   const navigate = useNavigate()
-  const loadReplay = useCallback((signal) => getReplay(id, signal), [id])
-  const { data: replay, loading, error } = useFetch(loadReplay)
+  const [replay, setReplay] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+
+  /** Downloads the replay of the match */
+  async function load() {
+    try {
+      setReplay(await getReplay(id))
+      setError(null)
+    } catch (err) {
+      setError(err)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  // [id] = again every time id changes
+  useEffect(() => {
+    load()
+  }, [id])
   const { data: user } = useUser()
 
   // Where we are: which round (index) and which moment
@@ -99,7 +117,7 @@ export default function Replay({ way = 'replay' }) {
 
   return (
     <main
-      className={`relative isolate flex min-h-screen flex-col items-center justify-between overflow-hidden bg-ink py-2 lg:justify-center lg:gap-4 lg:py-8 ${
+      className={`replay ${
         inClash ? 'battle-shake' : ''
       } ${paused ? 'battle-paused' : ''}`}
       style={{ '--battle-speed': speed }}
@@ -107,7 +125,7 @@ export default function Replay({ way = 'replay' }) {
       {/* Darkened arena background */}
       <picture aria-hidden="true">
         <source media="(min-width: 1024px)" srcSet="/images/random-mode.png" />
-        <img src="/images/play-background.png" alt="" className="absolute inset-0 -z-10 size-full object-cover opacity-40" />
+        <img src="/images/play-background.png" alt="" className="replay__image" />
       </picture>
 
       {/* Button to exit: in battle it goes to the Home, in the replay to the details.
@@ -116,14 +134,14 @@ export default function Replay({ way = 'replay' }) {
       <Link
         to={exitTarget}
         replace
-        className="absolute top-1.5 left-3 z-10 flex min-h-11 w-20 items-center justify-center rounded-full border-[1.5px] border-ink bg-background font-medium hover:bg-background-secondary lg:top-6 lg:left-6"
+        className="replay__link"
       >
         Esci
       </Link>
 
       {/* 8 · Controls: Pause · Speed · Skip to the end */}
       {round && (
-        <div className="absolute top-1.5 right-3 z-10 flex gap-2 lg:top-6 lg:right-6">
+        <div className="replay__row">
           <button type="button" onClick={() => setPaused(!paused)} aria-pressed={paused} className={CONTROL_CLASSES}>
             {paused ? '▶ Riprendi' : '❚❚ Pausa'}
           </button>
@@ -142,16 +160,16 @@ export default function Replay({ way = 'replay' }) {
         </div>
       )}
 
-      {loading && <Skeleton className="m-auto h-40 w-72 rounded-2xl" />}
+      {loading && <Skeleton className="replay__skeleton" />}
       {error && (
-        <div className="m-auto rounded-2xl bg-background p-4">
+        <div className="replay__box">
           <ErrorMessage text="Impossibile caricare il replay." />
         </div>
       )}
 
       {status && (
         <>
-          <div className="mt-12 lg:mt-0">
+          <div className="replay__box-2">
             <PlayerSide
               name={replay.opponent.name}
               status={status.opponent}
@@ -163,18 +181,18 @@ export default function Replay({ way = 'replay' }) {
           </div>
 
           {/* Middle: round number, clash or outcome message */}
-          <div className="relative flex flex-1 items-center justify-center lg:flex-none" aria-live="polite">
+          <div className="replay__row-2" aria-live="polite">
             {inClash ? (
               <Clash round={round} />
             ) : moment === 'outcome' && round.outcome ? (
-              <div className="battle-outcome rounded-2xl bg-background px-5 py-3 text-center leading-[1.4]">
-                <p className="font-semibold">{round.outcome.title}</p>
-                <p className="text-caption font-medium text-error">{round.outcome.detail}</p>
+              <div className="replay__box-3 battle-outcome">
+                <p className="replay__text">{round.outcome.title}</p>
+                <p className="replay__caption">{round.outcome.detail}</p>
               </div>
             ) : (
               <p
                 key={round.count}
-                className="battle-pop rounded-full border-[1.5px] border-gold-border bg-gold px-3.5 py-1.5 leading-[1.4] font-semibold lg:border-2 lg:px-5 lg:py-2 lg:text-[22px]">
+                className="replay__text-2 battle-pop">
                 Round {round.count} / {replay.roundMax}
               </p>
             )}
@@ -188,7 +206,7 @@ export default function Replay({ way = 'replay' }) {
             {...animations('you')}
           />
 
-          <p className="mt-2 hidden rounded-full bg-background px-4.5 py-2.5 text-caption leading-[1.4] font-medium lg:block">
+          <p className="replay__caption-2">
             La battaglia è automatica: guarda come si scontrano le carte.
           </p>
         </>
@@ -207,17 +225,17 @@ export default function Replay({ way = 'replay' }) {
 function Clash({ round }) {
   const { opponent, you } = round
   return (
-    <div className="relative h-72 w-56">
+    <div className="replay__clash">
       {/* 2 · Attack: the cards dash towards each other · 3 · Impact: flash in the middle */}
-      <div className="battle-attack-down absolute top-0 right-4 rotate-6">
-        <CardImage card={opponent.card} className="h-44 w-31" />
+      <div className="replay__clash-box battle-attack-down">
+        <CardImage card={opponent.card} className="replay__clash-card-image" />
       </div>
-      <div className="battle-attack-up absolute bottom-0 left-4 -rotate-6">
-        <CardImage card={you.card} className="h-44 w-31" />
+      <div className="replay__clash-box-2 battle-attack-up">
+        <CardImage card={you.card} className="replay__clash-card-image-2" />
       </div>
       <div className="battle-flash" aria-hidden="true" />
-      {round.opponentDamage > 0 && <Damage value={round.opponentDamage} className="-top-2 -right-6" />}
-      {round.yourDamage > 0 && <Damage value={round.yourDamage} className="bottom-6 -left-8" />}
+      {round.opponentDamage > 0 && <Damage value={round.opponentDamage} className="replay__clash-damage" />}
+      {round.yourDamage > 0 && <Damage value={round.yourDamage} className="replay__clash-damage-2" />}
     </div>
   )
 }
@@ -233,7 +251,7 @@ function Clash({ round }) {
 function Damage({ value, className }) {
   return (
     <span
-      className={`battle-damage absolute font-title text-[40px] text-error [text-shadow:0_0_2px_#fff9f0,0_0_2px_#fff9f0] ${className}`}
+      className={`replay__damage battle-damage ${className}`}
     >
       −{value}
     </span>

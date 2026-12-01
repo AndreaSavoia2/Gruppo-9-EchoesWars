@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import AppLayout from '../components/AppLayout'
 import PageHeader from '../components/PageHeader'
 import { LinkButton } from '../components/Button'
@@ -7,8 +7,8 @@ import ErrorMessage from '../components/ErrorMessage'
 import MatchDeck from '../components/MatchDeck'
 import CollectionTabs from '../components/collection/CollectionTabs'
 import Filter from '../components/collection/Filter'
-import { useFetch } from '../hooks/useFetch'
 import { getDeckFilters, getDecks } from '../api/decks'
+import './Decks.scss'
 
 const FILTERS = [
   { key: 'school', label: 'Scuola' },
@@ -26,9 +26,32 @@ export default function Decks() {
   const [filters, setFilters] = useState(NO_FILTERS)
   const [openFilter, setOpenFilter] = useState(null)
 
-  const loadDecks = useCallback((signal) => getDecks(signal, filters), [filters])
-  const { data, loading, error } = useFetch(loadDecks)
-  const { data: options } = useFetch(getDeckFilters)
+  const [data, setData] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+
+  /** Downloads the decks that match the filters */
+  async function loadDecks() {
+    try {
+      setData(await getDecks(filters))
+      setError(null)
+    } catch (err) {
+      setError(err)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  // [filters] = again every time the filters change
+  useEffect(() => {
+    loadDecks()
+  }, [filters])
+
+  // The possible values of every filter (they never change, so only once)
+  const [options, setOptions] = useState(null)
+  useEffect(() => {
+    getDeckFilters().then(setOptions).catch(() => setOptions(null))
+  }, [])
 
   // Esc key = close the menu of the open filter
   useEffect(() => {
@@ -43,21 +66,21 @@ export default function Decks() {
 
   return (
     <AppLayout activePage="collection" mobileBackground="/images/deck-background.png" desktopBackground="/images/deck-background-desktop.png">
-      <div className="flex flex-col gap-3 lg:gap-6">
+      <div className="decks__column">
         <PageHeader title="Collezione" subtitle="Modifica o crea i tuoi mazzi." />
 
-        <div className="flex flex-col gap-3 pt-3 lg:flex-row lg:items-center lg:gap-6 lg:pt-0">
+        <div className="decks__column-2">
           <CollectionTabs active="decks" />
 
           {/* 📱 Mobile: the counter sits between the tabs and the filters */}
           {data && (
-            <p className="leading-[1.4] font-semibold lg:hidden">
+            <p className="decks__text">
               {data.total} di {data.maximum} mazzi
             </p>
           )}
 
           {!noDeck && (
-            <div className="relative z-30 flex flex-wrap gap-2">
+            <div className="decks__row">
               {FILTERS.map(({ key, label, title, single }) => (
                 <Filter
                   key={key}
@@ -83,7 +106,7 @@ export default function Decks() {
               to="/collection/decks/new"
               aria-disabled={isFull}
               onClick={(event) => isFull && event.preventDefault()}
-              className={`w-full lg:ml-auto lg:w-auto lg:shadow-[0_6px_8px_rgba(0,0,0,0.15)] ${isFull ? 'pointer-events-none opacity-50' : ''}`}
+              className={`decks__button ${isFull ? 'decks__button--is-full' : ''}`}
             >
               + Crea mazzo
             </LinkButton>
@@ -95,29 +118,29 @@ export default function Decks() {
             type="button"
             aria-label="Chiudi il menu"
             onClick={() => setOpenFilter(null)}
-            className="fixed inset-0 z-20 bg-[rgba(34,37,44,0.6)] opacity-60"
+            className="decks__button-2"
           />
         )}
 
         {/* 💻 Desktop: counter above the grid */}
         {data && !noDeck && (
-          <p className="hidden leading-[1.4] font-semibold lg:block">
+          <p className="decks__text-2">
             {data.total} di {data.maximum} mazzi
             {!isFull && ` · puoi crearne ancora ${data.maximum - data.total}`}
           </p>
         )}
 
         {loading && (
-          <div className="grid grid-cols-3 gap-x-2.5 gap-y-5 lg:flex lg:flex-wrap">
+          <div className="decks__grid">
             {[1, 2, 3].map((n) => (
-              <Skeleton key={n} className="h-58 rounded-2xl lg:w-35" />
+              <Skeleton key={n} className="decks__skeleton" />
             ))}
           </div>
         )}
         {error && <ErrorMessage />}
 
         {data?.decks.length > 0 && (
-          <ul className="grid grid-cols-3 gap-x-2.5 gap-y-5 lg:flex lg:flex-wrap lg:gap-5">
+          <ul className="decks__list">
             {data.decks.map((deck) => (
               <li key={deck.id}>
                 <MatchDeck deck={deck} path={`/collection/decks/${deck.id}`} />
@@ -132,7 +155,7 @@ export default function Decks() {
         {noDeck && <NoDeck />}
 
         {data && !noDeck && (
-          <p className="text-center text-caption lg:hidden">Puoi avere fino a {data.maximum} mazzi.</p>
+          <p className="decks__caption">Puoi avere fino a {data.maximum} mazzi.</p>
         )}
       </div>
     </AppLayout>
@@ -146,13 +169,13 @@ export default function Decks() {
  */
 function NoDeck() {
   return (
-    <div className="flex flex-col items-center gap-3 rounded-2xl border border-gold bg-background px-5 py-7 text-center lg:max-w-md">
-      <span aria-hidden="true" className="flex size-20 items-center justify-center rounded-full border-2 border-gold bg-background-secondary font-title text-h2">
+    <div className="decks__no-deck">
+      <span aria-hidden="true" className="decks__no-deck-title">
         🂠
       </span>
-      <h2 className="font-title text-[22px]">Non hai ancora un mazzo</h2>
+      <h2 className="decks__no-deck-heading">Non hai ancora un mazzo</h2>
       <p>Un mazzo ha 30 carte di 2 Echi e costa al massimo 98 punti. Ti serve per giocare.</p>
-      <LinkButton to="/collection/decks/new" className="w-full">
+      <LinkButton to="/collection/decks/new" className="decks__no-deck-button">
         Crea il tuo primo mazzo
       </LinkButton>
     </div>

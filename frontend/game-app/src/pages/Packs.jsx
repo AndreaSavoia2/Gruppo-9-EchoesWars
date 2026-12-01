@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import AppLayout from '../components/AppLayout'
 import PageHeader from '../components/PageHeader'
@@ -8,8 +8,8 @@ import ErrorMessage from '../components/ErrorMessage'
 import LegendaryProgress from '../components/LegendaryProgress'
 import CollectionTabs from '../components/collection/CollectionTabs'
 import PackOpening from '../components/packs/PackOpening'
-import { useFetch } from '../hooks/useFetch'
 import { openPacks, getPacks } from '../api/packs'
+import './Packs.scss'
 
 /**
  * 8 · /collection/packs — the packs to open
@@ -18,7 +18,26 @@ import { openPacks, getPacks } from '../api/packs'
  */
 export default function Packs() {
   const navigate = useNavigate()
-  const { data, loading, error, reload } = useFetch(getPacks)
+  const [data, setData] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+
+  /** Downloads the packs to open. It is called when the page opens and after opening packs. */
+  async function load() {
+    try {
+      setData(await getPacks())
+      setError(null)
+    } catch (err) {
+      setError(err)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  // [] = only once, when the page opens
+  useEffect(() => {
+    load()
+  }, [])
   const [opening, setOpening] = useState(null) // the result to show in the animation
   const [sending, setSending] = useState({ inProgress: false, error: null })
 
@@ -29,7 +48,7 @@ export default function Packs() {
       const result = await openPacks(amount)
       setOpening(result)
       setSending({ inProgress: false, error: null })
-      reload() // refreshes the number of packs and the legendary
+      load() // refreshes the number of packs and the legendary
     } catch {
       setSending({ inProgress: false, error: 'Non è stato possibile aprire la busta. Riprova.' })
     }
@@ -39,39 +58,39 @@ export default function Packs() {
 
   return (
     <AppLayout activePage="collection" mobileBackground="/images/packs-background.png" desktopBackground="/images/collection-background.png">
-      <div className="flex flex-col items-center gap-3.5 lg:items-start lg:gap-6">
-        <div className="w-full">
+      <div className="packs__column">
+        <div className="packs__box">
           <PageHeader
             title="Collezione"
             subtitle={data ? (availableItems === 0 ? 'Non hai buste da aprire.' : `Hai ${availableItems} buste da aprire.`) : ' '}
           />
         </div>
 
-        <div className="w-full pt-3 lg:pt-0">
+        <div className="packs__box-2">
           <CollectionTabs active="packs" />
         </div>
 
-        {loading && <Skeleton className="h-67 w-50 rounded-xl" />}
+        {loading && <Skeleton className="packs__skeleton" />}
         {error && <ErrorMessage />}
 
         {data && (
-          <div className="flex w-full flex-col items-center gap-3.5 lg:max-w-md">
+          <div className="packs__column-2">
             {/* Pack in the foreground with the number */}
-            <div className="relative">
+            <div className="packs__box-3">
               <img
                 src="/images/pack.png"
                 alt="Busta Echoes’ War"
-                className={`h-67 w-50 rounded-xl object-cover shadow-[0_8px_28px_rgba(184,138,66,0.45)] ${availableItems === 0 ? 'opacity-40' : ''}`}
+                className={`packs__image ${availableItems === 0 ? 'packs__image--no-available-items' : ''}`}
               />
               {availableItems > 0 && (
-                <span className="absolute -top-2 -right-1 rounded-full bg-info px-2.5 py-1 leading-[1.4] font-semibold text-background">
+                <span className="packs__label">
                   ×{availableItems}
-                  <span className="sr-only"> buste</span>
+                  <span className="visually-hidden"> buste</span>
                 </span>
               )}
             </div>
 
-            <div className="w-full">
+            <div className="packs__box-4">
               <LegendaryProgress packs={data.legendary.packs} total={data.legendary.total} />
             </div>
 

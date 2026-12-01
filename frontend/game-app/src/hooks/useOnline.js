@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 
 /**
  * Tells you whether the device is connected to the internet (true/false).
@@ -23,7 +23,7 @@ export function useOnline() {
     }
   }, [])
 
-  const recheck = useCallback(() => setOnline(navigator.onLine), [])
+  const recheck = () => setOnline(navigator.onLine)
 
   return { online, recheck }
 }

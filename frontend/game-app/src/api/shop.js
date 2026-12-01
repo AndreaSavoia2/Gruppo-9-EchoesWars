@@ -10,11 +10,10 @@ const TEMPORARY_PRICE = 300
  * ✅ CONNECTED:
  *   GET /private/packs                     → [{ id, code, nameIt, descriptionIt, ... }]
  *   GET /private/packs/purchases/unopened  → packs bought and not opened yet
- * @param {AbortSignal} signal
  * @returns {Promise<object>}
  */
-export async function getShop(signal) {
-  const [bundles, packs] = await Promise.all([apiGet('/private/packs', signal), getPacks(signal)])
+export async function getShop() {
+  const [bundles, packs] = await Promise.all([apiGet('/private/packs'), getPacks()])
   return {
     products: (bundles ?? []).map((p) => ({
       id: p.id,

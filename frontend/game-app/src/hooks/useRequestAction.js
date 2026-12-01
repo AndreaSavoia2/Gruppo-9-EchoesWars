@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
-import { acceptRequest, declineRequest } from '../api/requests'
+import { acceptFriendRequest, declineFriendRequest } from '../api/requests'
+import { rejectChallenge } from '../api/challenges'
 
 /**
  * Logic shared by Requests and Friends: accept / decline and show a message.
@@ -20,7 +21,7 @@ export function useRequestAction(reload) {
       return
     }
     try {
-      await acceptRequest(request.id)
+      await acceptFriendRequest(request.id)
       setMessage({ kind: 'success', text: `${request.from.name} è ora tuo amico. Lo trovi in Amici.` })
       reload()
     } catch {
@@ -31,7 +32,9 @@ export function useRequestAction(reload) {
   /** Declines a request and shows a message. */
   async function decline(request) {
     try {
-      await declineRequest(request.id)
+      // Friend requests and challenges use different endpoints
+      if (request.kind === 'friendship') await declineFriendRequest(request.id)
+      else await rejectChallenge(request.id)
       setMessage({ kind: 'info', text: `Hai rifiutato la richiesta di ${request.from.name}. Non riceverà nessuna notifica.` })
       reload()
     } catch {

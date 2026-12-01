@@ -1,34 +1,26 @@
-// 🔑 JWT token handling (the "wristband" that proves who the user is).
+// 🔑 The JWT token: the "wristband" that proves who the user is.
 //
-// The token is CREATED by the Spring backend (/api/login).
-// The login is a STATIC page (made by another person): after the login
-// it brings the user here, to the React app, with the token in the address:
+// How it works:
+//   1. on the Login page the user writes email and password → POST /auth/login
+//   2. the backend answers with a token: we save it in the browser (localStorage)
+//   3. client.js adds it to every request: "Authorization: Bearer <token>"
+//   4. on "Esci" (log out) we delete it
 //
-//     http://localhost:5173/#token=eyJhbGciOi...
-//
-// As soon as the app starts, takeTokenFromUrl():
-//   1. reads the token from the address
-//   2. saves it in the browser "drawer" (localStorage)
-//   3. DELETES it from the address (so it does not stay in the browser history)
-// The part after "#" is never sent to any server: it stays in the browser.
-//
-// The full contract for whoever builds the static pages is in docs/login-and-token.md
+// localStorage is like a small drawer of the browser: it keeps the token
+// even if the page is closed and opened again.
 
-const STORAGE_KEY = 'echoeswar_token' // name of the "drawer" in localStorage
+// name of the "drawer" in localStorage
+const STORAGE_KEY = 'echoeswar_token'
 
-// Address of the static login page (from the .env file).
-// If it is missing (e.g. you are developing without login), the app does not redirect.
-const LOGIN_URL = import.meta.env.VITE_LOGIN_URL
-
-// localStorage can throw (e.g. private browsing with blocked data): try/catch
 /**
- * Reads the saved token.
+ * Reads the saved token (null if there is none).
  * @returns {string|null}
  */
 export function readToken() {
   try {
     return localStorage.getItem(STORAGE_KEY)
   } catch {
+    // localStorage can be blocked (e.g. private browsing): we behave as if there is no token
     return null
   }
 }
@@ -59,39 +51,11 @@ export function clearToken() {
 }
 
 /**
- * To be called ONCE when the app starts (in main.jsx):
- * takes the token from "#token=..." in the address, saves it and removes it from the address.
+ * Goes to the Login page, reloading the app (so all the old data is forgotten).
+ * The reason decides the message shown on the Login page.
+ * @param {'expired'|'logout'|'password'} [reason]
  * @returns {void}
  */
-export function takeTokenFromUrl() {
-  // "#token=abc&other=1" → URLSearchParams reads it like a query
-  const params = new URLSearchParams(window.location.hash.slice(1))
-  const token = params.get('token')
-  if (!token) return
-
-  saveToken(token)
-  // Removes "#token=..." from the address without reloading the page
-  window.history.replaceState(null, '', window.location.pathname + window.location.search)
-}
-
-/**
- * Goes to the static login page.
- * reason: 'scaduto' (token no longer valid) or 'uscito' (pressed Log out) → the static page
- * can show a message like "Sessione scaduta, accedi di nuovo". These two values and the "motivo"
- * parameter are agreed with the static login page, so they stay in Italian.
- * @param {'scaduto'|'uscito'} reason
- * @returns {boolean} false if no login page is configured (we stay in the app)
- */
 export function goToLogin(reason) {
-  if (!LOGIN_URL) return false // no login configured: we stay here
-  window.location.href = reason ? `${LOGIN_URL}?motivo=${reason}` : LOGIN_URL
-  return true
-}
-
-/**
- * A login is configured but the user has no token? → they have to log in.
- * @returns {boolean}
- */
-export function needsLogin() {
-  return Boolean(LOGIN_URL) && !readToken()
+  window.location.href = reason ? `/login?reason=${reason}` : '/login'
 }

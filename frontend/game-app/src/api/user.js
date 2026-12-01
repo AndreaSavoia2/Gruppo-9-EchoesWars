@@ -1,23 +1,22 @@
-import { apiGet, apiPost } from './client'
+import { apiGet } from './client'
 
 /**
  * ✅ CONNECTED to the backend: the user data for the top bar.
- * It combines two calls:
+ * It combines three calls:
  *   GET /auth/me                 → { id, username, email, role, selectedAvatarId, ... }
  *   GET /private/credits/balance → { balance }
+ *   GET /private/decks           → no decks at all = first login (the starter deck is not chosen yet)
  * Returns to the pages:
  *   { name, email, credits, avatarId, avatar, firstLogin }
- * @param {AbortSignal} signal
  * @returns {Promise<object>}
  */
-export async function getUser(signal) {
-  const [me, balanceValue] = await Promise.all([
-    apiGet('/auth/me', signal),
+export async function getUser() {
+  const [me, balanceValue, decks] = await Promise.all([
+    apiGet('/auth/me'),
     // If the credit wallet does not exist yet, we show 0 instead of blocking everything
-    apiGet('/private/credits/balance', signal).catch((error) => {
-      if (error.name === 'AbortError') throw error
-      return { balance: 0 }
-    }),
+    apiGet('/private/credits/balance').catch(() => ({ balance: 0 })),
+    // If the deck list does not answer, we do not send the user to the welcome (null = "we do not know")
+    apiGet('/private/decks').catch(() => null),
   ])
   return {
     name: me.username,
@@ -26,16 +25,7 @@ export async function getUser(signal) {
     avatarId: me.selectedAvatarId ?? null,
     // ⚠️ STILL MISSING IN THE BACKEND: the avatar image (there is only the id) → default icon
     avatar: null,
-    // ⚠️ STILL MISSING IN THE BACKEND: "first login" → for now the welcome does not start by itself
-    firstLogin: false,
+    // First login = the user has no decks yet: the welcome ends with the choice of the starter deck
+    firstLogin: Array.isArray(decks) && decks.length === 0,
   }
-}
-
-/**
- * ⚠️ NOT IN THE BACKEND YET: marks that the user has seen the welcome screens.
- * Sends: nothing   Response: nothing (204)
- * @returns {Promise<null>}
- */
-export function markWelcomeSeen() {
-  return apiPost('/user/welcome')
 }

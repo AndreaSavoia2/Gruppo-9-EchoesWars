@@ -1,5 +1,6 @@
 import { rarityColor } from '../../data/rarity'
 import CardImage from '../card/CardImage'
+import './TradeCard.scss'
 
 /**
  * A card inside a proposal: label above ("Ti offre"), image, name and rarity below.
@@ -14,7 +15,7 @@ import CardImage from '../card/CardImage'
  * @returns {JSX.Element}
  */
 export default function TradeCard({ label, card, showName = true, compact = false, align = 'center' }) {
-  const alignment = { center: 'items-center text-center', start: 'items-start', end: 'items-end text-right' }[align]
+  const alignment = { center: 'trade-card--center', start: 'trade-card--start', end: 'trade-card--end' }[align]
   const rarity = (
     <span className={rarityColor[card.rarity]}>
       <span aria-hidden="true">◆ </span>
@@ -22,16 +23,16 @@ export default function TradeCard({ label, card, showName = true, compact = fals
     </span>
   )
   return (
-    <div className={`flex flex-col gap-1.5 text-caption leading-[1.4] font-medium ${alignment}`}>
-      {label && <span className="text-ink-secondary">{label}</span>}
-      <CardImage card={card} className="h-28 w-20 lg:h-24 lg:w-17" />
+    <div className={`trade-card__column ${alignment}`}>
+      {label && <span className="trade-card__label">{label}</span>}
+      <CardImage card={card} className="trade-card__card-image" />
       {compact ? (
         <span>
           {card.name} · {rarity}
         </span>
       ) : (
         <>
-          {showName && <span className="text-body font-semibold text-ink">{card.name}</span>}
+          {showName && <span className="trade-card__label-2">{card.name}</span>}
           {rarity}
         </>
       )}

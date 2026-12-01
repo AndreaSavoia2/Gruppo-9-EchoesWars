@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useEffect, useState } from 'react'
 import AppLayout from '../components/AppLayout'
 import PageHeader from '../components/PageHeader'
 import Button, { LinkButton } from '../components/Button'
@@ -6,9 +6,9 @@ import Modal from '../components/Modal'
 import LinkRow from '../components/LinkRow'
 import Skeleton from '../components/Skeleton'
 import ErrorMessage from '../components/ErrorMessage'
-import { useFetch } from '../hooks/useFetch'
 import { exit, getProfile } from '../api/profile'
 import { goToLogin } from '../api/token'
+import './Profile.scss'
 
 /**
  * 11 / D11 · /profile
@@ -16,15 +16,34 @@ import { goToLogin } from '../api/token'
  * @returns {JSX.Element}
  */
 export default function Profile() {
-  const { data: profile, loading, error } = useFetch(getProfile)
+  const [profile, setProfile] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+
+  /** Downloads the profile data */
+  async function load() {
+    try {
+      setProfile(await getProfile())
+      setError(null)
+    } catch (err) {
+      setError(err)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  // [] = only once, when the page opens
+  useEffect(() => {
+    load()
+  }, [])
   const [confirmExit, setConfirmExit] = useState(false)
-  const close = useCallback(() => setConfirmExit(false), [])
+  const close = () => setConfirmExit(false)
 
   /** Logs out and goes back to the login page. */
   async function logOut() {
     await exit() // tells the backend and deletes the token
-    // Back to the static login (or, if it is not configured, to the app Home)
-    if (!goToLogin('uscito')) window.location.href = '/'
+    // Back to the Login page
+    goToLogin('logout')
   }
 
   const logins = profile?.logins
@@ -48,35 +67,35 @@ export default function Profile() {
         { title: 'Cambia password', detail: 'Serve la password attuale', icon: '/icons/pencil.svg', path: '/profile/password', only: 'desktop' },
       ]
     : []
-  const visibility = { mobile: 'lg:hidden', desktop: 'hidden lg:block' }
+  const visibility = { mobile: 'profile__only-mobile', desktop: 'profile__only-desktop' }
 
   return (
     <AppLayout mobileBackground={null}>
-      <div className="flex flex-col gap-2.5 lg:gap-6">
+      <div className="profile__column">
         <PageHeader title="Profilo" subtitle={profile ? `${profile.name} · ${profile.email}` : ' '} />
 
-        {loading && <Skeleton className="mt-3 h-80 rounded-2xl" />}
+        {loading && <Skeleton className="profile__skeleton" />}
         {error && <ErrorMessage />}
 
         {profile && (
-          <div className="flex flex-col gap-2.5 pt-3 lg:flex-row lg:items-start lg:gap-6 lg:pt-0">
-            <div className="flex flex-col gap-4 lg:flex-1">
-              <dl className="flex gap-2.5 lg:gap-1">
+          <div className="profile__column-2">
+            <div className="profile__column-3">
+              <dl className="profile__list">
                 {[
                   ['Partite', profile.matches],
                   ['Vittorie', profile.wins],
                   ['Carte', profile.cardCount],
                 ].map(([name, value]) => (
-                  <div key={name} className="flex flex-1 flex-col-reverse items-center gap-0.5 rounded-[14px] bg-background-secondary py-3">
-                    <dt className="text-caption leading-[1.4] font-medium text-ink-secondary">{name}</dt>
-                    <dd className="font-title text-[22px] lg:text-h2">{value}</dd>
+                  <div key={name} className="profile__row">
+                    <dt className="profile__term">{name}</dt>
+                    <dd className="profile__value">{value}</dd>
                   </div>
                 ))}
               </dl>
 
               {/* 💻 Desktop: Consecutive logins box */}
-              <section className="hidden flex-col items-start gap-2.5 rounded-2xl border border-gold bg-background p-6 lg:flex">
-                <h2 className="font-title text-h2">Accessi consecutivi</h2>
+              <section className="profile__section">
+                <h2 className="profile__heading">Accessi consecutivi</h2>
                 {logins ? (
                   <p>
                     Sei al giorno {logins.day} di {logins.total}. Prossima ricompensa al giorno{' '}
@@ -85,22 +104,22 @@ export default function Profile() {
                 ) : (
                   <p>Presto disponibile.</p>
                 )}
-                <LinkButton to="/logins" variant="secondary" className="min-h-12 w-auto">
+                <LinkButton to="/logins" variant="secondary" className="profile__button">
                   Vedi le ricompense
                 </LinkButton>
               </section>
             </div>
 
-            <section className="flex flex-col gap-2.5 lg:w-100 lg:shrink-0 lg:gap-3">
-              <h2 className="hidden font-title text-h2 lg:block">Impostazioni</h2>
-              <ul className="flex flex-col gap-2.5 lg:gap-3">
+            <section className="profile__section-2">
+              <h2 className="profile__heading-2">Impostazioni</h2>
+              <ul className="profile__list-2">
                 {entries.map((entry) => (
                   <li key={entry.title} className={visibility[entry.only] ?? ''}>
                     <LinkRow {...entry} />
                   </li>
                 ))}
               </ul>
-              <Button variant="destructive" onClick={() => setConfirmExit(true)} className="w-full lg:min-h-12">
+              <Button variant="destructive" onClick={() => setConfirmExit(true)} className="profile__button-2">
                 Esci dall’account
               </Button>
             </section>
@@ -110,7 +129,7 @@ export default function Profile() {
 
       {confirmExit && (
         <Modal title="Uscire dall’account?" onClose={close}>
-          <p className="text-ink-secondary">Per giocare di nuovo dovrai accedere con email e password.</p>
+          <p className="profile__text">Per giocare di nuovo dovrai accedere con email e password.</p>
           <Button variant="destructive" onClick={logOut}>
             Esci
           </Button>

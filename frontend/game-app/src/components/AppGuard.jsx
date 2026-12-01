@@ -4,6 +4,7 @@ import { useUser } from '../context/UserContext'
 import { useOnline } from '../hooks/useOnline'
 import ErrorScreen from './ErrorScreen'
 import Button, { LinkButton } from './Button'
+import './AppGuard.scss'
 
 /**
  * Checks that apply to ALL the pages, before showing them:
@@ -47,7 +48,7 @@ export default function AppGuard({ children }) {
         icon="📶"
         color="info"
       >
-        {stillOffline && <p className="text-caption text-ink-secondary">Ancora nessuna connessione.</p>}
+        {stillOffline && <p className="app-guard__caption">Ancora nessuna connessione.</p>}
         <Button onClick={retry}>Riprova</Button>
       </ErrorScreen>
     )

@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import AppLayout from '../components/AppLayout'
 import Chip from '../components/Chip'
@@ -9,8 +10,8 @@ import MissionRow from '../components/MissionRow'
 import Skeleton from '../components/Skeleton'
 import ErrorMessage from '../components/ErrorMessage'
 import { useUser } from '../context/UserContext'
-import { useFetch } from '../hooks/useFetch'
 import { getDashboard } from '../api/dashboard'
+import './Dashboard.scss'
 
 /**
  * App Home: greeting, shortcuts, PLAY, recent matches and Echo Trials.
@@ -19,33 +20,52 @@ import { getDashboard } from '../api/dashboard'
  */
 export default function Dashboard() {
   const { data: user, loading: userLoading } = useUser()
-  const { data, loading, error } = useFetch(getDashboard)
+  const [data, setData] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+
+  /** Downloads the Home data */
+  async function load() {
+    try {
+      setData(await getDashboard())
+      setError(null)
+    } catch (err) {
+      setError(err)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  // [] = only once, when the page opens
+  useEffect(() => {
+    load()
+  }, [])
 
   return (
     <AppLayout activePage="play">
-      <div className="flex flex-1 flex-col gap-5 lg:gap-6">
+      <div className="dashboard__column">
         {/* Header: the name comes from the backend */}
-        <div className="flex flex-col gap-1 lg:gap-1.5">
+        <div className="dashboard__column-2">
           {userLoading ? (
-            <Skeleton className="h-8 w-64" />
+            <Skeleton className="dashboard__skeleton" />
           ) : (
-            <h1 className="font-title text-h2">Ciao{user ? `, ${user.name}` : ''}</h1>
+            <h1 className="dashboard__title">Ciao{user ? `, ${user.name}` : ''}</h1>
           )}
           <p>La tua prossima sfida ti aspetta.</p>
         </div>
 
         {/* Shortcuts: the dot on "Richieste" (requests) only appears if there are new requests */}
-        <div className="flex flex-wrap justify-center gap-2.5 lg:justify-start lg:gap-3">
+        <div className="dashboard__row">
           <Chip text="Richieste" path="/requests" notification={data?.newRequests > 0} />
           <Chip text="Missioni" path="/missions" />
           <Chip text="Cronologia" path="/history" />
         </div>
 
         {/* Grid: on mobile only PLAY, on desktop PLAY + right column */}
-        <div className="flex flex-1 items-start gap-6 lg:items-stretch">
-          <PlayButton className="flex-1" />
+        <div className="dashboard__row-2">
+          <PlayButton className="dashboard__play-button" />
 
-          <aside className="hidden w-[440px] shrink-0 flex-col gap-4 lg:flex">
+          <aside className="dashboard__aside">
             {loading && <LoadingColumn />}
             {error && <ErrorMessage />}
             {data && <DataColumn data={data} />}
@@ -73,7 +93,7 @@ function DataColumn({ data }) {
       <Panel title="Ultime partite">
         {/* null = the backend has no matches yet */}
         {!recentMatches ? (
-          <p className="text-ink-secondary">Presto disponibile.</p>
+          <p className="dashboard__data-column-text">Presto disponibile.</p>
         ) : recentMatches.length === 0 ? (
           <p>Non hai ancora giocato partite.</p>
         ) : (
@@ -82,18 +102,19 @@ function DataColumn({ data }) {
               key={match.id}
               outcome={match.outcome}
               opponent={match.opponent}
-              round={match.round}
+              detail={match.detail}
+              path={`/match/${match.id}/details`}
             />
           ))
         )}
-        <Link to="/history" className="font-medium underline">
+        <Link to="/history" className="dashboard__data-column-link">
           Vedi tutta la cronologia
         </Link>
       </Panel>
 
       <Panel title={trials ? `Prove degli Echi · ${trials.completedCount}/${trials.totals}` : 'Prove degli Echi'}>
         {/* null = the backend has no Echo Trials yet */}
-        {!trials && <p className="text-ink-secondary">Presto disponibile.</p>}
+        {!trials && <p className="dashboard__data-column-text-2">Presto disponibile.</p>}
         {trials?.highlighted.map((trial) => (
           <MissionRow
             key={trial.id}
@@ -103,7 +124,7 @@ function DataColumn({ data }) {
             total={trial.total}
           />
         ))}
-        <Link to="/missions" className="font-medium underline">
+        <Link to="/missions" className="dashboard__data-column-link-2">
           Vedi tutte le Prove
         </Link>
       </Panel>
@@ -119,10 +140,10 @@ function DataColumn({ data }) {
 function LoadingColumn() {
   return (
     <>
-      <span className="sr-only">Caricamento in corso…</span>
-      <Skeleton className="h-24 rounded-2xl" />
-      <Skeleton className="h-72 rounded-2xl" />
-      <Skeleton className="h-52 rounded-2xl" />
+      <span className="visually-hidden">Caricamento in corso…</span>
+      <Skeleton className="dashboard__loading-column-skeleton" />
+      <Skeleton className="dashboard__loading-column-skeleton-2" />
+      <Skeleton className="dashboard__loading-column-skeleton-3" />
     </>
   )
 }

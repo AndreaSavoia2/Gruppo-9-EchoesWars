@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import './OptionButton.scss'
 
 /**
  * Clickable row with icon, title, description and arrow (mobile version).
@@ -14,16 +15,16 @@ export default function OptionButton({ path, icon, title, description }) {
   return (
     <Link
       to={path}
-      className="flex w-full items-center gap-3.5 rounded-2xl border border-gold-border bg-background px-4 py-3.5 hover:bg-background-secondary"
+      className="option-button"
     >
-      <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-gold">
-        <img src={icon} alt="" className="size-6" />
+      <span className="option-button__label">
+        <img src={icon} alt="" className="option-button__icon" />
       </span>
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5 leading-[1.4]">
-        <span className="font-semibold">{title}</span>
-        <span className="text-caption font-medium text-ink-secondary">{description}</span>
+      <span className="option-button__label-2">
+        <span className="option-button__label-3">{title}</span>
+        <span className="option-button__label-4">{description}</span>
       </span>
-      <img src="/icons/arrow-right.svg" alt="" className="size-6 shrink-0" />
+      <img src="/icons/arrow-right.svg" alt="" className="option-button__icon-2" />
     </Link>
   )
 }

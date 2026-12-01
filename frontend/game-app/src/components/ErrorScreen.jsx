@@ -1,10 +1,11 @@
 import AppLayout from './AppLayout'
+import './ErrorScreen.scss'
 
 // Colours of the circle with the icon, one per kind of problem (from the Figma E1-E3)
 const iconColors = {
-  info: 'border-info bg-info-background', //       E1 · You are offline (purple)
-  error: 'border-error bg-error-background', //  E2 · Server not reachable (red)
-  notice: 'border-gold bg-background', //            E3 · Match interrupted (gold)
+  info: 'error-screen__icon--info', //       E1 · You are offline (purple)
+  error: 'error-screen__icon--error', //  E2 · Server not reachable (red)
+  notice: 'error-screen__icon--notice', //            E3 · Match interrupted (gold)
 }
 
 /**
@@ -28,22 +29,22 @@ export default function ErrorScreen({ title, text, icon, color = 'error', childr
   return (
     <AppLayout mobileBackground="/images/play-background.png" hideMobileMenu>
       {/* role="alert": the screen reader reads the message straight away */}
-      <div role="alert" className="mx-auto flex w-full max-w-xl flex-1 flex-col items-center gap-6 text-center lg:justify-center">
-        <div className="flex flex-col gap-3">
-          <h1 className="font-title text-[22px] lg:text-h2">{title}</h1>
+      <div role="alert" className="error-screen__column">
+        <div className="error-screen__column-2">
+          <h1 className="error-screen__title">{title}</h1>
           <p>{text}</p>
         </div>
 
         {/* aria-hidden: the emoji is only decorative, the title already says everything */}
         <div
           aria-hidden="true"
-          className={`mt-8 flex size-28 items-center justify-center rounded-full border-2 text-h2 ${iconColors[color]}`}
+          className={`error-screen__row ${iconColors[color]}`}
         >
           {icon}
         </div>
 
         {/* mt-auto: on mobile it pushes the buttons to the bottom of the screen */}
-        <div className="mt-auto flex w-full flex-col gap-3 lg:mt-8 lg:flex-row lg:justify-center [&>*]:lg:w-auto [&>*]:lg:min-w-50">
+        <div className="error-screen__column-3">
           {children}
         </div>
       </div>

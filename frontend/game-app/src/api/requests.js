@@ -1,17 +1,20 @@
 import { apiGet, apiPost } from './client'
+import { getReceivedChallenges } from './challenges'
 
 /**
- * Received requests.
- * ✅ CONNECTED (friendship only): GET /private/friendships/requests/received
- *   → [{ id, requesterUsername, status, requestedAt, ... }]
- * ⚠️ CHALLENGE requests are not in the backend yet.
- * Returns: [ { "id": 5, "kind": "friendship", "from": { "name": "@kael" }, "receivedOn": "2026-11-22T21:28:00" } ]
- * @param {AbortSignal} signal
+ * Received requests: friendships + challenges, the newest first.
+ * ✅ CONNECTED: GET /private/friendships/requests/received → [{ id, requesterUsername, status, requestedAt, ... }]
+ *              GET /challenges/received (see challenges.js)
+ * Returns: [ { "id": 5, "kind": "friendship" | "challenge", "from": { "name": "@kael" }, "receivedOn": "2026-11-22T21:28:00" } ]
  * @returns {Promise<object[]>}
  */
-export async function getRequests(signal) {
-  const received = (await apiGet('/private/friendships/requests/received', signal)) ?? []
-  return received
+export async function getRequests() {
+  const [received, challenges] = await Promise.all([
+    apiGet('/private/friendships/requests/received'),
+    // If the challenges do not answer, we still show the friend requests
+    getReceivedChallenges().catch(() => []),
+  ])
+  const friendships = (received ?? [])
     .filter((r) => r.status === 'PENDING')
     .map((r) => ({
       id: r.id,
@@ -19,24 +22,25 @@ export async function getRequests(signal) {
       from: { name: `@${r.requesterUsername}` },
       receivedOn: r.requestedAt,
     }))
+  return [...friendships, ...challenges].sort((a, b) => new Date(b.receivedOn) - new Date(a.receivedOn))
 }
 
 /**
- * ⚠️ NOT IN THE BACKEND YET: accepts a request.
- * For a CHALLENGE it also sends the deck: { "deckId": 1 } and answers { "matchId": 42 }
- * @param {string|number} id
- * @param {string|number} [deckId] - only for a challenge
+ * Accepts a friend request.
+ * ✅ CONNECTED: POST /private/friendships/requests/{id}/accept
+ * @param {number} id - id of the friendship request
  * @returns {Promise<object>}
  */
-export function acceptRequest(id, deckId) {
-  return apiPost(`/requests/${id}/accept`, deckId ? { deckId } : undefined)
+export function acceptFriendRequest(id) {
+  return apiPost(`/private/friendships/requests/${id}/accept`)
 }
 
 /**
- * ⚠️ NOT IN THE BACKEND YET: declines a request.
- * @param {string|number} id
+ * Declines a friend request.
+ * ✅ CONNECTED: POST /private/friendships/requests/{id}/reject
+ * @param {number} id - id of the friendship request
  * @returns {Promise<object>}
  */
-export function declineRequest(id) {
-  return apiPost(`/requests/${id}/decline`)
+export function declineFriendRequest(id) {
+  return apiPost(`/private/friendships/requests/${id}/reject`)
 }

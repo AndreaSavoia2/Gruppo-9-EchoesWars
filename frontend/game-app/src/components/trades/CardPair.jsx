@@ -1,4 +1,5 @@
 import TradeCard from './TradeCard'
+import './CardPair.scss'
 
 /**
  * The two cards of a trade, with the symbol in the middle (⇄ or ✓ once the trade is done)
@@ -12,9 +13,9 @@ import TradeCard from './TradeCard'
  */
 export default function CardPair({ left, right, symbol = '⇄', ...options }) {
   return (
-    <div className="flex items-center justify-between">
+    <div className="card-pair">
       <TradeCard {...left} {...options} />
-      <span aria-hidden="true" className={`font-title text-[22px] ${symbol === '✓' ? 'text-[40px] text-success' : 'text-ink-secondary'}`}>
+      <span aria-hidden="true" className={`card-pair__title ${symbol === '✓' ? 'card-pair__title--symbol' : 'card-pair__title--not-symbol'}`}>
         {symbol}
       </span>
       <TradeCard {...right} {...options} />

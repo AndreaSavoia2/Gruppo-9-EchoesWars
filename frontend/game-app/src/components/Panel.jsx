@@ -1,3 +1,5 @@
+import './Panel.scss'
+
 /**
  * Container with a title (e.g. "Ultime partite", "Prove degli Echi").
  *
@@ -8,8 +10,8 @@
  */
 export default function Panel({ title, children }) {
   return (
-    <section className="flex flex-col items-start gap-3 rounded-2xl border border-gold bg-background p-5">
-      <h2 className="font-title text-h2">{title}</h2>
+    <section className="panel">
+      <h2 className="panel__heading">{title}</h2>
       {children}
     </section>
   )

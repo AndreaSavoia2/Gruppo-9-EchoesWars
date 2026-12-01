@@ -1,5 +1,5 @@
 /* =========================================================================
-   Pack opening · plain CSS (no Tailwind)
+   Pack opening · plain CSS (the other styles of PackOpening are in PackOpening.scss)
    All the classes start with "opening-" so they do not clash
    with the others. The colours come from the theme: var(--color-...)
    ========================================================================= */
