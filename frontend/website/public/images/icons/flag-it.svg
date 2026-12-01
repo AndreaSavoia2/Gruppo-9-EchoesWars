@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="24" height="24" aria-label="Italiano">
+        <defs>
+            <clipPath id="circle-it">
+                <circle cx="16" cy="16" r="15" />
+            </clipPath>
+        </defs>
+        <g clip-path="url(#circle-it)">
+            <rect x="0" y="0" width="10.67" height="32" fill="#009246" />
+            <rect x="10.67" y="0" width="10.67" height="32" fill="#ffffff" />
+            <rect x="21.33" y="0" width="10.67" height="32" fill="#ce2b37" />
+        </g>
+        <circle cx="16" cy="16" r="15" fill="none" stroke="#e0e0e0" stroke-width="1" />
+</svg>
