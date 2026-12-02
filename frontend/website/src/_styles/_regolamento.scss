@@ -1,0 +1,256 @@
+// =============================================================
+// Pagina Regolamento (/regolamento/ e /en/rules/)
+// Si usano gli id dei capitoli, che esistono solo in questa pagina:
+//   #goal, #cards, #deck, #echoes, #challenge, #round,
+//   #damage, #discard, #victory
+// Titoli, sfondi alternati, indice, link "Torna all'indice" e box
+// "Esempio" sono in _page-sections.scss.
+// =============================================================
+
+@use "../../../shared/styles/colors" as c;
+@use "../../../shared/styles/spacing" as s;
+@use "../../../shared/styles/breakpoints" as bp;
+@use "../../../shared/styles/typography" as t;
+
+// Larghezze delle immagini (dal Figma)
+$image-width: 25rem; // 400px – immagini dei capitoli
+$card-image-width: 30rem; // 480px – carta spiegata (capitolo 2)
+
+// Icona della spunta (file in public/images/icons)
+$icon-check: url("/images/icons/icon-check.svg");
+$check-size: 1.375rem; // 22px
+
+// ---------------------------------------------------------------
+// Immagini del capitolo: bordi arrotondati, mai più larghe del loro file
+// ---------------------------------------------------------------
+#goal,
+#cards,
+#deck,
+#echoes,
+#challenge,
+#victory {
+  > img {
+    width: 100%;
+    max-width: $image-width;
+    height: auto;
+    margin-inline: auto;
+    border-radius: s.$radius-lg;
+  }
+}
+
+// ---------------------------------------------------------------
+// Capitoli con testo a sinistra e immagine a destra (solo desktop):
+// 1 Obiettivo, 3 Mazzo, 5 Sfida, 9 Vittoria.
+// Su mobile e tablet l'immagine sta dove la mette l'HTML.
+// ---------------------------------------------------------------
+@media (min-width: bp.$bp-desktop) {
+  #goal,
+  #deck,
+  #challenge,
+  #victory {
+    display: grid;
+    grid-template-columns: 1fr $image-width;
+    // Una riga per il titolo, cinque per il testo e una elastica che
+    // assorbe l'altezza dell'immagine: così i paragrafi restano vicini.
+    grid-template-rows: auto repeat(5, auto) 1fr;
+    column-gap: s.$space-2xl;
+    row-gap: 0;
+
+    // I blocchi di testo stanno nella colonna di sinistra, con spazio sotto
+    > * {
+      grid-column: 1;
+      margin-bottom: s.$space-md;
+    }
+
+    > h2 {
+      grid-column: 1 / -1;
+    }
+
+    > img {
+      grid-column: 2;
+      grid-row: 2 / 8;
+      align-self: start;
+      margin-inline: 0;
+      margin-bottom: 0;
+    }
+
+    // "Torna all'indice" sotto a tutto, a tutta larghezza
+    > p:last-child {
+      grid-column: 1 / -1;
+      margin-bottom: 0;
+    }
+  }
+}
+
+// ---------------------------------------------------------------
+// Capitolo 2: carta spiegata e schede delle caratteristiche
+// ---------------------------------------------------------------
+#cards {
+  > img {
+    max-width: $card-image-width;
+  }
+
+  // Schede: 1 colonna su mobile, 2 su tablet, 3 su desktop
+  > dl {
+    display: grid;
+    gap: s.$space-sm;
+
+    @media (min-width: bp.$bp-tablet) {
+      grid-template-columns: repeat(2, 1fr);
+      gap: s.$space-md;
+    }
+
+    @media (min-width: bp.$bp-desktop) {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+}
+
+// Scheda: usata anche nei capitoli 7 e 9
+%info-card {
+  @include s.card-padding;
+  border: 1px solid c.$color-border;
+  border-radius: s.$radius-lg;
+  background-color: c.$color-bg-primary;
+}
+
+#cards > dl > div {
+  @extend %info-card;
+  @include s.stack(sm);
+
+  dt {
+    font-weight: t.$font-weight-semibold;
+  }
+}
+
+// ---------------------------------------------------------------
+// Capitolo 3: regole del mazzo con la spunta dorata
+// ---------------------------------------------------------------
+#deck > ul {
+  display: grid;
+  gap: s.$space-xs;
+  padding: 0;
+  list-style: none;
+
+  li {
+    position: relative;
+    // spazio per la spunta: icona + 16px
+    padding-left: calc(#{$check-size} + #{s.$space-sm});
+
+    &::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: $check-size;
+      height: $check-size;
+      background: $icon-check center / contain no-repeat;
+    }
+  }
+}
+
+// ---------------------------------------------------------------
+// Capitolo 4: ciclo degli Echi
+// Mobile e tablet: schema in immagine. Desktop: etichette colorate
+// collegate da frecce (l'elenco ordinato dell'HTML).
+// ---------------------------------------------------------------
+#echoes {
+  // Lo schema ha margini trasparenti sopra e sotto: si ritaglia l'area utile
+  > img {
+    aspect-ratio: 20 / 21;
+    object-fit: cover;
+    object-position: 50% 41%;
+
+    @media (min-width: bp.$bp-desktop) {
+      display: none;
+    }
+  }
+
+  > ol {
+    display: none;
+    padding: 0;
+    list-style: none;
+
+    @media (min-width: bp.$bp-desktop) {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: s.$space-2xs s.$space-lg;
+    }
+  }
+
+  // Etichetta (pill) con il colore dell'Eco: Dominio, Sapienza, Oblio,
+  // Inganno, Dominio. Colore + nome, mai solo il colore.
+  > ol > li {
+    position: relative;
+    padding: s.$space-3xs s.$space-xs;
+    border: 1.5px solid currentColor;
+    border-radius: s.$radius-pill;
+    background-color: c.$color-bg-primary;
+    font-weight: t.$font-weight-semibold;
+
+    &:nth-child(1),
+    &:nth-child(5) {
+      color: c.$color-dominion;
+    }
+
+    &:nth-child(2) {
+      color: c.$color-wisdom;
+    }
+
+    &:nth-child(3) {
+      color: c.$color-oblivion;
+    }
+
+    &:nth-child(4) {
+      color: c.$color-deception;
+    }
+
+    // Freccia verso l'etichetta successiva (decorativa)
+    &:not(:last-child)::after {
+      content: "→";
+      content: "→" / "";
+      position: absolute;
+      top: 50%;
+      left: calc(100% + #{s.$space-xs});
+      transform: translateY(-50%);
+      color: c.$color-text-secondary;
+    }
+  }
+}
+
+// ---------------------------------------------------------------
+// Capitolo 7: tre casi di danno, ognuno come una scheda
+// ---------------------------------------------------------------
+#damage > ul {
+  display: grid;
+  gap: s.$space-sm;
+  padding: 0;
+  list-style: none;
+
+  @media (min-width: bp.$bp-tablet) {
+    gap: s.$space-md;
+  }
+
+  @media (min-width: bp.$bp-desktop) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  li {
+    @extend %info-card;
+  }
+
+  // Titolo della scheda su una riga a sé
+  li > strong {
+    display: block;
+    margin-bottom: s.$space-2xs;
+  }
+}
+
+// ---------------------------------------------------------------
+// Capitolo 9: tre schede con titolo h3 (le sezioni dentro la sezione)
+// ---------------------------------------------------------------
+#victory > section {
+  @extend %info-card;
+  @include s.stack(sm);
+}
