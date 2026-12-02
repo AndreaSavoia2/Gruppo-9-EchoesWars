@@ -1,0 +1,193 @@
+// =============================================================
+// Header del sito (navbar) – partial header-it.html / header-en.html
+// =============================================================
+
+// Moduli condivisi, importati con namespace
+@use "../../../shared/styles/colors" as c;
+@use "../../../shared/styles/spacing" as s;
+@use "../../../shared/styles/breakpoints" as bp;
+
+// Dimensioni del logo (da verificare sul Figma: qui solo l'altezza,
+// la larghezza si calcola da sola con width: auto)
+$logo-height-mobile: 2.5rem; // 40px
+$logo-height-desktop: 5rem; // 48px
+$wordmark-height-mobile: 2rem; // 20px
+$wordmark-height-desktop: 3rem; // 24px
+
+// Ombra della navbar (dal Figma)
+$header-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+
+// Spazio interno a sinistra e a destra: stessi valori di s.page-container,
+// ma senza larghezza massima, così l'header resta largo quanto lo schermo.
+// 20px / 32px / 48px
+@mixin side-padding {
+  padding-inline: 0.75rem; // 20px
+
+  @media (min-width: bp.$bp-tablet) {
+    padding-inline: 2rem; // 32px
+  }
+
+  @media (min-width: bp.$bp-desktop) {
+    padding-inline: 3rem; // 48px
+  }
+}
+
+// Stile comune ai bottoni-icona (lingua, profilo, hamburger):
+// area cliccabile grande e icona centrata
+%icon-button {
+  @include s.touch-target;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+// "body > header": solo l'header del sito, figlio diretto di <body>.
+// Così non tocca altri <header> dentro la pagina
+body > header {
+  @include side-padding; // stacca dai bordi il primo e l'ultimo elemento
+  position: relative; // riferimento per il menu mobile aperto
+  display: flex; // elementi in riga
+  align-items: center; // centrati in verticale
+  min-height: 4rem; // 64px su mobile
+  background-color: c.$color-bg-secondary;
+  box-shadow: $header-shadow;
+
+  // ---------- Logo: il primo link dell'header ----------
+  > a:first-child {
+    @include s.inline-gap;
+    display: flex;
+    align-items: center;
+    margin-right: auto; // spinge tutto il resto a destra
+
+    // emblema: prima immagine del link
+    img:first-child {
+      height: $logo-height-mobile;
+      width: auto; // mantiene le proporzioni del file  
+    }
+
+    // scritta: ultima immagine del link
+    img:last-child {
+      height: $wordmark-height-mobile;
+      width: auto;
+    }
+  }
+
+  // ---------- Lingua: l'unico link con hreflang ----------
+  > a[hreflang] {
+    @extend %icon-button;
+  }
+
+  // ---------- Profilo: il terzo link figlio diretto dell'header ----------
+  // (attenzione: dipende dall'ordine nell'HTML)
+  > a:nth-of-type(3) {
+    @extend %icon-button;
+    color: c.$color-text-primary; // colore dell'icona (currentColor)
+
+    &:hover {
+      color: c.$color-text-secondary;
+    }
+  }
+
+  > nav {
+    order: 1;
+  }
+
+  // ---------- Bottone hamburger ----------
+  nav > button {
+    @extend %icon-button;
+    // tolgo l'aspetto predefinito del bottone
+    padding: 0;
+    border: 0;
+    background: none;
+    color: c.$color-text-secondary; // colore dell'icona (currentColor)
+    cursor: pointer;
+
+    &:hover {
+      color: c.$color-text-primary;
+    }
+  }
+
+  // ---------- Lista dei link ----------
+  // Mobile: pannello sotto la navbar, nascosto finché il menu è chiuso
+  nav > ul {
+    @include side-padding; // link allineati al logo
+    @include s.stack(sm); // link in colonna
+    display: none; // chiuso
+    position: absolute;
+    top: 100%; // subito sotto la navbar
+    left: 0;
+    right: 0;
+    margin: 0;
+    padding-block: s.$space-sm;
+    list-style: none;
+    background-color: c.$color-bg-secondary;
+    box-shadow: $header-shadow;
+  }
+
+  // Menu aperto: il JS mette aria-expanded="true" sul bottone,
+  // la lista è l'elemento subito dopo il bottone (selettore +)
+  nav > button[aria-expanded="true"] + ul {
+    display: flex;
+  }
+
+  nav a {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem; // 44px, area cliccabile
+    font-weight: 500; // Inter Medium
+    color: c.$color-text-primary;
+    text-decoration: none;
+
+    &:hover {
+      color: c.$color-text-secondary;
+    }
+
+    // Pagina attiva (aria-current aggiunto dal JS comune)
+    &[aria-current="page"] {
+      color: c.$color-text-secondary;
+      text-decoration: underline;
+      text-underline-offset: 0.25rem;
+    }
+  }
+
+  // =============================================================
+  // Desktop
+  // =============================================================
+  @media (min-width: bp.$bp-desktop) {
+    min-height: 5rem; // 80px, come nel Figma
+
+    // Il menu torna al suo posto, dopo il logo,
+    // e si stacca dalle icone di lingua e profilo
+    > nav {
+      order: 0;
+      margin-right: s.$space-lg; // 32px
+    }
+
+    > a:first-child {
+      img:first-child {
+        height: $logo-height-desktop;
+      }
+
+      img:last-child {
+        height: $wordmark-height-desktop;
+      }
+    }
+
+    // L'hamburger non serve: i link sono sempre visibili
+    nav > button {
+      display: none;
+    }
+
+    // Lista in riga, dentro la navbar (non più pannello)
+    nav > ul {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: s.$space-lg; // 32px tra i link
+      position: static;
+      padding: 0;
+      background: none;
+      box-shadow: none;
+    }
+  }
+}
