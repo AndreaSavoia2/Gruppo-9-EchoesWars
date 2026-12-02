@@ -1,74 +1,266 @@
 <!DOCTYPE html>
-<html lang="it"> 
-<head> 
-<!-- this section contains metadata -->
-<meta charset="UTF-8"> 
-<meta name="viewport" content="width=device-width, initial-scale=1.0"> 
-<meta name="description" content=""> 
-<meta name="author" content=""> 
-<!-- Open Graph metadata starts here -->
-<meta property="og:title" content="">
-<meta property="og:type" content="website">
-<meta property="og:url" content=""> 
-<meta property="og:description" content=""> 
-<meta property="og:image" content="">
-<!-- end of Open Graph metadata -->
-<!-- end of metadata -->
-<!-- title visible to the user -->
-<title>Example</title> 
-<!-- link to the stylesheet -->
-<link rel="stylesheet" href="../_styles/main.scss">  
+<html lang="it">
+<head>
+  <load
+    src="_partials/head.html"
+    title="Regolamento gioco di carte fantasy e sfide - Echoes' War"
+    description="Consulta il regolamento del gioco di carte Echoes' War: scopri come costruire un mazzo, usare gli Echi, affrontare i round e vincere le battaglie."
+    path="/regolamento/"
+    pathIt="/regolamento/"
+    pathEn="/en/rules/"
+    imageAlt="Emblema dorato con stella blu centrale e vortice di quattro colori."
+  />
+  <!-- dati strutturati: percorso di navigazione della pagina -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://echoeswar.it/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Regolamento",
+          "item": "https://echoeswar.it/regolamento/"
+        }
+      ]
+    }
+  </script>
 </head>
 <body>
-<!-- page content --> 
- <load src="_partials/header-it.html"/>
- <main>
-    <h1>Regolamento gioco di carte di Echoes' War</h1>
-    <p>La tua strategia nasce prima dello scontro: scegli gli Echi, costruisci un mazzo valido e affidati alle battaglie automatiche. Scopri passo dopo passo come funziona una partita di Echoes’ War.</p>
-    <ol>
-        <li>Obiettivo della partita
-        </li>
-        <li>
-Le caratteristiche delle carte
-        </li> 
-        <li> Come costruire il mazzo
-        </li>
-        <li>
-Gli Echi e i loro vantaggi
-        </li> 
-        <li>Come avviare una sfida</li>
-        <li>
+  <!-- page content -->
+  <load src="_partials/header-it.html"/>
+  <main id="content">
 
-            Come si svolge un round
-        </li>
-    <li>
+    <!-- intestazione della pagina: breadcrumb, titolo e introduzione -->
+    <header>
+      <nav aria-label="Breadcrumb">
+        <ol>
+          <li><a href="/">Home</a></li>
+          <li><span aria-current="page">Regolamento</span></li>
+        </ol>
+      </nav>
+      <h1>Regolamento gioco di carte di Echoes' War</h1>
+      <p>La tua strategia nasce prima dello scontro: scegli gli Echi, costruisci un mazzo valido e affidati alle battaglie automatiche. Scopri passo dopo passo come funziona una partita di Echoes' War.</p>
+    </header>
 
-        Danni e distruzione delle carte
-    </li>
-    <li>
+    <!-- indice: ogni voce porta al capitolo corrispondente -->
+    <nav id="index" aria-labelledby="index-title">
+      <h2 id="index-title"> Indice della pagina</h2>
+      <ol>
+        <li><a href="#goal">Obiettivo della partita</a></li>
+        <li><a href="#cards">Le caratteristiche delle carte</a></li>
+        <li><a href="#deck">Come costruire il mazzo</a></li>
+        <li><a href="#echoes">Gli Echi e i loro vantaggi</a></li>
+        <li><a href="#challenge">Come avviare una sfida</a></li>
+        <li><a href="#round">Come si svolge un round</a></li>
+        <li><a href="#damage">Danni e distruzione delle carte</a></li>
+        <li><a href="#discard">Scarti e sostituzione dei combattenti</a></li>
+        <li><a href="#victory">Come si vince o si pareggia</a></li>
+      </ol>
+    </nav>
 
-        Scarti e sostituzione dei combattenti
-    </li>
-    <li>
+    <!-- capitolo 1 -->
+    <section id="goal">
+      <h2>Obiettivo della partita</h2>
+      <p>Ogni partita è una sfida tra due Risonanti. Ciascuno inizia con 10 punti vita (PV) e schiera i combattenti del proprio mazzo. L’obiettivo è <strong>portare a 0 i PV avversari</strong> oppure <strong>costringere l’altro giocatore a pescare una carta necessaria quando il suo mazzo è esaurito</strong>. Una partita può durare al massimo 100 round.</p>
+      <img
+        src="/images/rules/match-mobile.webp"
+        srcset="/images/rules/match-mobile.webp 400w, /images/rules/match-desktop.webp 800w"
+        sizes="(min-width: 64em) 400px, 100vw"
+        alt="Un giovane con un mantello blu e oro gioca una carta su un tavolo di pietra, accanto al suo mazzo, tra rovine ad arco e isole fluttuanti."
+        width="400"
+        height="560"
+        loading="lazy"
+      >
+      <p>Non devi scegliere le mosse durante la battaglia: il sistema simula gli scontri automaticamente. La parte strategica consiste nel preparare il mazzo prima di sfidare un altro giocatore.</p>
+      <p><a href="#index">Torna all'indice</a></p>
+    </section>
 
-        Come si vince o si pareggia
-    </li>
-    </ol>
-    <h2>Obiettivo della partita</h2>
-    <p>Ogni partita è una sfida tra due Risonanti. Ciascuno inizia con 10 punti vita (PV) e schiera i combattenti del proprio mazzo. L’obiettivo è portare a 0 i PV avversari oppure costringere l’altro giocatore a pescare una carta necessaria quando il suo mazzo è esaurito. Una partita può durare al massimo 100 round.
-</p>
-<img>
-<p>
+    <!-- capitolo 2 -->
+    <section id="cards">
+      <h2>Le caratteristiche delle carte</h2>
+      <p>Ogni carta raffigura un combattente e presenta caratteristiche utili sia per costruire il mazzo sia per affrontare gli scontri.</p>
+      <img
+        src="/images/rules/card-anatomy-it-mobile.webp"
+        srcset="/images/rules/card-anatomy-it-mobile.webp 400w, /images/rules/card-anatomy-it-desktop.webp 800w"
+        sizes="(min-width: 64em) 480px, 100vw"
+        alt="Carta di esempio, il Cadetto, con le sue parti indicate: costo, nome, rarità, Eco, Scuola, descrizione, attacco (ATK) e difesa (DEF)."
+        width="400"
+        height="560"
+        loading="lazy"
+      >
+      <dl>
+        <dt>ATK (Attacco)</dt>
+        <dd>Il valore che determina i danni inflitti al combattente avversario.</dd>
+        <dt>DEF (Difesa)</dt>
+        <dd>La resistenza ai danni. Quando una carta subisce un attacco, la sua DEF residua diminuisce e non si ripristina automaticamente.</dd>
+        <dt>Eco</dt>
+        <dd>L’energia primordiale della carta: Dominio, Sapienza, Inganno oppure Oblio. Determina i possibili vantaggi negli scontri.</dd>
+        <dt>Scuola</dt>
+        <dd>La disciplina del combattente: Guerrieri, Maghi oppure Furfanti. Eco e Scuola sono due caratteristiche distinte.</dd>
+        <dt>Costo</dt>
+        <dd>Un valore da 1 a 10 che contribuisce al limite complessivo del mazzo. Non è una somma di crediti, né una risorsa da spendere durante lo scontro.</dd>
+        <dt>Rarità</dt>
+        <dd>Il livello di rarità è riconoscibile dalla cornice: Comune (bronzo), Rara (argento), Leggendaria (oro).</dd>
+      </dl>
+      <p><a href="#index">Torna all'indice</a></p>
+    </section>
 
-Non devi scegliere le mosse durante la battaglia: il sistema simula gli scontri automaticamente. La parte strategica consiste nel preparare il mazzo prima di sfidare un altro giocatore.
-</p>
-<button>Torna all'indice</button>
-<h2>Le caratteristiche delle carte</h2>
-<p>Ogni carta raffigura un combattente e presenta caratteristiche utili sia per costruire il mazzo sia per affrontare gli scontri</p>
+    <!-- capitolo 3 -->
+    <section id="deck">
+      <h2>Come costruire il mazzo</h2>
+      <p>Per poter utilizzare un mazzo in battaglia, rispetta tutte queste condizioni:</p>
+      <img
+        src="/images/rules/deck-building-mobile.webp"
+        srcset="/images/rules/deck-building-mobile.webp 400w, /images/rules/deck-building-desktop.webp 800w"
+        sizes="(min-width: 64em) 400px, 100vw"
+        alt="Una mano appoggia una carta sopra un mazzo, su un tavolo illuminato da una candela."
+        width="400"
+        height="560"
+        loading="lazy"
+      >
+      <ul>
+        <li>Inserisci <strong>esattamente 30 carte</strong>.</li>
+        <li>La somma dei costi delle carte non deve superare <strong>98 punti</strong>. Non è necessario raggiungere esattamente il limite.</li>
+        <li>Seleziona <strong>due Echi differenti</strong> tra i quattro disponibili.</li>
+        <li>Le carte inserite nel mazzo devono appartenere agli Echi selezionati: non si possono usare esclusivamente carte di uno solo dei due Echi selezionati.</li>
+        <li>Puoi utilizzare combattenti di qualsiasi Scuola, purché appartengano agli Echi scelti.</li>
+        <li>Inserisci <strong>al massimo tre copie</strong> della stessa carta; se una carta indica un limite inferiore, rispetta quello.</li>
+      </ul>
+      <p>Prima della sfida, il sistema controlla che i mazzi rispettino i vincoli di composizione.</p>
+      <p><a href="#index">Torna all'indice</a></p>
+    </section>
 
-    <load src="_partials/footer-it.html"/>
-<!--end of the body-->
-<!-- link to the JavaScript file -->
-<script src="/.js/scripts.js"></script>
+    <!-- capitolo 4 -->
+    <section id="echoes">
+      <h2>Gli Echi e i loro vantaggi</h2>
+      <p>Ogni Eco possiede vantaggi specifici negli scontri. Il ciclo dei vantaggi è:</p>
+      <!-- ciclo dei vantaggi: elenco ordinato, le frecce si aggiungono con lo stile -->
+      <ol>
+        <li>Dominio</li>
+        <li>Sapienza</li>
+        <li>Oblio</li>
+        <li>Inganno</li>
+        <li>Dominio</li>
+      </ol>
+      <p>Dominio è forte contro Sapienza; Sapienza contro Oblio; Oblio contro Inganno; Inganno contro Dominio.</p>
+      <p>Quando un combattente affronta l’Eco contro cui è forte, ottiene <strong>+1 ATK</strong> solo per quell’attacco.</p>
+      <p>Sono inoltre presenti due relazioni di debolezza reciproca: Dominio ↔ Oblio e Sapienza ↔ Inganno. In entrambi i casi, ciascun combattente riceve <strong>+1 ATK</strong>.</p>
+      <img
+        src="/images/rules/echo-system-it-mobile.webp"
+        srcset="/images/rules/echo-system-it-mobile.webp 400w, /images/rules/echo-system-it-desktop.webp 800w"
+        sizes="(min-width: 64em) 400px, 100vw"
+        alt="Schema del ciclo dei vantaggi degli Echi: Dominio è forte contro Sapienza, Sapienza contro Oblio, Oblio contro Inganno e Inganno contro Dominio; due frecce a doppio verso collegano Dominio con Oblio e Sapienza con Inganno."
+        width="400"
+        height="560"
+        loading="lazy"
+      >
+      <aside>
+        <p><strong>Esempio:</strong> una carta Dominio con 4 ATK contro una carta Sapienza attacca con 5 ATK. Negli scontri tra carte dello stesso Eco non si applicano bonus. I modificatori vengono calcolati per ciascun attacco, anche se gli attacchi sono simultanei, e non modificano permanentemente l’ATK.</p>
+      </aside>
+      <p><a href="#index">Torna all'indice</a></p>
+    </section>
+
+    <!-- capitolo 5 -->
+    <section id="challenge">
+      <h2>Come avviare una sfida</h2>
+      <p>Un Risonante propone una sfida scegliendo uno dei propri mazzi. L’avversario accetta e sceglie a sua volta un mazzo.</p>
+      <img
+        src="/images/rules/challenge-start-mobile.webp"
+        srcset="/images/rules/challenge-start-mobile.webp 400w, /images/rules/challenge-start-desktop.webp 800w"
+        sizes="(min-width: 64em) 400px, 100vw"
+        alt="Due giocatori, uno in armatura e uno con un cappuccio verde, si sfidano a un tavolo di pietra, ciascuno con alcune carte in mano e altre schierate davanti."
+        width="400"
+        height="560"
+        loading="lazy"
+      >
+      <p>Il sistema verifica la validità di entrambi i mazzi, li mescola casualmente e schiera la prima carta di ciascuno. Ogni Risonante ha un solo combattente attivo alla volta.</p>
+      <p>Da quel momento il combattimento viene eseguito automaticamente, senza mosse manuali dei giocatori.</p>
+      <p><a href="#index">Torna all'indice</a></p>
+    </section>
+
+    <!-- capitolo 6 -->
+    <section id="round">
+      <h2>Come si svolge un round</h2>
+      <p>Un round è una fase dello scontro tra i due combattenti attivi. Le carte attaccano contemporaneamente: l’attacco di ciascuna riduce la DEF residua dell’altra, considerando gli eventuali bonus degli Echi.</p>
+      <p>Anche se una carta viene distrutta in quello scontro, il suo attacco è comunque conteggiato: gli attacchi avvengono nello stesso momento.</p>
+      <p>Se una carta sopravvive, rimane sul campo con la DEF che le resta. Il combattimento prosegue con un nuovo round tra le carte ancora attive. Non si pesca una nuova carta automaticamente a ogni round.</p>
+      <p><a href="#index">Torna all'indice</a></p>
+    </section>
+
+    <!-- capitolo 7 -->
+    <section id="damage">
+      <h2>Danni e distruzione delle carte</h2>
+      <p>Il risultato di un attacco dipende dal confronto tra il danno inflitto e la DEF residua della carta colpita:</p>
+      <ul>
+        <li><strong>Danno inferiore alla DEF residua:</strong> la carta sopravvive e conserva la DEF rimanente.</li>
+        <li><strong>Danno uguale alla DEF residua:</strong> la carta viene distrutta, senza danno eccedente ai PV del giocatore.</li>
+        <li><strong>Danno superiore alla DEF residua:</strong> la carta viene distrutta. Se il combattente attaccante sopravvive, il danno in eccesso viene sottratto ai PV del proprietario della carta distrutta.</li>
+      </ul>
+      <p>Se entrambe le carte vengono distrutte nello stesso round, nessuno dei due Risonanti subisce danni eccedenti, anche se i rispettivi attacchi superano la DEF avversaria.</p>
+      <aside>
+        <h3>Esempio di combattimento</h3>
+        <p>La tua carta ha 5 ATK e 2 DEF residue. La carta avversaria ha 3 ATK e 6 DEF residue. Gli attacchi sono simultanei: la tua carta viene distrutta, mentre quella avversaria rimane in campo con 1 DEF. Tu perdi 1 PV, perché i 3 danni ricevuti superano di 1 la DEF residua della tua carta.</p>
+      </aside>
+      <p><a href="#index">Torna all'indice</a></p>
+    </section>
+
+    <!-- capitolo 8 -->
+    <section id="discard">
+      <h2>Scarti e sostituzione dei combattenti</h2>
+      <p>Quando un combattente viene distrutto, la sua carta viene spostata negli scarti e non torna nel mazzo di pesca durante la stessa partita.</p>
+      <p>Se la partita non è già terminata, il sistema pesca automaticamente la prima carta disponibile dal mazzo del giocatore interessato per sostituire il combattente distrutto.</p>
+      <p>Se entrambi i combattenti sono stati distrutti, ciascun giocatore deve sostituire il proprio. Se invece una carta è sopravvissuta, continua a combattere senza essere sostituita.</p>
+      <p><strong>Un mazzo vuoto non causa da solo una sconfitta</strong>: si perde per esaurimento soltanto quando occorre pescare una carta necessaria e non ce ne sono più.</p>
+      <p><a href="#index">Torna all'indice</a></p>
+    </section>
+
+    <!-- capitolo 9 -->
+    <section id="victory">
+      <h2>Come si vince o si pareggia</h2>
+      <img
+        src="/images/rules/victory-mobile.webp"
+        srcset="/images/rules/victory-mobile.webp 400w, /images/rules/victory-desktop.webp 800w"
+        sizes="(min-width: 64em) 400px, 100vw"
+        alt="Una medaglia dorata con una corona d’alloro e una stella blu al centro, posata su tre carte di combattenti; accanto, un mazzo di carte."
+        width="400"
+        height="560"
+        loading="lazy"
+      >
+      <section>
+        <h3>Vittoria per punti vita</h3>
+        <p>Se un Risonante raggiunge 0 PV, perde la partita. Se entrambi raggiungono 0 PV nello stesso momento, il risultato è un pareggio.</p>
+      </section>
+      <section>
+        <h3>Vittoria per esaurimento del mazzo</h3>
+        <p>Se un Risonante deve pescare una carta necessaria per continuare ma il proprio mazzo è vuoto, perde. Se entrambi devono pescare una sostituta e nessuno può farlo, la partita termina in pareggio.</p>
+      </section>
+      <section>
+        <h3>Se si arriva al 100° round</h3>
+        <p>Se non è già stato determinato un vincitore, al termine del 100° round vince chi ha più PV. In caso di parità, vince chi ha più carte rimaste nel mazzo di pesca. Se anche questo valore è identico, la partita termina in pareggio.</p>
+      </section>
+      <p>La verifica della sconfitta per 0 PV viene prima delle successive verifiche di fine partita.</p>
+      <p><a href="#index">Torna all'indice</a></p>
+    </section>
+
+    <!-- link utili a fine pagina -->
+    <nav aria-label="Link utili">
+      <ul>
+        <li><a href="/glossario/">Consulta il glossario</a></li>
+        <li><a href="/faq/">Leggi le FAQ</a></li>
+      </ul>
+    </nav>
+
+  </main>
+  <load src="_partials/footer-it.html"/>
+  <!--end of the body-->
+  <!-- link to the JavaScript file -->
+  <!-- <script src="/_js/main.js" type="module"></script> -->
 </body>
 </html>
