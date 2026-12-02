@@ -16,25 +16,53 @@
 $title-max-width: 56.25rem; // 900px
 $intro-max-width: 50rem; // 800px
 
-// Velo chiaro sopra lo sfondo, per tenere leggibile il testo (dal Figma)
-$veil: linear-gradient(
-  to bottom,
-  color.change(c.$color-bg-primary, $alpha: 0.55),
-  color.change(c.$color-bg-primary, $alpha: 0.86) 35%,
-  color.change(c.$color-bg-primary, $alpha: 0.97)
-);
+// Immagini di sfondo (file in public/images/decorations)
+$bg-mobile: url("/images/decorations/page-header-mobile.webp");
+$bg-desktop: url("/images/decorations/page-header-desktop.webp");
+
+// Spazio sopra il testo, dove lo sfondo resta ben visibile
+$space-above-mobile: s.$space-3xl + s.$space-lg; // 128px
+$space-above-desktop: s.$space-3xl * 2; // 192px
+
+// Velo chiaro sopra lo sfondo, per tenere leggibile il testo.
+// Parte trasparente in alto (l'immagine si vede) e diventa quasi opaco
+// all'altezza in cui inizia il testo ($top).
+@function veil($top) {
+  @return linear-gradient(
+    to bottom,
+    color.change(c.$color-bg-primary, $alpha: 0) 0,
+    color.change(c.$color-bg-primary, $alpha: 0.1) $top - 2rem,
+    color.change(c.$color-bg-primary, $alpha: 0.85) $top,
+    color.change(c.$color-bg-primary, $alpha: 0.93) $top + 4rem,
+    color.change(c.$color-bg-primary, $alpha: 0.97) 100%
+  );
+}
 
 main > header {
   @include l.side-space;
   @include s.stack(md);
-  // 32px / 48px in alto, 48px / 64px in basso
-  padding-top: s.$space-lg;
+  // Il testo parte più in basso, per lasciare vedere l'immagine sopra
+  padding-top: $space-above-mobile;
   padding-bottom: s.$space-xl;
-  background: $veil, c.$color-bg-primary;
+  background:
+    veil($space-above-mobile),
+    $bg-mobile center 35% / cover no-repeat,
+    c.$color-bg-primary;
+
+  @media (min-width: bp.$bp-tablet) {
+    background:
+      veil($space-above-mobile),
+      $bg-desktop center 35% / cover no-repeat,
+      c.$color-bg-primary;
+  }
 
   @media (min-width: bp.$bp-desktop) {
-    padding-top: s.$space-xl;
+    padding-top: $space-above-desktop;
     padding-bottom: s.$space-2xl;
+    background:
+      veil($space-above-desktop),
+      $bg-desktop center 35% / cover no-repeat,
+      c.$color-bg-primary;
   }
 
   // ---------- Breadcrumb ----------
