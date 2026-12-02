@@ -1,0 +1,78 @@
+// =============================================================
+// Intestazione delle pagine interne: breadcrumb, titolo e introduzione.
+// Vale per ogni <main> che inizia con <header> (Regolamento, FAQ,
+// Glossario, pagine legali…). Il <header> della navbar è "body > header",
+// quindi non viene toccato.
+// =============================================================
+
+@use "sass:color";
+@use "../../../shared/styles/colors" as c;
+@use "../../../shared/styles/spacing" as s;
+@use "../../../shared/styles/breakpoints" as bp;
+@use "../../../shared/styles/typography" as t;
+@use "page-layout" as l;
+
+// Larghezze massime del testo (dal Figma)
+$title-max-width: 56.25rem; // 900px
+$intro-max-width: 50rem; // 800px
+
+// Velo chiaro sopra lo sfondo, per tenere leggibile il testo (dal Figma)
+$veil: linear-gradient(
+  to bottom,
+  color.change(c.$color-bg-primary, $alpha: 0.55),
+  color.change(c.$color-bg-primary, $alpha: 0.86) 35%,
+  color.change(c.$color-bg-primary, $alpha: 0.97)
+);
+
+main > header {
+  @include l.side-space;
+  @include s.stack(md);
+  // 32px / 48px in alto, 48px / 64px in basso
+  padding-top: s.$space-lg;
+  padding-bottom: s.$space-xl;
+  background: $veil, c.$color-bg-primary;
+
+  @media (min-width: bp.$bp-desktop) {
+    padding-top: s.$space-xl;
+    padding-bottom: s.$space-2xl;
+  }
+
+  // ---------- Breadcrumb ----------
+  nav[aria-label="Breadcrumb"] ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: s.$space-3xs;
+    padding: 0;
+    list-style: none;
+    font-size: t.$font-size-caption;
+    font-weight: t.$font-weight-medium;
+    line-height: t.$line-height-body;
+  }
+
+  // Separatore "/" tra le voci (decorativo: non viene letto)
+  nav[aria-label="Breadcrumb"] li + li::before {
+    content: "/";
+    content: "/" / "";
+    margin-right: s.$space-3xs;
+    color: c.$color-text-secondary;
+  }
+
+  nav[aria-label="Breadcrumb"] a {
+    color: c.$color-text-secondary;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  // ---------- Titolo e introduzione ----------
+  h1 {
+    max-width: $title-max-width;
+  }
+
+  h1 ~ p {
+    max-width: $intro-max-width;
+  }
+}

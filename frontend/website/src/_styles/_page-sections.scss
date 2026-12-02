@@ -1,0 +1,208 @@
+// =============================================================
+// Parti comuni delle pagine interne a capitoli:
+//  - indice della pagina (nav#index)
+//  - sezioni a tutta larghezza con sfondo alternato
+//  - titolo con linea, link "Torna all'indice", box "Esempio"
+//  - link utili a fine pagina
+// =============================================================
+
+@use "../../../shared/styles/colors" as c;
+@use "../../../shared/styles/spacing" as s;
+@use "../../../shared/styles/breakpoints" as bp;
+@use "../../../shared/styles/typography" as t;
+@use "page-layout" as l;
+
+// Icone (file in public/images/icons)
+$icon-arrow-down: url("/images/icons/icon-arrow-down.svg");
+$icon-arrow-up: url("/images/icons/icon-arrow-up.svg");
+
+// Linea dorata sotto i titoli (dal Figma: 64px × 2px)
+$divider-width: 4rem;
+$divider-height: 2px;
+
+// Ombra dei bottoni pill (dal Figma)
+$pill-shadow: 0 6px 8px rgba(0, 0, 0, 0.15);
+
+// ---------------------------------------------------------------
+// Indice della pagina
+// ---------------------------------------------------------------
+main > nav#index {
+  @include l.content-width;
+  @include l.block-space;
+  @include s.card-padding;
+  border: 1px solid c.$color-border;
+  border-radius: s.$radius-lg;
+  background-color: c.$color-bg-primary;
+
+  // Titolo con lo stile di un h3
+  > h2 {
+    margin-bottom: s.$space-2xs;
+    font-size: t.$font-size-h3;
+  }
+
+  // Voci: una colonna su mobile, due su desktop
+  > ol {
+    display: grid;
+    column-gap: s.$space-xl;
+    padding: 0;
+    list-style: none;
+    counter-reset: index;
+
+    @media (min-width: bp.$bp-desktop) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  li {
+    border-bottom: 1px solid c.$color-border;
+    counter-increment: index;
+  }
+
+  // Ogni voce è un link con numero, titolo e freccia
+  a {
+    @include s.touch-target;
+    display: flex;
+    align-items: center;
+    gap: s.$space-sm;
+    padding-block: s.$space-xs;
+    color: inherit;
+    text-decoration: none;
+
+    // Numero del capitolo in un cerchio (generato dal contatore)
+    &::before {
+      content: counter(index);
+      display: flex;
+      flex-shrink: 0;
+      align-items: center;
+      justify-content: center;
+      width: s.$space-lg;
+      height: s.$space-lg;
+      border-radius: s.$radius-pill;
+      background-color: c.$color-bg-decorative;
+      font-weight: t.$font-weight-semibold;
+    }
+
+    // Freccia a destra (decorativa)
+    &::after {
+      content: "";
+      flex-shrink: 0;
+      width: 1.25rem; // 20px
+      height: 1.25rem;
+      margin-left: auto;
+      background: $icon-arrow-down center / contain no-repeat;
+    }
+
+    &:hover {
+      background-color: c.$color-bg-secondary;
+    }
+  }
+}
+
+// ---------------------------------------------------------------
+// Sezioni (capitoli): sfondo alternato a tutta larghezza
+// ---------------------------------------------------------------
+main > section {
+  @include l.side-space;
+  @include s.section-space;
+  @include s.stack(md);
+
+  &:nth-of-type(odd) {
+    background-color: c.$color-bg-secondary;
+  }
+
+  &:nth-of-type(even) {
+    background-color: c.$color-bg-primary;
+  }
+
+  // Titolo del capitolo con la linea dorata sotto
+  > h2 {
+    margin-bottom: s.$space-xs;
+
+    &::after {
+      content: "";
+      display: block;
+      width: $divider-width;
+      height: $divider-height;
+      margin-top: s.$space-sm;
+      background-color: c.$color-border;
+    }
+  }
+
+  // Grassetto: solo per le regole da non perdere
+  strong {
+    font-weight: t.$font-weight-semibold;
+  }
+
+  // ---------- Link "Torna all'indice" ----------
+  > p:last-child > a[href="#index"] {
+    @include s.touch-target;
+    display: inline-flex;
+    align-items: center;
+    gap: s.$space-3xs;
+    color: c.$color-text-secondary;
+    font-weight: t.$font-weight-medium;
+    text-decoration: none;
+
+    // Freccia verso l'alto (decorativa)
+    &::before {
+      content: "";
+      width: 1rem; // 16px
+      height: 1rem;
+      background: $icon-arrow-up center / contain no-repeat;
+    }
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  // ---------- Box evidenziato ("Esempio") ----------
+  > aside {
+    @include s.card-padding;
+    @include s.stack(sm);
+    border-left: 4px solid c.$color-border;
+    border-radius: s.$radius-lg;
+    background-color: c.$color-bg-decorative;
+
+    // "Esempio:" su una riga a sé, come titolo del box
+    p > strong:first-child {
+      display: block;
+    }
+  }
+}
+
+// ---------------------------------------------------------------
+// Link utili a fine pagina (bottoni pill)
+// ---------------------------------------------------------------
+main > nav[aria-label="Link utili"] {
+  @include l.side-space;
+  @include s.section-space;
+  background-color: c.$color-bg-secondary;
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: s.$space-xs;
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    @include s.touch-target;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: s.$space-xs s.$space-lg;
+    border: 1px solid c.$color-text-primary;
+    border-radius: s.$radius-pill;
+    background-color: c.$color-bg-decorative;
+    box-shadow: $pill-shadow;
+    color: c.$color-text-primary;
+    font-weight: t.$font-weight-medium;
+    text-decoration: none;
+
+    &:hover {
+      background-color: c.$color-border;
+    }
+  }
+}
