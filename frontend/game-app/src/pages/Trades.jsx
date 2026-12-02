@@ -12,6 +12,8 @@ import CardPair from '../components/trades/CardPair'
 import { cancelProposal, getTrades, declineTrade } from '../api/trades'
 import { TRADE_RULES } from '../data/rules'
 import { timeLeft } from '../utils/text'
+import { useAutoRefresh } from '../hooks/useAutoRefresh'
+import { useUser } from '../context/UserContext'
 import './Trades.scss'
 
 const statusLabels = { accepted: '✓ Accettato', declined: 'Rifiutato', expired: 'Scaduto', cancelled: 'Annullato' }
@@ -22,6 +24,7 @@ const statusLabels = { accepted: '✓ Accettato', declined: 'Rifiutato', expired
  * @returns {JSX.Element}
  */
 export default function Trades() {
+  const { reloadNotifications } = useUser()
   const [params] = useSearchParams()
   const tab = params.get('tab') ?? 'received'
   const [data, setData] = useState(null)
@@ -44,6 +47,9 @@ export default function Trades() {
   useEffect(() => {
     load()
   }, [])
+
+  // Then again every 30 seconds while the page is open (new proposals)
+  useAutoRefresh(load, 30)
   const [toCancel, setToCancel] = useState(null)
   const closeCancel = () => setToCancel(null)
 
@@ -51,6 +57,7 @@ export default function Trades() {
   async function decline(id) {
     await declineTrade(id)
     load()
+    reloadNotifications()
   }
 
   /** Cancels the proposal chosen in the confirmation window. */

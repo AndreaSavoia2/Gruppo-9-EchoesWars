@@ -97,6 +97,15 @@ export async function getTrades() {
 }
 
 /**
+ * How many proposals are waiting for an answer (for the dot in the menu).
+ * ✅ CONNECTED: GET /private/trades/incoming
+ * @returns {Promise<number>}
+ */
+export async function countIncomingTrades() {
+  return ((await apiGet('/private/trades/incoming')) ?? []).length
+}
+
+/**
  * One proposal (for the "Conferma scambio" page).
  * ✅ CONNECTED: GET /private/trades/{id}
  * @param {string|number} id

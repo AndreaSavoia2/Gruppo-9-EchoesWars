@@ -12,6 +12,7 @@ import RequestCard from '../components/friends/RequestCard'
 import { useRequestAction } from '../hooks/useRequestAction'
 import { addFriend, removeFriend, getFriendList } from '../api/friends'
 import { getRequests } from '../api/requests'
+import { useAutoRefresh } from '../hooks/useAutoRefresh'
 import './Friends.scss'
 
 /**
@@ -56,6 +57,9 @@ export default function Friends() {
   useEffect(() => {
     loadRequests()
   }, [])
+
+  // Then again every 20 seconds while the page is open (new friend requests)
+  useAutoRefresh(loadRequests, 20)
   const friendRequests = requests?.filter((r) => r.kind === 'friendship') ?? []
 
   /** When you accept a friendship both the friends and the requests change: reload both. */

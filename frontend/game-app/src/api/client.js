@@ -98,7 +98,16 @@ function unwrapEnvelope(json) {
 
 // The login requests themselves: if they answer 401 we do NOT try to refresh the token
 // (change password too: there 401 means "wrong current password", not "token expired")
-const AUTH_PATHS = ['/auth/login', '/auth/register', '/auth/refresh', '/auth/csrf', '/auth/logout', '/auth/change-password']
+const AUTH_PATHS = [
+  '/auth/login',
+  '/auth/register',
+  '/auth/refresh',
+  '/auth/csrf',
+  '/auth/logout',
+  '/auth/change-password',
+  '/auth/forgot-password',
+  '/auth/reset-password',
+]
 
 // ---------- Token refresh ----------
 // At login the backend stores a "refresh token" in a hidden cookie (valid for 7 days).

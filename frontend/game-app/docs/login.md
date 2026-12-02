@@ -42,3 +42,29 @@ Files: `src/api/auth.js` (login, register), `src/api/token.js` (save / read / de
 ## ⚠️ Security rules
 - **Never** save the password: only the token goes in `localStorage` / `sessionStorage`.
 - Online, the app must use **https**.
+
+## Forgot password
+
+Two pages of the app (outside the login):
+
+| Page | What it does |
+| --- | --- |
+| `/forgot-password` | the user writes the email → "Link inviato" (link sent) |
+| `/reset-password?token=...` | opened from the link in the email: new password + confirmation → `/login?reason=reset` |
+
+**Link to put in the email** (the backend builds it):
+
+```
+<address of the app>/reset-password?token=<token>
+e.g. http://localhost:5173/reset-password?token=abc123
+```
+
+⚠️ Not in the backend yet. Proposed endpoints (`src/api/auth.js`):
+
+| Endpoint | Body | Answer |
+| --- | --- | --- |
+| `POST /auth/forgot-password` | `{ "email": "..." }` | `204`, also when the email does not exist (nobody can find out which emails are registered) |
+| `POST /auth/reset-password` | `{ "token": "...", "newPassword": "..." }` | `204` · `400` if the token is not valid or expired |
+
+Until they exist, the page says "Il recupero della password non è ancora attivo sul server" (404).
+

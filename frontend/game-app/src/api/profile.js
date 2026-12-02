@@ -1,22 +1,41 @@
 import { clearToken } from './token'
 import { chosenLanguage } from '../utils/language'
 import { apiGet, apiPost, apiPut } from './client'
+import { allPages } from './backend'
 
 /**
  * Profile data.
- * ✅ CONNECTED (name and email): GET /auth/me → { username, email, ... }
- * ⚠️ STILL MISSING IN THE BACKEND: matches, wins, cards, language and consecutive logins
- *    (for now we show "–")
+ * ✅ CONNECTED: GET /auth/me → { username, email, ... }
+ * The statistics are counted here, from data the backend already gives:
+ *   matches   = completed matches        ← GET /matches/completed
+ *   wins      = the ones with outcome WIN
+ *   cardCount = different cards you own  ← GET /private/collections (all the pages)
+ *               + the cards of the starter deck (they are not in the collection)
+ * If one of these calls fails we show "–" only for that number.
+ * ⚠️ Still missing in the backend: language and consecutive logins.
  * @returns {Promise<object>}
  */
 export async function getProfile() {
-  const me = await apiGet('/auth/me')
+  const [me, matches, cards, decks] = await Promise.all([
+    apiGet('/auth/me'),
+    apiGet('/matches/completed').catch(() => null),
+    allPages('/private/collections').catch(() => null),
+    apiGet('/private/decks').catch(() => null),
+  ])
+
+  // Cards of the starter deck: only its detail has the list of cards
+  const starter = (decks ?? []).find((d) => d.deckType === 'STARTER')
+  const starterCards = starter ? ((await apiGet(`/private/decks/${starter.id}`).catch(() => null))?.cards ?? []) : []
+
+  // A Set keeps every card id only once (a card in both places is counted once)
+  const owned = new Set([...(cards?.items ?? []).map((c) => c.id), ...starterCards.map((c) => c.id)])
+
   return {
     name: `@${me.username}`,
     email: me.email,
-    matches: '–',
-    wins: '–',
-    cardCount: '–',
+    matches: matches ? matches.length : '–',
+    wins: matches ? matches.filter((m) => m.outcome === 'WIN').length : '–',
+    cardCount: cards ? owned.size : '–',
     language: chosenLanguage().name, // ⚠️ saved only in the browser: the backend has no language yet
     logins: null,
   }

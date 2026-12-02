@@ -9,6 +9,7 @@ import ErrorMessage from '../components/ErrorMessage'
 import RequestCard from '../components/friends/RequestCard'
 import { useRequestAction } from '../hooks/useRequestAction'
 import { getRequests } from '../api/requests'
+import { useAutoRefresh } from '../hooks/useAutoRefresh'
 import './Requests.scss'
 
 /**
@@ -39,6 +40,9 @@ export default function Requests() {
   useEffect(() => {
     load()
   }, [])
+
+  // Then again every 20 seconds while the page is open (new requests)
+  useAutoRefresh(load, 20)
 
   const { message, accept, decline } = useRequestAction(load)
 

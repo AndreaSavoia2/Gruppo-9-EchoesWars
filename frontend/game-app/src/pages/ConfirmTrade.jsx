@@ -8,6 +8,7 @@ import Skeleton from '../components/Skeleton'
 import ErrorMessage from '../components/ErrorMessage'
 import CardPair from '../components/trades/CardPair'
 import { acceptTrade, getTrade, declineTrade } from '../api/trades'
+import { useUser } from '../context/UserContext'
 import { TRADE_RULES } from '../data/rules'
 import './ConfirmTrade.scss'
 
@@ -17,6 +18,7 @@ import './ConfirmTrade.scss'
  * @returns {JSX.Element}
  */
 export default function ConfirmTrade() {
+  const { reloadNotifications } = useUser()
   const { id } = useParams()
   const navigate = useNavigate()
   const [proposal, setProposal] = useState(null)
@@ -47,6 +49,7 @@ export default function ConfirmTrade() {
     setAction({ inProgress: true, error: null })
     try {
       await fn(id)
+      reloadNotifications() // the purple dot on "Scambi" updates straight away
       after()
     } catch {
       setAction({ inProgress: false, error: 'Operazione non riuscita. Riprova.' })

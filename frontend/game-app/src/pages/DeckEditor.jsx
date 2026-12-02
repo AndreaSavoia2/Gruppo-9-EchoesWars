@@ -11,6 +11,7 @@ import { deleteDeck, getAvailableCards, getDeck, saveDeck } from '../api/decks'
 import { findEcho } from '../data/echoes'
 import { DECK_RULES } from '../data/rules'
 import CardImage from '../components/card/CardImage'
+import EnlargedCard from '../components/collection/EnlargedCard'
 import './DeckEditor.scss'
 
 /**
@@ -74,6 +75,9 @@ export default function DeckEditor() {
  */
 function StarterDeck({ deck }) {
   const total = deck.cardList.reduce((sum, row) => sum + row.copies, 0)
+  // The card opened in big (null = none). The starter cards are not in the collection,
+  // so this is the only place where the player can look at them closely.
+  const [enlarged, setEnlarged] = useState(null)
   return (
     <AppLayout activePage="collection" mobileBackground="/images/deck-background.png" desktopBackground="/images/deck-background-desktop.png">
       <div className="deck-editor__starter-deck-column">
@@ -83,12 +87,19 @@ function StarterDeck({ deck }) {
         <h1 className="deck-editor__starter-deck-title">{deck.name}</h1>
         <p>
           Mazzo iniziale · {deck.echoes.join(' + ')} · {total} carte. È pronto per giocare e non si può modificare: per un mazzo
-          tuo, creane uno nuovo.
+          tuo, creane uno nuovo. Tocca una carta per vederla in grande.
         </p>
         <ul className="deck-editor__starter-deck-list">
           {deck.cardList.map(({ cardId, copies, card }) => (
             <li key={cardId} className="deck-editor__starter-deck-item">
-              <CardImage card={card} className="deck-editor__starter-deck-card-image" />
+              <button
+                type="button"
+                onClick={() => setEnlarged(card)}
+                aria-label={`Ingrandisci la carta ${card.name}`}
+                className="deck-editor__starter-deck-button"
+              >
+                <CardImage card={card} className="deck-editor__starter-deck-card-image" />
+              </button>
               {copies > 1 && (
                 <span className="deck-editor__starter-deck-label">×{copies}</span>
               )}
@@ -96,6 +107,7 @@ function StarterDeck({ deck }) {
           ))}
         </ul>
       </div>
+      {enlarged && <EnlargedCard card={enlarged} onClose={() => setEnlarged(null)} />}
     </AppLayout>
   )
 }

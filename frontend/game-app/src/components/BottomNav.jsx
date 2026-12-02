@@ -1,6 +1,8 @@
 import { Link } from 'react-router'
 import { menuItems, mobileOrder } from '../data/menu'
 import { useLanguage } from '../i18n/LanguageContext'
+import { useUser } from '../context/UserContext'
+import NotificationDot from './NotificationDot'
 import './BottomNav.scss'
 
 /**
@@ -13,6 +15,8 @@ import './BottomNav.scss'
  */
 export default function BottomNav({ activePage }) {
   const { t } = useLanguage()
+  // notifications: e.g. { requests: 2, trades: 0 } → purple dot on Amici
+  const { notifications } = useUser()
   // Put the entries back in the mobile order (Play in the middle)
   const entries = mobileOrder.map((id) => menuItems.find((entry) => entry.id === id))
 
@@ -33,7 +37,10 @@ export default function BottomNav({ activePage }) {
                   active ? 'bottom-nav__link--active' : ''
                 }`}
               >
-                <img src={entry.icon} alt="" className="bottom-nav__image" />
+                <span className="menu-icon">
+                  <img src={entry.icon} alt="" className="bottom-nav__image" />
+                  {notifications?.[entry.notification] > 0 && <NotificationDot />}
+                </span>
                 {t(entry.labelKey)}
               </Link>
             </li>

@@ -1,6 +1,8 @@
 import { Link } from 'react-router'
 import { menuItems } from '../data/menu'
 import { useLanguage } from '../i18n/LanguageContext'
+import { useUser } from '../context/UserContext'
+import NotificationDot from './NotificationDot'
 import './SidebarNav.scss'
 
 /**
@@ -13,6 +15,8 @@ import './SidebarNav.scss'
  */
 export default function SidebarNav({ activePage }) {
   const { t } = useLanguage()
+  // notifications: e.g. { requests: 2, trades: 0 } → purple dot on Amici
+  const { notifications } = useUser()
   return (
     <nav
       aria-label={t('menu.label')}
@@ -34,7 +38,10 @@ export default function SidebarNav({ activePage }) {
               >
                 {/* Small vertical bar: only on the active entry */}
                 {active && <span className="sidebar-nav__label" />}
-                <img src={entry.icon} alt="" className="sidebar-nav__image" />
+                <span className="menu-icon">
+                  <img src={entry.icon} alt="" className="sidebar-nav__image" />
+                  {notifications?.[entry.notification] > 0 && <NotificationDot />}
+                </span>
                 {t(entry.labelKey)}
               </Link>
             </li>

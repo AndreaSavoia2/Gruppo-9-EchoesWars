@@ -23,6 +23,7 @@ Everything below was tested against the real backend running locally (2 users, m
 | Random match | `POST /matchmaking/requests`, `GET /matchmaking/requests/{id}` (every 2 s) |
 | Match result, details, battle replay | `GET /matches/{id}` (replay + `cardDefinitions`), `GET /challenges/{challengeId}` (usernames) |
 | Match history | `GET /matches/completed` |
+| Profile statistics (matches, wins, cards) | counted in the app from `GET /matches/completed`, `GET /private/collections` and the starter deck |
 | Echo Trials | `GET /private/missions` (the credits are given automatically: no "claim") |
 | Challenge a friend | `GET /private/users?username=`, `POST /challenges`, `GET /challenges/{id}`, `POST /challenges/{id}/cancel` |
 | Received challenges | `GET /challenges/received`, `POST /challenges/{id}/accept` (`{ deckId }`), `POST /challenges/{id}/reject` |
@@ -72,8 +73,9 @@ The expected request/response shapes are written in the JSDoc of each function.
 
 | Feature | What is missing | File |
 | --- | --- | --- |
-| **Friend list** | an endpoint with the accepted friendships. Today you find a friend by username (`GET /private/users`) | `friends.js` |
+| **Friend list** | `GET /private/friendships` → `[{ friendshipId, friendUserId, friendUsername, friendsSince }]` (accepted friendships, where the user is requester or recipient). Today you find a friend by username (`GET /private/users`). When it exists: `FRIEND_LIST_READY = true` | `friends.js` |
 | **Consecutive logins** | the whole feature | `progress.js` |
+| **Forgot password** | `POST /auth/forgot-password`, `POST /auth/reset-password` (proposal in `docs/login.md`) | `auth.js` |
 | **Avatars** | the list of avatars with their images | `profile.js` |
 | Match history | opponent name in `/matches/completed` (today the list shows the deck used) | `progress.js` |
 | Trades | the friend's collection: you can ask any card, the backend refuses it if the friend does not own it | `trades.js` |

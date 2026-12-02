@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { acceptFriendRequest, declineFriendRequest } from '../api/requests'
 import { rejectChallenge } from '../api/challenges'
+import { useUser } from '../context/UserContext'
 
 /**
  * Logic shared by Requests and Friends: accept / decline and show a message.
@@ -12,6 +13,7 @@ import { rejectChallenge } from '../api/challenges'
  */
 export function useRequestAction(reload) {
   const navigate = useNavigate()
+  const { reloadNotifications } = useUser()
   const [message, setMessage] = useState(null) // { kind: 'success' | 'info' | 'error', text }
 
   /** Accepts a request (a challenge goes to the deck choice first). */
@@ -24,6 +26,7 @@ export function useRequestAction(reload) {
       await acceptFriendRequest(request.id)
       setMessage({ kind: 'success', text: `${request.from.name} è ora tuo amico. Lo trovi in Amici.` })
       reload()
+      reloadNotifications() // the purple dot in the menu updates straight away
     } catch {
       setMessage({ kind: 'error', text: 'Operazione non riuscita. Riprova.' })
     }
@@ -37,6 +40,7 @@ export function useRequestAction(reload) {
       else await rejectChallenge(request.id)
       setMessage({ kind: 'info', text: `Hai rifiutato la richiesta di ${request.from.name}. Non riceverà nessuna notifica.` })
       reload()
+      reloadNotifications() // the purple dot in the menu updates straight away
     } catch {
       setMessage({ kind: 'error', text: 'Operazione non riuscita. Riprova.' })
     }

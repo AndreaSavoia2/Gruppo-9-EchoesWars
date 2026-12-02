@@ -1,13 +1,26 @@
 import { apiDelete, apiGet, apiPost } from './client'
 
+// ⚠️ The backend has no list of friends yet (only the requests WAITING for an answer).
+// Proposed endpoint (see docs/api-status.md):
+//   GET /private/friendships → [{ friendshipId, friendUserId, friendUsername, friendsSince }]
+// When it exists, set FRIEND_LIST_READY = true: the Friends page will show the list by itself.
+// Until then we do not call it (a missing endpoint would write an error in the browser console).
+const FRIEND_LIST_READY = false
+
 /**
- * ⚠️ NOT IN THE BACKEND YET: the list of your friends.
- * Until it exists we do not call the backend and return null: the page shows "coming soon".
- * When it arrives: return apiGet('/private/friendships') mapped to [ { "id": 3, "name": "@lyra_eco" } ]
- * @returns {Promise<object[]|null>}
+ * The list of your friends (accepted friendships).
+ * @returns {Promise<{ id: number, userId: string, name: string, friendsSince: string }[]|null>}
+ *   null = the backend has no list yet → the page shows "coming soon"
  */
 export async function getFriendList() {
-  return null
+  if (!FRIEND_LIST_READY) return null
+  const friendships = (await apiGet('/private/friendships')) ?? []
+  return friendships.map((f) => ({
+    id: f.friendshipId, // used to remove the friend: DELETE /private/friendships/{id}
+    userId: f.friendUserId,
+    name: `@${f.friendUsername}`,
+    friendsSince: f.friendsSince,
+  }))
 }
 
 /**

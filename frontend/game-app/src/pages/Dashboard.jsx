@@ -11,6 +11,7 @@ import Skeleton from '../components/Skeleton'
 import ErrorMessage from '../components/ErrorMessage'
 import { useUser } from '../context/UserContext'
 import { getDashboard } from '../api/dashboard'
+import { useAutoRefresh } from '../hooks/useAutoRefresh'
 import './Dashboard.scss'
 
 /**
@@ -40,6 +41,9 @@ export default function Dashboard() {
   useEffect(() => {
     load()
   }, [])
+
+  // Then again every 30 seconds while the page is open (new requests, matches, trials)
+  useAutoRefresh(load, 30)
 
   return (
     <AppLayout activePage="play">

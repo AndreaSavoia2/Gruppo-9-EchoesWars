@@ -1,5 +1,8 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import { getUser } from '../api/user'
+import { getRequests } from '../api/requests'
+import { countIncomingTrades } from '../api/trades'
+import { useAutoRefresh } from '../hooks/useAutoRefresh'
 
 // The "context" is a shared box: the user data is downloaded ONCE
 // and any component can read it with useUser(), without passing it by hand
@@ -10,6 +13,9 @@ import { getUser } from '../api/user'
 //   reload               → downloads the data again (e.g. the credits changed after a match)
 //   welcomeSeen / markWelcomeSeen → remember that the user has just finished (or skipped)
 //                                   the welcome, so they do not go back to it
+//   notifications        → { requests, trades }: how many are waiting (purple dot in the menu),
+//                          checked again every 30 seconds
+//   reloadNotifications  → checks them again now (e.g. after accepting a request)
 const UserContext = createContext(null)
 
 /**
@@ -24,6 +30,7 @@ export function UserProvider({ children }) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [welcomeSeen, setWelcomeSeen] = useState(false)
+  const [notifications, setNotifications] = useState({ requests: 0, trades: 0 })
 
   /** Downloads the user data. It is also called by the pages when the credits change. */
   async function reload() {
@@ -37,12 +44,38 @@ export function UserProvider({ children }) {
     }
   }
 
+  /** Counts the requests and the trade proposals waiting for an answer. */
+  async function reloadNotifications() {
+    // allSettled: if one of the two fails, the other one is still shown
+    const [requests, trades] = await Promise.allSettled([getRequests(), countIncomingTrades()])
+    setNotifications({
+      requests: requests.status === 'fulfilled' ? requests.value.length : 0,
+      trades: trades.status === 'fulfilled' ? trades.value : 0,
+    })
+  }
+
   // [] = only once, when the app opens
   useEffect(() => {
     reload()
+    reloadNotifications()
   }, [])
 
-  const value = { data, loading, error, reload, welcomeSeen, markWelcomeSeen: () => setWelcomeSeen(true) }
+  // Then every 30 seconds (only while the tab is visible): credits and notifications
+  useAutoRefresh(() => {
+    reload()
+    reloadNotifications()
+  }, 30)
+
+  const value = {
+    data,
+    loading,
+    error,
+    reload,
+    welcomeSeen,
+    markWelcomeSeen: () => setWelcomeSeen(true),
+    notifications,
+    reloadNotifications,
+  }
   return <UserContext.Provider value={value}>{children}</UserContext.Provider>
 }
 

@@ -3,12 +3,15 @@ import { Link, useNavigate, useSearchParams } from 'react-router'
 import AuthLayout from '../components/AuthLayout'
 import AuthField from '../components/AuthField'
 import Notice from '../components/Notice'
-import { login } from '../api/auth'
+import { authErrorText, login } from '../api/auth'
 import { useLanguage } from '../i18n/LanguageContext'
 import '../components/AuthForm.scss'
 
+// A simple check of the email: something@something.something (the backend checks it again)
+const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
 // Reasons for which the app sends the user back here (/login?reason=...): each one has a message
-const REASONS = ['expired', 'logout', 'password']
+const REASONS = ['expired', 'logout', 'password', 'reset']
 
 /**
  * /login · Login with email and password (Figma "Accesso" / "Accesso · Desktop").
@@ -28,7 +31,6 @@ export default function Login() {
   const [remember, setRemember] = useState(false)
   const [sending, setSending] = useState(false)
   const [error, setError] = useState(null)
-  const [forgotOpen, setForgotOpen] = useState(false)
 
   /**
    * Sends email and password to the backend.
@@ -37,13 +39,23 @@ export default function Login() {
    */
   async function send(event) {
     event.preventDefault() // the form must not reload the page
+    // e.g. the username written instead of the email: we say it before bothering the backend
+    if (!EMAIL_SHAPE.test(email.trim())) {
+      setError(t('login.invalidEmail'))
+      return
+    }
     setSending(true)
     setError(null)
     try {
       await login(email.trim(), password, remember)
       navigate('/', { replace: true })
     } catch (err) {
-      setError(err.status === 401 ? t('login.wrong') : t('login.failed'))
+      if (err.status === 401) setError(t('login.wrong'))
+      else if (err.status === 400) setError(t('login.invalidEmail'))
+      else {
+        const { key, values } = authErrorText(err, 'login.failed')
+        setError(t(key, values))
+      }
       setSending(false)
     }
   }
@@ -95,11 +107,9 @@ export default function Login() {
           <img src="/icons/auth/arrow-right.svg" alt="" width="18" height="18" />
         </button>
 
-        {/* The backend cannot recover a password yet: we only say so */}
-        <button type="button" onClick={() => setForgotOpen(true)} className="auth-form__secondary">
+        <Link to="/forgot-password" className="auth-form__secondary">
           {t('login.forgot')}
-        </button>
-        {forgotOpen && <Notice kind="info">{t('login.forgotInfo')}</Notice>}
+        </Link>
       </form>
 
       <p className="auth-invite">

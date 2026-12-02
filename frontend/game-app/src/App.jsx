@@ -36,6 +36,8 @@ import AppGuard from './components/AppGuard'
 import ComingSoonPage from './pages/ComingSoonPage'
 import Login from './pages/Login'
 import Register from './pages/Register'
+import ForgotPassword from './pages/ForgotPassword'
+import ResetPassword from './pages/ResetPassword'
 import { readToken } from './api/token'
 import { LanguageProvider } from './i18n/LanguageContext'
 
@@ -55,6 +57,8 @@ export default function App() {
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
         {/* "/*" = any other address: it goes to the logged part of the app */}
         <Route path="/*" element={<LoggedApp />} />
       </Routes>

@@ -43,6 +43,17 @@
   }
 }
 
+.deck-editor__starter-deck-button {
+  display: block;
+  width: 100%;
+  cursor: zoom-in;
+  transition: transform 0.15s;
+
+  &:hover {
+    transform: translateY(-3px);
+  }
+}
+
 .deck-editor__starter-deck-item {
   position: relative;
 }

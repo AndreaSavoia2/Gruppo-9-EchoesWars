@@ -100,9 +100,21 @@
     font-weight: t.$font-weight-medium;
   }
 
+  // Purple info box (Figma "Avviso spam")
+  &__info {
+    padding: sp.$space-xs 0.875rem; // 12px 14px
+    border: 1px solid c.$color-info;
+    border-radius: 0.75rem; // 12px
+    background-color: c.$color-info-bg;
+    font-size: t.$font-size-subtitle-mobile;
+    font-weight: t.$font-weight-medium;
+  }
+
   // "Password dimenticata?"
   &__secondary {
+    display: flex;
     min-height: 1.75rem; // 28px
+    align-items: center;
     align-self: center;
     font-weight: t.$font-weight-semibold;
     cursor: pointer;
