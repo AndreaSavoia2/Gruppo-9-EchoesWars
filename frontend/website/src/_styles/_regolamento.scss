@@ -144,73 +144,13 @@ $check-size: 1.375rem; // 22px
 }
 
 // ---------------------------------------------------------------
-// Capitolo 4: ciclo degli Echi
-// Mobile e tablet: schema in immagine. Desktop: etichette colorate
-// collegate da frecce (l'elenco ordinato dell'HTML).
+// Capitolo 4: schema del ciclo degli Echi
 // ---------------------------------------------------------------
-#echoes {
+#echoes > img {
   // Lo schema ha margini trasparenti sopra e sotto: si ritaglia l'area utile
-  > img {
-    aspect-ratio: 20 / 21;
-    object-fit: cover;
-    object-position: 50% 41%;
-
-    @media (min-width: bp.$bp-desktop) {
-      display: none;
-    }
-  }
-
-  > ol {
-    display: none;
-    padding: 0;
-    list-style: none;
-
-    @media (min-width: bp.$bp-desktop) {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: s.$space-2xs s.$space-lg;
-    }
-  }
-
-  // Etichetta (pill) con il colore dell'Eco: Dominio, Sapienza, Oblio,
-  // Inganno, Dominio. Colore + nome, mai solo il colore.
-  > ol > li {
-    position: relative;
-    padding: s.$space-3xs s.$space-xs;
-    border: 1.5px solid currentColor;
-    border-radius: s.$radius-pill;
-    background-color: c.$color-bg-primary;
-    font-weight: t.$font-weight-semibold;
-
-    &:nth-child(1),
-    &:nth-child(5) {
-      color: c.$color-dominion;
-    }
-
-    &:nth-child(2) {
-      color: c.$color-wisdom;
-    }
-
-    &:nth-child(3) {
-      color: c.$color-oblivion;
-    }
-
-    &:nth-child(4) {
-      color: c.$color-deception;
-    }
-
-    // Freccia verso l'etichetta successiva (decorativa)
-    &:not(:last-child)::after {
-      content: "→";
-      content: "→" / "";
-      position: absolute;
-      top: 50%;
-      left: calc(100% + #{s.$space-xs});
-      transform: translateY(-50%);
-      color: c.$color-text-secondary;
-    }
-  }
+  aspect-ratio: 20 / 21;
+  object-fit: cover;
+  object-position: 50% 41%;
 }
 
 // ---------------------------------------------------------------
