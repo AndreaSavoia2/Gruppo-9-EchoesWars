@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <load
+    src="_partials/head.html"
+    title="Glossario del gioco di carte fantasy - Echoes' War"
+    description="Glossario di Echoes' War: cerca le definizioni di ATK, DEF, PV, Echi, Scuole, crediti, mazzi e pacchetti e di tutti i termini del gioco di carte digitale."
+    path="/glossario/"
+    pathIt="/glossario/"
+    pathEn="/en/glossary/"
+    imageAlt="Emblema dorato con stella blu centrale e vortice di quattro colori."
+  />
+  <!-- dati strutturati: percorso di navigazione della pagina -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://echoeswar.it/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Glossario",
+          "item": "https://echoeswar.it/glossario/"
+        }
+      ]
+    }
+  </script>
+</head>
+<body>
+  <!-- page content -->
+  <load src="_partials/header-it.html"/>
+  <main id="content">
+
+    <!-- intestazione della pagina: breadcrumb, titolo e introduzione -->
+    <header>
+      <nav aria-label="Breadcrumb">
+        <ol>
+          <li><a href="/">Home</a></li>
+          <li><span aria-current="page">Glossario</span></li>
+        </ol>
+      </nav>
+      <h1>Glossario</h1>
+      <p>Glossario del gioco di carte Echoes' War.</p>
+      <p>Il mondo di Echoes' War, parola per parola. Qui trovi i termini utili per conoscere le carte e seguire le battaglie.</p>
+    </header>
+
+    <!-- ricerca: il JS filtra i termini; "Torna all'indice" riporta qui -->
+    <form id="index" role="search">
+      <label for="search">Cerca un termine</label>
+      <input type="search" id="search" name="search" autocomplete="off">
+      <button type="submit">Cerca</button>
+    </form>
+    <p id="no-results" role="status" hidden>Nessun termine trovato. Prova con un’altra parola.</p>
+
+    <!-- termini raggruppati per lettera -->
+    <section id="terms">
+      <h2>Termini del gioco</h2>
+
+      <section id="letter-a">
+        <h3>A</h3>
+        <dl>
+          <div>
+            <dt>ATK</dt>
+            <dd>Abbreviazione di attacco: il valore che determina il danno inflitto da una carta.</dd>
+          </div>
+        </dl>
+        <p><a href="#index">Torna all'indice</a></p>
+      </section>
+
+      <section id="letter-c">
+        <h3>C</h3>
+        <dl>
+          <div>
+            <dt>Carta</dt>
+            <dd>Combattente digitale con un Eco, una Scuola e caratteristiche di gioco.</dd>
+          </div>
+          <div>
+            <dt>Collezione</dt>
+            <dd>L’insieme delle carte che possiedi sul tuo account.</dd>
+          </div>
+          <div>
+            <dt>Costo</dt>
+            <dd>Valore usato per costruire il mazzo. La somma dei costi non può superare 98 punti; non è un prezzo in crediti.</dd>
+          </div>
+          <div>
+            <dt>Crediti</dt>
+            <dd>Risorsa virtuale con cui ottenere pacchetti. Nella versione iniziale si guadagna tramite partite, Prove degli Echi e conversione di carte duplicate.</dd>
+          </div>
+        </dl>
+        <p><a href="#index">Torna all'indice</a></p>
+      </section>
+
+      <section id="letter-d">
+        <h3>D</h3>
+        <dl>
+          <div>
+            <dt>DEF</dt>
+            <dd>Abbreviazione di difesa: la resistenza della carta ai danni. La DEF residua è quella rimasta dopo gli scontri.</dd>
+          </div>
+          <div>
+            <dt>Danno eccedente</dt>
+            <dd>Parte del danno che supera la difesa residua della carta distrutta e può colpire il suo proprietario. Non si applica se entrambe le carte vengono distrutte nello stesso round.</dd>
+          </div>
+        </dl>
+        <p><a href="#index">Torna all'indice</a></p>
+      </section>
+
+      <section id="letter-e">
+        <h3>E</h3>
+        <dl>
+          <div>
+            <dt>Eco</dt>
+            <dd>Una delle quattro energie primordiali: Dominio, Sapienza, Inganno e Oblio.</dd>
+          </div>
+        </dl>
+        <p><a href="#index">Torna all'indice</a></p>
+      </section>
+
+      <section id="letter-m">
+        <h3>M</h3>
+        <dl>
+          <div>
+            <dt>Mazzo</dt>
+            <dd>Insieme di 30 carte selezionate per affrontare una sfida, nel rispetto dei limiti del regolamento.</dd>
+          </div>
+          <div>
+            <dt>Mercato degli Echi</dt>
+            <dd>Area in cui puoi scambiare una carta con un amico, scegliendo una carta della stessa rarità. Il mercato si sblocca dopo 10 partite valide.</dd>
+          </div>
+        </dl>
+        <p><a href="#index">Torna all'indice</a></p>
+      </section>
+
+      <section id="letter-p">
+        <h3>P</h3>
+        <dl>
+          <div>
+            <dt>Pacchetto</dt>
+            <dd>Gruppo di carte digitali ottenuto spendendo crediti. Il pacchetto standard contiene 5 carte.</dd>
+          </div>
+          <div>
+            <dt>PV</dt>
+            <dd>Punti vita del Risonante. Ogni giocatore inizia la partita con 10 PV.</dd>
+          </div>
+        </dl>
+        <p><a href="#index">Torna all'indice</a></p>
+      </section>
+
+      <section id="letter-r">
+        <h3>R</h3>
+        <dl>
+          <div>
+            <dt>Rarità</dt>
+            <dd>Categoria di una carta: Comune, Rara o Leggendaria.</dd>
+          </div>
+          <div>
+            <dt>Risonante</dt>
+            <dd>Il ruolo che interpreti nel gioco: una figura capace di armonizzare due Echi e guidare i combattenti.</dd>
+          </div>
+          <div>
+            <dt>Risonanza</dt>
+            <dd>La capacità di entrare in sintonia con due Echi e armonizzarne il potere.</dd>
+          </div>
+          <div>
+            <dt>Round</dt>
+            <dd>Una fase della battaglia in cui le due carte attive si affrontano simultaneamente.</dd>
+          </div>
+        </dl>
+        <p><a href="#index">Torna all'indice</a></p>
+      </section>
+
+      <section id="letter-s">
+        <h3>S</h3>
+        <dl>
+          <div>
+            <dt>Scarti</dt>
+            <dd>Carte uscite dal mazzo di pesca o distrutte durante la partita. Restano separate dal mazzo e non vengono ripescate.</dd>
+          </div>
+          <div>
+            <dt>Scuola</dt>
+            <dd>La disciplina del combattente: Guerrieri, Maghi o Furfanti. È distinta dall’Eco.</dd>
+          </div>
+        </dl>
+        <p><a href="#index">Torna all'indice</a></p>
+      </section>
+    </section>
+
+  </main>
+  <load src="_partials/footer-it.html"/>
+  <!--end of the body-->
+  <!-- link to the JavaScript file -->
+  <!-- <script src="/_js/main.js" type="module"></script> -->
+</body>
+</html>
