@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <load
+    src="_partials/head.html"
+    title="Echi e Scuole: poteri, vantaggi e discipline - Echoes' War"
+    description="Scopri Echi e Scuole di Echoes' War: Dominio, Sapienza, Inganno e Oblio, con vantaggi e bonus in battaglia, e le Scuole Guerrieri, Maghi e Furfanti."
+    path="/echi-e-scuole/"
+    pathIt="/echi-e-scuole/"
+    pathEn="/en/echoes-and-schools/"
+    imageAlt="Emblema dorato con stella blu centrale e vortice di quattro colori."
+  />
+  <!-- dati strutturati: percorso di navigazione della pagina -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://echoeswar.it/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Echi e Scuole",
+          "item": "https://echoeswar.it/echi-e-scuole/"
+        }
+      ]
+    }
+  </script>
+</head>
+<body>
+  <!-- page content -->
+  <load src="_partials/header-it.html"/>
+  <main id="content">
+
+    <!-- intestazione della pagina: breadcrumb e titolo -->
+    <header>
+      <nav aria-label="Breadcrumb">
+        <ol>
+          <li><a href="/">Home</a></li>
+          <li><span aria-current="page">Echi e Scuole</span></li>
+        </ol>
+      </nav>
+      <h1>Echi e Scuole</h1>
+    </header>
+
+    <!-- indice: due gruppi (Echi e Scuole), ogni voce porta alla sua scheda -->
+    <nav id="index" aria-labelledby="index-title">
+      <h2 id="index-title">Indice della pagina</h2>
+      <p id="index-echoes">Echi</p>
+      <ol aria-labelledby="index-echoes">
+        <li><a href="#dominion">Dominio</a></li>
+        <li><a href="#knowledge">Sapienza</a></li>
+        <li><a href="#deception">Inganno</a></li>
+        <li><a href="#oblivion">Oblio</a></li>
+      </ol>
+      <p id="index-schools">Scuole</p>
+      <ol aria-labelledby="index-schools">
+        <li><a href="#warriors">Guerrieri</a></li>
+        <li><a href="#mages">Maghi</a></li>
+        <li><a href="#rogues">Furfanti</a></li>
+      </ol>
+    </nav>
+
+    <!-- sezione Echi -->
+    <section id="echoes">
+      <h2>4 Echi</h2>
+      <p>Dominio · Sapienza · Inganno · Oblio</p>
+      <p>Gli Echi sono energie primordiali che attraversano il mondo e si manifestano nelle capacità di chi riesce a entrare in sintonia con esse. Tu sei un Risonante: puoi armonizzare due Echi e guidare combattenti di tradizioni diverse sotto un’unica guida.</p>
+
+      <!-- Eco: Dominio -->
+      <article id="dominion">
+        <img
+          src="/images/icons/echo-dominion-mobile.webp"
+          srcset="/images/icons/echo-dominion-mobile.webp 100w, /images/icons/echo-dominion-desktop.webp 400w"
+          sizes="100px"
+          alt=""
+          width="100"
+          height="100"
+          loading="lazy"
+        >
+        <h3>Dominio</h3>
+        <p>La volontà di prevalere</p>
+        <p>Il Dominio incarna forza, determinazione e coraggio. Il suo potere nasce dalla capacità di resistere alle avversità, superare i propri limiti e proteggere ciò che conta. Chi lo incanala trova nella volontà la forza per affrontare gli ostacoli.</p>
+        <p><strong>In battaglia:</strong> vantaggio su Sapienza (+1 ATK); svantaggio contro Inganno (Inganno ottiene +1 ATK); bonus reciproco con Oblio (+1 ATK per entrambi).</p>
+      </article>
+
+      <!-- Eco: Sapienza -->
+      <article id="knowledge">
+        <img
+          src="/images/icons/echo-knowledge-mobile.webp"
+          srcset="/images/icons/echo-knowledge-mobile.webp 100w, /images/icons/echo-knowledge-desktop.webp 400w"
+          sizes="100px"
+          alt=""
+          width="100"
+          height="100"
+          loading="lazy"
+        >
+        <h3>Sapienza</h3>
+        <p>La volontà di comprendere</p>
+        <p>La Sapienza nasce dalla curiosità e dalla disciplina della mente. Chi entra in sintonia con questo Eco cerca di comprendere le leggi del mondo e trasformare la conoscenza in potere, attraverso lo studio, la precisione e la padronanza delle energie.</p>
+        <p><strong>In battaglia:</strong> vantaggio su Oblio (+1 ATK); svantaggio contro Dominio (Dominio ottiene +1 ATK); bonus reciproco con Inganno (+1 ATK per entrambi).</p>
+      </article>
+
+      <!-- Eco: Inganno -->
+      <article id="deception">
+        <img
+          src="/images/icons/echo-deception-mobile.webp"
+          srcset="/images/icons/echo-deception-mobile.webp 100w, /images/icons/echo-deception-desktop.webp 400w"
+          sizes="100px"
+          alt=""
+          width="100"
+          height="100"
+          loading="lazy"
+        >
+        <h3>Inganno</h3>
+        <p>La volontà di adattarsi</p>
+        <p>L’Inganno esprime astuzia, libertà e capacità di trovare una strada dove gli altri vedono un ostacolo. Non coincide necessariamente con la malvagità: è il potere di cambiare prospettiva, sfuggire alle aspettative e affrontare l’imprevisto.</p>
+        <p><strong>In battaglia:</strong> +1 ATK contro Dominio; bonus reciproco di +1 ATK contro Sapienza; subisce il vantaggio di Oblio.</p>
+      </article>
+
+      <!-- Eco: Oblio -->
+      <article id="oblivion">
+        <img
+          src="/images/icons/echo-oblivion-mobile.webp"
+          srcset="/images/icons/echo-oblivion-mobile.webp 100w, /images/icons/echo-oblivion-desktop.webp 400w"
+          sizes="100px"
+          alt=""
+          width="100"
+          height="100"
+          loading="lazy"
+        >
+        <h3>Oblio</h3>
+        <p>Oblio è uno dei quattro Echi che un Risonante può armonizzare. Le sue origini e il suo significato sono legati ai misteri del mondo e alle tracce di ciò che è stato.</p>
+        <p><strong>In battaglia:</strong> +1 ATK contro Inganno; bonus reciproco di +1 ATK contro Dominio; subisce il vantaggio di Sapienza.</p>
+      </article>
+    </section>
+
+    <!-- sezione Scuole -->
+    <section id="schools">
+      <h2>3 Scuole</h2>
+
+      <!-- Scuola: Guerrieri -->
+      <article id="warriors">
+        <img
+          src="/images/icons/school-warriors-mobile.webp"
+          srcset="/images/icons/school-warriors-mobile.webp 100w, /images/icons/school-warriors-desktop.webp 400w"
+          sizes="100px"
+          alt=""
+          width="100"
+          height="100"
+          loading="lazy"
+        >
+        <h3>Guerrieri</h3>
+        <p>Forza, coraggio e disciplina guidano i combattenti di questa Scuola, addestrati alla resistenza e alla padronanza della propria volontà.</p>
+      </article>
+
+      <!-- Scuola: Maghi -->
+      <article id="mages">
+        <img
+          src="/images/icons/school-mages-mobile.webp"
+          srcset="/images/icons/school-mages-mobile.webp 100w, /images/icons/school-mages-desktop.webp 400w"
+          sizes="100px"
+          alt=""
+          width="100"
+          height="100"
+          loading="lazy"
+        >
+        <h3>Maghi</h3>
+        <p>Studio, ricerca e sperimentazione permettono ai Maghi di comprendere gli Echi e sviluppare le proprie capacità arcane.</p>
+      </article>
+
+      <!-- Scuola: Furfanti -->
+      <article id="rogues">
+        <img
+          src="/images/icons/school-rogues-mobile.webp"
+          srcset="/images/icons/school-rogues-mobile.webp 100w, /images/icons/school-rogues-desktop.webp 400w"
+          sizes="100px"
+          alt=""
+          width="100"
+          height="100"
+          loading="lazy"
+        >
+        <h3>Furfanti</h3>
+        <p>Agilità, astuzia e capacità di adattamento sono al centro di una Scuola che insegna a riconoscere le debolezze degli avversari e sfruttare le opportunità.</p>
+      </article>
+    </section>
+
+    <!-- link utili a fine pagina -->
+    <nav aria-label="Link utili">
+      <ul>
+        <li><a href="/carte/">Scopri le carte</a></li>
+        <li><a href="/regolamento/">Leggi il regolamento</a></li>
+      </ul>
+    </nav>
+
+  </main>
+  <load src="_partials/footer-it.html"/>
+  <!--end of the body-->
+  <!-- link to the JavaScript file -->
+  <!-- <script src="/_js/main.js" type="module"></script> -->
+</body>
+</html>

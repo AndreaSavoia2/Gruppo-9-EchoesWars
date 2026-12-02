@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <load
+    src="_partials/head.html"
+    title="Echoes and Schools: Powers and Disciplines - Echoes' War"
+    description="Explore the Echoes and Schools of Echoes' War: Dominion, Knowledge, Deception and Oblivion, their strengths and weaknesses, and Warriors, Mages and Rogues."
+    path="/en/echoes-and-schools/"
+    pathIt="/echi-e-scuole/"
+    pathEn="/en/echoes-and-schools/"
+    imageAlt="Golden emblem with a blue central star and a swirl of four colours."
+  />
+  <!-- structured data: breadcrumb path of the page -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://echoeswar.it/en/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Echoes and Schools",
+          "item": "https://echoeswar.it/en/echoes-and-schools/"
+        }
+      ]
+    }
+  </script>
+</head>
+<body>
+  <!-- page content -->
+  <load src="_partials/header-en.html"/>
+  <main id="content">
+
+    <!-- page header: breadcrumb and title -->
+    <header>
+      <nav aria-label="Breadcrumb">
+        <ol>
+          <li><a href="/en/">Home</a></li>
+          <li><span aria-current="page">Echoes and Schools</span></li>
+        </ol>
+      </nav>
+      <h1>Echoes and Schools</h1>
+    </header>
+
+    <!-- contents: two groups (Echoes and Schools), each entry links to its card -->
+    <nav id="index" aria-labelledby="index-title">
+      <h2 id="index-title">Page contents</h2>
+      <p id="index-echoes">Echoes</p>
+      <ol aria-labelledby="index-echoes">
+        <li><a href="#dominion">Dominion</a></li>
+        <li><a href="#knowledge">Knowledge</a></li>
+        <li><a href="#deception">Deception</a></li>
+        <li><a href="#oblivion">Oblivion</a></li>
+      </ol>
+      <p id="index-schools">Schools</p>
+      <ol aria-labelledby="index-schools">
+        <li><a href="#warriors">Warriors</a></li>
+        <li><a href="#mages">Mages</a></li>
+        <li><a href="#rogues">Rogues</a></li>
+      </ol>
+    </nav>
+
+    <!-- Echoes section -->
+    <section id="echoes">
+      <h2>4 Echoes</h2>
+      <p>Dominion · Knowledge · Deception · Oblivion</p>
+      <p>Echoes are primordial energies that flow through the world and appear in the abilities of those who can attune to them. You are a Resonant: you can harmonize two Echoes and lead fighters from different traditions under one command.</p>
+
+      <!-- Echo: Dominion -->
+      <article id="dominion">
+        <img
+          src="/images/icons/echo-dominion-mobile.webp"
+          srcset="/images/icons/echo-dominion-mobile.webp 100w, /images/icons/echo-dominion-desktop.webp 400w"
+          sizes="100px"
+          alt=""
+          width="100"
+          height="100"
+          loading="lazy"
+        >
+        <h3>Dominion</h3>
+        <p>The will to prevail</p>
+        <p>Dominion embodies strength, determination and courage. Its power comes from the ability to withstand adversity, push beyond one’s limits and protect what matters. Those who channel it find in their will the strength to face obstacles.</p>
+        <p><strong>In battle:</strong> advantage over Knowledge (+1 ATK); disadvantage against Deception (Deception gains +1 ATK); mutual bonus with Oblivion (+1 ATK for both).</p>
+      </article>
+
+      <!-- Echo: Knowledge -->
+      <article id="knowledge">
+        <img
+          src="/images/icons/echo-knowledge-mobile.webp"
+          srcset="/images/icons/echo-knowledge-mobile.webp 100w, /images/icons/echo-knowledge-desktop.webp 400w"
+          sizes="100px"
+          alt=""
+          width="100"
+          height="100"
+          loading="lazy"
+        >
+        <h3>Knowledge</h3>
+        <p>The will to understand</p>
+        <p>Knowledge comes from curiosity and discipline of the mind. Those who attune to this Echo seek to understand the laws of the world and turn knowledge into power through study, precision and mastery of energies.</p>
+        <p><strong>In battle:</strong> advantage over Oblivion (+1 ATK); disadvantage against Dominion (Dominion gains +1 ATK); mutual bonus with Deception (+1 ATK for both).</p>
+      </article>
+
+      <!-- Echo: Deception -->
+      <article id="deception">
+        <img
+          src="/images/icons/echo-deception-mobile.webp"
+          srcset="/images/icons/echo-deception-mobile.webp 100w, /images/icons/echo-deception-desktop.webp 400w"
+          sizes="100px"
+          alt=""
+          width="100"
+          height="100"
+          loading="lazy"
+        >
+        <h3>Deception</h3>
+        <p>The will to adapt</p>
+        <p>Deception expresses cunning, freedom and the ability to find a way where others see an obstacle. It does not necessarily mean evil: it is the power to change perspective, defy expectations and face the unexpected.</p>
+        <p><strong>In battle:</strong> +1 ATK against Dominion; mutual +1 ATK bonus against Knowledge; is at a disadvantage against Oblivion.</p>
+      </article>
+
+      <!-- Echo: Oblivion -->
+      <article id="oblivion">
+        <img
+          src="/images/icons/echo-oblivion-mobile.webp"
+          srcset="/images/icons/echo-oblivion-mobile.webp 100w, /images/icons/echo-oblivion-desktop.webp 400w"
+          sizes="100px"
+          alt=""
+          width="100"
+          height="100"
+          loading="lazy"
+        >
+        <h3>Oblivion</h3>
+        <p>Oblivion is one of the four Echoes a Resonant can harmonize. Its origins and meaning are tied to the mysteries of the world and the traces of what once was.</p>
+        <p><strong>In battle:</strong> +1 ATK against Deception; mutual +1 ATK bonus against Dominion; is at a disadvantage against Knowledge.</p>
+      </article>
+    </section>
+
+    <!-- Schools section -->
+    <section id="schools">
+      <h2>3 Schools</h2>
+
+      <!-- School: Warriors -->
+      <article id="warriors">
+        <img
+          src="/images/icons/school-warriors-mobile.webp"
+          srcset="/images/icons/school-warriors-mobile.webp 100w, /images/icons/school-warriors-desktop.webp 400w"
+          sizes="100px"
+          alt=""
+          width="100"
+          height="100"
+          loading="lazy"
+        >
+        <h3>Warriors</h3>
+        <p>Strength, courage and discipline guide the fighters of this School, trained in endurance and mastery of their own will.</p>
+      </article>
+
+      <!-- School: Mages -->
+      <article id="mages">
+        <img
+          src="/images/icons/school-mages-mobile.webp"
+          srcset="/images/icons/school-mages-mobile.webp 100w, /images/icons/school-mages-desktop.webp 400w"
+          sizes="100px"
+          alt=""
+          width="100"
+          height="100"
+          loading="lazy"
+        >
+        <h3>Mages</h3>
+        <p>Study, research and experimentation allow Mages to understand the Echoes and develop their arcane abilities.</p>
+      </article>
+
+      <!-- School: Rogues -->
+      <article id="rogues">
+        <img
+          src="/images/icons/school-rogues-mobile.webp"
+          srcset="/images/icons/school-rogues-mobile.webp 100w, /images/icons/school-rogues-desktop.webp 400w"
+          sizes="100px"
+          alt=""
+          width="100"
+          height="100"
+          loading="lazy"
+        >
+        <h3>Rogues</h3>
+        <p>Agility, cunning and adaptability are at the heart of a School that teaches fighters to spot opponents’ weaknesses and make the most of opportunities.</p>
+      </article>
+    </section>
+
+    <!-- useful links at the end of the page -->
+    <nav aria-label="Useful links">
+      <ul>
+        <li><a href="/en/cards/">Discover the cards</a></li>
+        <li><a href="/en/rules/">Read the rules</a></li>
+      </ul>
+    </nav>
+
+  </main>
+  <load src="_partials/footer-en.html"/>
+  <!--end of the body-->
+  <!-- link to the JavaScript file -->
+  <!-- <script src="/_js/main.js" type="module"></script> -->
+</body>
+</html>
