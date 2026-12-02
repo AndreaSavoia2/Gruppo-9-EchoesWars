@@ -51,7 +51,7 @@ export default defineConfig({
         // --- Italiano ---
         home: resolve(projectDir, 'src/index.html'),
         regolamento: resolve(projectDir, 'src/regolamento/index.html'),
-        fazioni: resolve(projectDir, 'src/fazioni/index.html'),
+        echiEScuole: resolve(projectDir, 'src/echi-e-scuole/index.html'),
         carte: resolve(projectDir, 'src/carte/index.html'),
         glossario: resolve(projectDir, 'src/glossario/index.html'),
         chiSiamo: resolve(projectDir, 'src/chi-siamo/index.html'),
@@ -63,7 +63,7 @@ export default defineConfig({
         // --- Inglese ---
         homeEn: resolve(projectDir, 'src/en/index.html'),
         rulesEn: resolve(projectDir, 'src/en/rules/index.html'),
-        factionsEn: resolve(projectDir, 'src/en/factions/index.html'),
+        echoesAndSchoolsEn: resolve(projectDir, 'src/en/echoes-and-schools/index.html'),
         cardsEn: resolve(projectDir, 'src/en/cards/index.html'),
         glossaryEn: resolve(projectDir, 'src/en/glossary/index.html'),
         aboutUsEn: resolve(projectDir, 'src/en/about-us/index.html'),
