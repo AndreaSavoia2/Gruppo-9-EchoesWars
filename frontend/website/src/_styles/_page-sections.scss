@@ -6,6 +6,7 @@
 //  - link utili a fine pagina
 // =============================================================
 
+@use "sass:color";
 @use "../../../shared/styles/colors" as c;
 @use "../../../shared/styles/spacing" as s;
 @use "../../../shared/styles/breakpoints" as bp;
@@ -13,8 +14,26 @@
 @use "page-layout" as l;
 
 // Icone (file in public/images/icons)
-$icon-arrow-down: url("/images/icons/icon-arrow-down.svg");
 $icon-arrow-up: url("/images/icons/icon-arrow-up.svg");
+$icon-diamonds: url("/images/icons/icon-diamonds.svg");
+
+// Sfondo della pagina: gradiente chiaro, giallo caldo e azzurro cielo
+// (colori scelti dal gruppo; se servono altrove vanno in _colors.scss)
+$gradient-yellow-1: #fff3ce;
+$gradient-blue-1: #d0e9f7;
+$gradient-yellow-2: #fef6dd;
+$gradient-blue-2: #c8e6fc;
+$gradient-yellow-3: #fcecb4;
+$gradient-blue-3: #e0edf2;
+$page-gradient: linear-gradient(
+  170deg,
+  $gradient-yellow-1 0%,
+  $gradient-blue-1 22%,
+  $gradient-yellow-2 42%,
+  $gradient-blue-2 62%,
+  $gradient-yellow-3 82%,
+  $gradient-blue-3 100%
+);
 
 // Linea dorata sotto i titoli (dal Figma: 64px × 2px)
 $divider-width: 4rem;
@@ -22,6 +41,13 @@ $divider-height: 2px;
 
 // Ombra dei bottoni pill (dal Figma)
 $pill-shadow: 0 6px 8px rgba(0, 0, 0, 0.15);
+
+// ---------------------------------------------------------------
+// Sfondo del contenuto: il gradiente si vede dietro a tutta la pagina
+// ---------------------------------------------------------------
+main {
+  background: $page-gradient;
+}
 
 // ---------------------------------------------------------------
 // Indice della pagina
@@ -82,16 +108,6 @@ main > nav#index {
       font-weight: t.$font-weight-semibold;
     }
 
-    // Freccia a destra (decorativa)
-    &::after {
-      content: "";
-      flex-shrink: 0;
-      width: 1.25rem; // 20px
-      height: 1.25rem;
-      margin-left: auto;
-      background: $icon-arrow-down center / contain no-repeat;
-    }
-
     &:hover {
       background-color: c.$color-bg-secondary;
     }
@@ -106,12 +122,10 @@ main > section {
   @include s.section-space;
   @include s.stack(md);
 
+  // Capitoli alterni: uno lascia vedere il gradiente, l'altro ha un
+  // velo chiaro semitrasparente sopra
   &:nth-of-type(odd) {
-    background-color: c.$color-bg-secondary;
-  }
-
-  &:nth-of-type(even) {
-    background-color: c.$color-bg-primary;
+    background-color: color.change(c.$color-bg-primary, $alpha: 0.6);
   }
 
   // Titolo del capitolo con la linea dorata sotto
@@ -172,12 +186,13 @@ main > section {
 }
 
 // ---------------------------------------------------------------
-// Link utili a fine pagina (bottoni pill)
+// Link utili a fine pagina (bottoni)
+// Dal Figma: sfondo sfumato dorato, bordo dorato, ombra, titolo in
+// Cinzel grassetto con due rombi decorativi ai lati.
 // ---------------------------------------------------------------
 main > nav[aria-label="Link utili"] {
   @include l.side-space;
   @include s.section-space;
-  background-color: c.$color-bg-secondary;
 
   ul {
     display: flex;
@@ -189,20 +204,37 @@ main > nav[aria-label="Link utili"] {
 
   a {
     @include s.touch-target;
+    @include s.inline-gap;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: s.$space-xs s.$space-lg;
-    border: 1px solid c.$color-text-primary;
-    border-radius: s.$radius-pill;
-    background-color: c.$color-bg-decorative;
+    padding: s.$space-xs;
+    border: 1px solid c.$color-border;
+    border-radius: s.$radius-sm;
+    background: linear-gradient(to bottom, c.$color-bg-decorative, c.$color-border);
     box-shadow: $pill-shadow;
     color: c.$color-text-primary;
-    font-weight: t.$font-weight-medium;
+    font-family: t.$font-title;
+    font-size: 1.25rem; // 20px
+    font-weight: t.$font-weight-bold;
     text-decoration: none;
 
+    // Rombi decorativi prima e dopo il testo (quello dopo è lo specchio)
+    &::before,
+    &::after {
+      content: "";
+      flex-shrink: 0;
+      width: 1rem; // 16px
+      height: 0.5rem; // 8px
+      background: $icon-diamonds center / contain no-repeat;
+    }
+
+    &::after {
+      transform: scaleX(-1);
+    }
+
     &:hover {
-      background-color: c.$color-border;
+      filter: brightness(1.08);
     }
   }
 }

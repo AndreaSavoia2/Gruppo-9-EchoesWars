@@ -73,12 +73,6 @@ $check-size: 1.375rem; // 22px
       margin-inline: 0;
       margin-bottom: 0;
     }
-
-    // "Torna all'indice" sotto a tutto, a tutta larghezza
-    > p:last-child {
-      grid-column: 1 / -1;
-      margin-bottom: 0;
-    }
   }
 }
 
@@ -253,4 +247,12 @@ $check-size: 1.375rem; // 22px
 #victory > section {
   @extend %info-card;
   @include s.stack(sm);
+}
+
+// "Torna all'indice" a fine pagina, sotto a tutto, a tutta larghezza
+@media (min-width: bp.$bp-desktop) {
+  #victory > p:last-child {
+    grid-column: 1 / -1;
+    margin-bottom: 0;
+  }
 }

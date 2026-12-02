@@ -21,8 +21,8 @@ $bg-mobile: url("/images/decorations/page-header-mobile.webp");
 $bg-desktop: url("/images/decorations/page-header-desktop.webp");
 
 // Spazio sopra il testo, dove lo sfondo resta ben visibile
-$space-above-mobile: s.$space-3xl + s.$space-lg; // 128px
-$space-above-desktop: s.$space-3xl * 2; // 192px
+$space-above-mobile: s.$space-3xl + s.$space-2xl; // 160px
+$space-above-desktop: s.$space-3xl * 2 + s.$space-2xl; // 256px
 
 // Velo chiaro sopra lo sfondo, per tenere leggibile il testo.
 // Parte trasparente in alto (l'immagine si vede) e diventa quasi opaco
