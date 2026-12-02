@@ -1,5 +1,3 @@
-## Flavio
-
 # Echoes' War · Game platform (game-app)
 
 The game part of Echoes' War: Login and registration, Home, Play (random match and friend challenge),
@@ -105,4 +103,5 @@ docs/
   login.md            how login, registration and the token work
   translations.md     how the Italian / English texts work (t() function)
   api-status.md       what is connected to the backend and what is missing
+  project-map.md      what every part of the project and every file is for
 ```
