@@ -1,0 +1,135 @@
+// Styles of GameCard.jsx
+@use "../../../../shared/styles/colors" as c;
+@use "../../styles/text" as t;
+
+.game-card {
+  container-type: inline-size;
+  position: relative;
+  aspect-ratio: 750/1050;
+  flex-shrink: 0;
+  font-family: 'EB Garamond',serif;
+  -webkit-user-select: none;
+  user-select: none;
+
+  &--frame {
+    color: #3a2916;
+  }
+
+  &--not-frame {
+    color: c.$color-bg-primary;
+  }
+}
+
+.game-card__box {
+  position: absolute;
+  inset: 0;
+  border-radius: 4%;
+  border-style: solid;
+  border-width: calc(12 * var(--u));
+  border-color: c.$color-border;
+  background-color: c.$color-text-primary;
+}
+
+.game-card__image {
+  position: absolute;
+  object-fit: cover;
+}
+
+.game-card__grid {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  background-image: radial-gradient(circle at 50% 35%,#7d6a58,#2b241d 80%);
+  font-family: 'Cormorant Garamond',serif;
+  font-weight: t.$font-weight-bold;
+  letter-spacing: 0.2em;
+  color: rgba(#f4e8d0, 0.4);
+}
+
+.game-card__image-2 {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.game-card__icon {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  mix-blend-mode: multiply;
+}
+
+.game-card__image-3 {
+  position: absolute;
+}
+
+.game-card__image-4 {
+  position: absolute;
+}
+
+.game-card__row {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-family: 'Cormorant Garamond',serif;
+  line-height: 1.05;
+  font-weight: t.$font-weight-bold;
+}
+
+.game-card__row-2 {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.game-card__box-2 {
+  width: 100%;
+  text-align: center;
+  line-height: 1.18;
+}
+
+.game-card__b {
+  margin-bottom: 0.25em;
+  display: block;
+  font-weight: t.$font-weight-bold;
+}
+
+.game-card__i {
+  font-weight: t.$font-weight-medium;
+}
+
+.game-card__stat-value {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Playfair Display',serif;
+  line-height: 1;
+  font-weight: 900;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+.game-card__band {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  overflow: hidden;
+  line-height: 1;
+  font-weight: t.$font-weight-bold;
+  white-space: nowrap;
+  color: #f3e5c2;
+}
+
+.game-card--full-width {
+  width: 100%;
+}

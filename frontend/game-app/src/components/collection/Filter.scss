@@ -1,0 +1,191 @@
+// Styles of Filter.jsx
+@use "../../../../shared/styles/colors" as c;
+@use "../../../../shared/styles/spacing" as sp;
+@use "../../../../shared/styles/breakpoints" as bp;
+@use "../../styles/text" as t;
+
+.filter {
+  @media (min-width: bp.$bp-desktop) {
+    position: relative;
+  }
+}
+
+.filter__button {
+  display: flex;
+  min-height: 2.75rem; // 44px
+  align-items: center;
+  gap: sp.$space-2xs;
+  border-radius: sp.$radius-pill;
+  padding-right: 0.875rem; // 14px
+  padding-left: 1.125rem; // 18px
+  font-weight: t.$font-weight-medium;
+
+  @media (min-width: bp.$bp-desktop) {
+    min-height: 3rem; // 48px
+  }
+}
+
+.filter__icon {
+  width: 1.125rem; // 18px
+  height: 1.125rem; // 18px
+}
+
+.filter__column {
+  position: absolute;
+  inset-inline: 0;
+  top: 100%;
+  z-index: 30;
+  margin-top: sp.$space-3xs;
+  display: flex;
+  flex-direction: column;
+  gap: sp.$space-xs;
+  border-radius: sp.$radius-lg;
+  border-style: solid;
+  border-width: 1px;
+  border-color: c.$color-border;
+  background-color: c.$color-bg-primary;
+  padding: 1.25rem; // 20px
+  box-shadow: 0 8px 12px rgba(33,38,43,0.15);
+
+  @media (min-width: bp.$bp-desktop) {
+    right: auto;
+    width: max-content;
+    min-width: 18.75rem; // 300px
+  }
+}
+
+.filter__text {
+  line-height: 1.4;
+  font-weight: t.$font-weight-semibold;
+  color: c.$color-text-secondary;
+}
+
+.filter__grid {
+  display: grid;
+  column-gap: sp.$space-3xs;
+
+  &--length {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  &--not-length {
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+  }
+}
+
+.filter__label {
+  display: flex;
+  min-height: 2.75rem; // 44px
+  cursor: pointer;
+  align-items: center;
+  gap: sp.$space-xs;
+  border-radius: 14px;
+  padding-inline: sp.$space-2xs;
+
+  &--is-selected {
+    background-color: c.$color-bg-secondary;
+    font-weight: t.$font-weight-semibold;
+  }
+}
+
+.filter__label-2 {
+  display: flex;
+  width: 1.375rem; // 22px
+  height: 1.375rem; // 22px
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: sp.$radius-pill;
+  border-style: solid;
+  border-width: 1.5px;
+  border-color: c.$color-text-primary;
+  background-color: c.$color-bg-primary;
+
+  :where(.peer):focus-visible ~ & {
+    outline-style: solid;
+    outline-width: 2px;
+  }
+}
+
+.filter__label-3 {
+  width: 0.75rem; // 12px
+  height: 0.75rem; // 12px
+  border-radius: sp.$radius-pill;
+  background-color: c.$color-text-primary;
+}
+
+.filter__label-4 {
+  display: flex;
+  width: 1.375rem; // 22px
+  height: 1.375rem; // 22px
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.25rem;
+
+  :where(.peer):focus-visible ~ & {
+    outline-style: solid;
+    outline-width: 2px;
+  }
+
+  &--is-selected {
+    background-color: c.$color-text-primary;
+  }
+
+  &--not-is-selected {
+    border-style: solid;
+    border-width: 1.5px;
+    border-color: c.$color-text-primary;
+    background-color: c.$color-bg-primary;
+  }
+}
+
+.filter__icon-2 {
+  width: 1.375rem; // 22px
+  height: 1.375rem; // 22px
+}
+
+.filter__row {
+  display: flex;
+  align-items: center;
+  gap: sp.$space-sm;
+}
+
+.filter__button-2 {
+  border-radius: sp.$radius-pill;
+  border-style: solid;
+  border-width: 1px;
+  border-color: c.$color-text-primary;
+  background-color: c.$color-bg-decorative;
+  padding-inline: sp.$space-lg;
+  padding-block: sp.$space-xs;
+  font-weight: t.$font-weight-medium;
+  box-shadow: 0 6px 8px rgba(0,0,0,0.15);
+}
+
+.filter__button-3 {
+  font-weight: t.$font-weight-medium;
+  color: c.$color-text-secondary;
+  text-decoration-line: underline;
+}
+
+.filter__toggle--closed {
+  border-style: solid;
+  border-width: 1px;
+  border-color: c.$color-text-primary;
+  background-color: c.$color-bg-primary;
+}
+
+.filter__toggle--applied {
+  border-style: solid;
+  border-width: 1.5px;
+  border-color: c.$color-text-primary;
+  background-color: c.$color-bg-decorative;
+}
+
+.filter__toggle--open {
+  border-style: solid;
+  border-width: 2px;
+  border-color: c.$color-text-primary;
+  background-color: c.$color-bg-secondary;
+}

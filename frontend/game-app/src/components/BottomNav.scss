@@ -1,0 +1,64 @@
+// Styles of BottomNav.jsx
+@use "../../../shared/styles/colors" as c;
+@use "../../../shared/styles/spacing" as sp;
+@use "../../../shared/styles/breakpoints" as bp;
+@use "../styles/text" as t;
+@use "../styles/variables" as v;
+
+.bottom-nav {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 10;
+  border-top-style: solid;
+  border-top-width: 1px;
+  border-color: c.$color-bg-decorative;
+  background-color: c.$color-bg-secondary;
+  padding-inline: sp.$space-3xs;
+  padding-bottom: sp.$space-2xs;
+
+  @media (min-width: v.$bp-small) {
+    padding-inline: sp.$space-xs;
+  }
+
+  @media (min-width: bp.$bp-desktop) {
+    display: none;
+  }
+}
+
+.bottom-nav__list {
+  display: flex;
+  height: 5rem; // 80px
+  align-items: center;
+  justify-content: space-between;
+}
+
+.bottom-nav__link {
+  display: flex;
+  height: 3.5rem; // 56px
+  min-width: 3.5rem; // 56px
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: sp.$space-3xs;
+  border-radius: 14px;
+  padding-inline: 0.375rem; // 6px
+  font-size: 0.875rem; // 14px
+  line-height: 1.4286;
+  font-weight: t.$font-weight-medium;
+
+  @media (min-width: 25em) {
+    font-size: 1rem; // 16px
+    line-height: 1.5;
+  }
+
+  &--active {
+    background-color: v.$color-gold-active;
+  }
+}
+
+.bottom-nav__image {
+  width: 1.5rem; // 24px
+  height: 1.5rem; // 24px
+  object-fit: cover;
+}

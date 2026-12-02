@@ -1,0 +1,143 @@
+// Styles of AccountData.jsx
+@use "../../../shared/styles/colors" as c;
+@use "../../../shared/styles/spacing" as sp;
+@use "../../../shared/styles/breakpoints" as bp;
+@use "../styles/text" as t;
+
+.account-data__column {
+  display: flex;
+  flex-direction: column;
+  gap: sp.$space-sm;
+
+  @media (min-width: bp.$bp-desktop) {
+    max-width: 36rem; // 576px
+  }
+}
+
+.account-data__link {
+  align-self: flex-start;
+  font-weight: t.$font-weight-medium;
+  text-decoration-line: underline;
+}
+
+.account-data__section {
+  display: flex;
+  flex-direction: column;
+  gap: sp.$space-xs;
+  border-radius: sp.$radius-lg;
+  border-style: solid;
+  border-width: 1px;
+  border-color: c.$color-bg-decorative;
+  background-color: c.$color-bg-primary;
+  padding: 1.25rem; // 20px
+}
+
+.account-data__heading {
+  font-family: t.$font-title;
+  font-size: t.$font-size-h2;
+}
+
+.account-data__skeleton {
+  height: 4rem; // 64px
+}
+
+.account-data__list {
+  display: flex;
+  flex-direction: column;
+  gap: sp.$space-2xs;
+}
+
+.account-data__term {
+  font-size: t.$font-size-caption;
+  font-weight: t.$font-weight-medium;
+  color: c.$color-text-secondary;
+}
+
+.account-data__value {
+  font-weight: t.$font-weight-semibold;
+}
+
+.account-data__term-2 {
+  font-size: t.$font-size-caption;
+  font-weight: t.$font-weight-medium;
+  color: c.$color-text-secondary;
+}
+
+.account-data__value-2 {
+  font-weight: t.$font-weight-semibold;
+  word-break: break-all;
+}
+
+.account-data__button {
+  width: 100%;
+
+  @media (min-width: bp.$bp-desktop) {
+    width: auto;
+    align-self: flex-start;
+  }
+}
+
+.account-data__section-2 {
+  display: flex;
+  flex-direction: column;
+  gap: sp.$space-xs;
+  border-radius: sp.$radius-lg;
+  border-style: solid;
+  border-width: 1px;
+  border-color: c.$color-bg-decorative;
+  background-color: c.$color-bg-primary;
+  padding: 1.25rem; // 20px
+}
+
+.account-data__heading-2 {
+  font-family: t.$font-title;
+  font-size: t.$font-size-h2;
+}
+
+.account-data__skeleton-2 {
+  height: 6rem; // 96px
+}
+
+.account-data__list-2 {
+  display: flex;
+  flex-direction: column;
+  gap: sp.$space-2xs;
+}
+
+.account-data__item {
+  display: flex;
+  flex-direction: column;
+  border-radius: 0.75rem;
+  background-color: c.$color-bg-secondary;
+  padding-inline: sp.$space-sm;
+  padding-block: sp.$space-xs;
+}
+
+.account-data__label {
+  font-weight: t.$font-weight-semibold;
+}
+
+.account-data__label-2 {
+  margin-left: sp.$space-2xs;
+  font-size: t.$font-size-caption;
+  font-weight: t.$font-weight-medium;
+  color: c.$color-success;
+}
+
+.account-data__label-3 {
+  font-size: t.$font-size-caption;
+  color: c.$color-text-secondary;
+}
+
+.account-data__button-2 {
+  width: 100%;
+
+  @media (min-width: bp.$bp-desktop) {
+    width: auto;
+    align-self: flex-start;
+  }
+}
+
+.account-data__text {
+  color: c.$color-text-secondary;
+}

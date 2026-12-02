@@ -1,0 +1,7 @@
+// Styles of ComingSoonPage.jsx
+@use "../styles/text" as t;
+
+.coming-soon-page__link {
+  font-weight: t.$font-weight-medium;
+  text-decoration-line: underline;
+}

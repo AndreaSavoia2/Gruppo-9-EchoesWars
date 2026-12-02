@@ -1,0 +1,40 @@
+// Styles of HowToPlay.jsx
+@use "../../../shared/styles/spacing" as sp;
+@use "../../../shared/styles/breakpoints" as bp;
+@use "../styles/text" as t;
+
+.how-to-play__column {
+  display: flex;
+  flex-direction: column;
+  gap: sp.$space-md;
+}
+
+.how-to-play__link {
+  display: none;
+  font-weight: t.$font-weight-medium;
+  text-decoration-line: underline;
+
+  @media (min-width: bp.$bp-desktop) {
+    display: block;
+  }
+}
+
+.how-to-play__column-2 {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem; // 10px
+
+  @media (min-width: bp.$bp-desktop) {
+    display: none;
+  }
+}
+
+.how-to-play__box {
+  display: none;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: sp.$space-md;
+
+  @media (min-width: bp.$bp-desktop) {
+    display: grid;
+  }
+}
