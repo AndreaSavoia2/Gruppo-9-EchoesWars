@@ -3,9 +3,11 @@
 // =============================================================
 
 // Moduli condivisi, importati con namespace
+@use "sass:color";
 @use "../../../shared/styles/colors" as c;
 @use "../../../shared/styles/spacing" as s;
 @use "../../../shared/styles/breakpoints" as bp;
+@use "../../../shared/styles/typography" as t;
 
 // Dimensioni del logo (da verificare sul Figma: qui solo l'altezza,
 // la larghezza si calcola da sola con width: auto)
@@ -14,8 +16,18 @@ $logo-height-desktop: 5rem; // 48px
 $wordmark-height-mobile: 2rem; // 20px
 $wordmark-height-desktop: 3rem; // 24px
 
-// Ombra della navbar (dal Figma)
-$header-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+// Sfondo e bordo della navbar: crema semitrasparente (se sotto passa
+// qualcosa, per esempio con la barra fissa, si intravede) e linea dorata
+// sottile come i riquadri della pagina, con la stessa ombra calda.
+$header-bg: color.change(c.$color-bg-secondary, $alpha: 0.92);
+$header-blur: 8px;
+$header-shadow:
+  0 1px 0 c.$color-border,
+  0 4px 12px color.change(c.$color-text-secondary, $alpha: 0.18);
+
+// Icona dei rombi (file in public/images/icons), usata come ornamento
+// sotto la voce del menu della pagina attiva
+$icon-diamonds: url("/images/icons/icon-diamonds.svg");
 
 // Spazio interno a sinistra e a destra: stessi valori di s.page-container,
 // ma senza larghezza massima, così l'header resta largo quanto lo schermo.
@@ -46,10 +58,12 @@ $header-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 body > header {
   @include side-padding; // stacca dai bordi il primo e l'ultimo elemento
   position: relative; // riferimento per il menu mobile aperto
+  z-index: 10; // il menu aperto sta sopra all'intestazione della pagina
   display: flex; // elementi in riga
   align-items: center; // centrati in verticale
   min-height: 4rem; // 64px su mobile
-  background-color: c.$color-bg-secondary;
+  background-color: $header-bg;
+  backdrop-filter: blur($header-blur);
   box-shadow: $header-shadow;
 
   // ---------- Logo: il primo link dell'header ----------
@@ -112,16 +126,26 @@ body > header {
   nav > ul {
     @include side-padding; // link allineati al logo
     @include s.stack(sm); // link in colonna
+    gap: 0; // le voci sono separate da una linea, non da uno spazio
     display: none; // chiuso
     position: absolute;
     top: 100%; // subito sotto la navbar
     left: 0;
     right: 0;
     margin: 0;
-    padding-block: s.$space-sm;
+    padding-block: s.$space-2xs;
     list-style: none;
+    // pannello come i riquadri: bordo dorato, angoli in basso arrotondati
+    border: 1px solid c.$color-border;
+    border-top: 0;
+    border-radius: 0 0 s.$radius-lg s.$radius-lg;
     background-color: c.$color-bg-secondary;
     box-shadow: $header-shadow;
+  }
+
+  // Linea dorata tra una voce e l'altra (solo nel menu mobile)
+  nav > ul > li + li {
+    border-top: 1px solid c.$color-border;
   }
 
   // Menu aperto: il JS mette aria-expanded="true" sul bottone,
@@ -130,11 +154,14 @@ body > header {
     display: flex;
   }
 
+  // Voci del menu: Cinzel, come i titoli
   nav a {
+    position: relative;
     display: flex;
     align-items: center;
     min-height: 2.75rem; // 44px, area cliccabile
-    font-weight: 500; // Inter Medium
+    font-family: t.$font-title;
+    font-weight: t.$font-weight-semibold;
     color: c.$color-text-primary;
     text-decoration: none;
 
@@ -142,11 +169,20 @@ body > header {
       color: c.$color-text-secondary;
     }
 
-    // Pagina attiva (aria-current aggiunto dal JS comune)
+    // Pagina attiva (aria-current aggiunto dal JS comune): colore e due
+    // rombi dorati sotto la voce, così non è solo questione di colore
     &[aria-current="page"] {
       color: c.$color-text-secondary;
-      text-decoration: underline;
-      text-underline-offset: 0.25rem;
+
+      &::after {
+        content: "";
+        position: absolute;
+        bottom: 0.25rem;
+        left: 0;
+        width: 1rem; // 16px
+        height: 0.5rem; // 8px
+        background: $icon-diamonds center / contain no-repeat;
+      }
     }
   }
 
@@ -186,8 +222,38 @@ body > header {
       gap: s.$space-lg; // 32px tra i link
       position: static;
       padding: 0;
+      border: 0;
+      border-radius: 0;
       background: none;
       box-shadow: none;
+    }
+
+    nav > ul > li + li {
+      border-top: 0;
+    }
+
+    // Rombi al centro della voce attiva
+    nav a[aria-current="page"]::after {
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    // Al passaggio del mouse o con la tastiera compare una linea dorata
+    nav a::before {
+      content: "";
+      position: absolute;
+      right: 0;
+      bottom: 0.5rem;
+      left: 0;
+      height: 1px;
+      background-color: c.$color-border;
+      transform: scaleX(0);
+      transition: transform 0.2s ease;
+    }
+
+    nav a:hover::before,
+    nav a:focus-visible::before {
+      transform: scaleX(1);
     }
   }
 }
