@@ -1,7 +1,7 @@
 // =============================================================
 // Parti comuni delle pagine interne a capitoli:
 //  - indice della pagina (nav#index)
-//  - sezioni a tutta larghezza con sfondo alternato
+//  - capitoli come riquadri con cornice dorata, sul gradiente della pagina
 //  - titolo con linea, link "Torna all'indice", box "Esempio"
 //  - link utili a fine pagina
 // =============================================================
@@ -35,66 +35,169 @@ $page-gradient: linear-gradient(
   $gradient-blue-3 100%
 );
 
-// Linea dorata sotto i titoli (dal Figma: 64px × 2px)
-$divider-width: 4rem;
-$divider-height: 2px;
+// Riquadri: carta chiara semitrasparente, cornice dorata interna e ombra
+$panel-bg: color.change(c.$color-bg-primary, $alpha: 0.88);
+$panel-shadow: 0 8px 24px color.change(c.$color-text-secondary, $alpha: 0.18);
+
+// Cornice: una seconda linea dorata dentro al riquadro (effetto carta)
+@mixin panel {
+  border: 1px solid c.$color-border;
+  border-radius: s.$radius-lg;
+  outline: 1px solid c.$color-border;
+  outline-offset: -0.5rem;
+  background-color: $panel-bg;
+  box-shadow: $panel-shadow;
+}
+
+// Ornamento sotto i titoli: linee dorate con i due rombi al centro
+$ornament-width: 10rem;
+$ornament-height: 0.5rem;
+$ornament-line: linear-gradient(c.$color-border, c.$color-border);
+
+// Spirali ad acquerello ai lati della pagina, nei colori degli Echi:
+// rosso (Dominio), blu (Sapienza) e nero (Oblio) sono sfondi di <main>;
+// verde (Inganno) e rosso-blu sono ruotate di 180° e usano ::before e
+// ::after, perché uno sfondo non si può ruotare. Stanno dietro ai
+// riquadri, quindi si vedono solo nei margini.
+// $kind = desktop o mobile (cambia il file), $size = larghezza, $edge = quanto
+// escono dal bordo dello schermo.
+@function swirls($kind, $size, $edge) {
+  $path: "/images/decorations/decoration-";
+  @return
+    url("#{$path}red-#{$kind}.webp") no-repeat left (-$edge) top 6% #{"/"} #{$size} auto,
+    url("#{$path}blue-#{$kind}.webp") no-repeat right (-$edge) top 24% #{"/"} #{$size} auto,
+    url("#{$path}black-#{$kind}.webp") no-repeat left (-$edge) top 44% #{"/"} #{$size} auto;
+}
+
+// Bottoni: oro chiaro in alto (decorativo mescolato con il crema) che scende
+// al decorativo; il bordo resta dorato
+$button-light: color.mix(c.$color-bg-decorative, c.$color-bg-primary, 45%);
 
 // Ombra dei bottoni pill (dal Figma)
 $pill-shadow: 0 6px 8px rgba(0, 0, 0, 0.15);
 
 // ---------------------------------------------------------------
-// Sfondo del contenuto: il gradiente si vede dietro a tutta la pagina
+// Contenuto: intestazione a tutta larghezza, poi riquadri uno sotto l'altro
 // ---------------------------------------------------------------
 main {
-  background: $page-gradient;
+  display: flex;
+  flex-direction: column;
+  gap: s.$space-md;
+  // Le decorazioni stanno dietro al contenuto e non allargano la pagina
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  padding-bottom: s.$space-xl;
+  background:
+    swirls(mobile, 6rem, 1.5rem),
+    $page-gradient;
+
+  @media (min-width: bp.$bp-tablet) {
+    gap: s.$space-lg;
+  }
+
+  @media (min-width: bp.$bp-desktop) {
+    background:
+      swirls(desktop, 22rem, 4rem),
+      $page-gradient;
+  }
+
+  // Spirali ruotate di 180°: verde a destra, rosso-blu a sinistra
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    width: 6rem;
+    aspect-ratio: 1;
+    background: center / contain no-repeat;
+    transform: rotate(180deg);
+
+    @media (min-width: bp.$bp-desktop) {
+      width: 22rem;
+    }
+  }
+
+  &::before {
+    top: 64%;
+    right: -1.5rem;
+    background-image: url("/images/decorations/decoration-green-mobile.webp");
+
+    @media (min-width: bp.$bp-desktop) {
+      right: -4rem;
+      background-image: url("/images/decorations/decoration-green-desktop.webp");
+    }
+  }
+
+  &::after {
+    top: 84%;
+    left: -1.5rem;
+    background-image: url("/images/decorations/decoration-red-blue-mobile.webp");
+
+    @media (min-width: bp.$bp-desktop) {
+      left: -4rem;
+      background-image: url("/images/decorations/decoration-red-blue-desktop.webp");
+    }
+  }
+}
+
+// Titolo centrato con l'ornamento sotto
+main > nav#index > h2,
+main > section > h2 {
+  text-align: center;
+
+  &::after {
+    content: "";
+    display: block;
+    width: $ornament-width;
+    height: $ornament-height;
+    margin: s.$space-xs auto 0;
+    background:
+      $icon-diamonds center / 1rem $ornament-height no-repeat,
+      $ornament-line left center / calc(50% - 1.25rem) 1px no-repeat,
+      $ornament-line right center / calc(50% - 1.25rem) 1px no-repeat;
+  }
 }
 
 // ---------------------------------------------------------------
-// Indice della pagina
+// Indice della pagina: elenco numerato in una colonna
 // ---------------------------------------------------------------
 main > nav#index {
-  @include l.content-width;
-  @include l.block-space;
+  @include l.content-width(l.$column-width);
   @include s.card-padding;
-  border: 1px solid c.$color-border;
-  border-radius: s.$radius-lg;
-  background-color: c.$color-bg-primary;
+  @include panel;
 
-  // Titolo con lo stile di un h3
   > h2 {
-    margin-bottom: s.$space-2xs;
+    margin-bottom: s.$space-xs;
     font-size: t.$font-size-h3;
   }
 
-  // Voci: una colonna su mobile, due su desktop
   > ol {
     display: grid;
-    column-gap: s.$space-xl;
     padding: 0;
     list-style: none;
     counter-reset: index;
-
-    @media (min-width: bp.$bp-desktop) {
-      grid-template-columns: repeat(2, 1fr);
-    }
   }
 
   li {
     border-bottom: 1px solid c.$color-border;
     counter-increment: index;
+
+    &:last-child {
+      border-bottom: 0;
+    }
   }
 
-  // Ogni voce è un link con numero, titolo e freccia
+  // Ogni voce è un link con il numero in un cerchio (dal contatore)
   a {
     @include s.touch-target;
     display: flex;
     align-items: center;
     gap: s.$space-sm;
-    padding-block: s.$space-xs;
+    padding-block: s.$space-2xs;
     color: inherit;
     text-decoration: none;
 
-    // Numero del capitolo in un cerchio (generato dal contatore)
     &::before {
       content: counter(index);
       display: flex;
@@ -115,31 +218,28 @@ main > nav#index {
 }
 
 // ---------------------------------------------------------------
-// Sezioni (capitoli): sfondo alternato a tutta larghezza
+// Capitoli: ognuno è un riquadro con cornice
 // ---------------------------------------------------------------
 main > section {
-  @include l.side-space;
-  @include s.section-space;
+  @include l.content-width(l.$column-width);
+  @include s.card-padding;
   @include s.stack(md);
+  @include panel;
 
-  // Capitoli alterni: uno lascia vedere il gradiente, l'altro ha un
-  // velo chiaro semitrasparente sopra
-  &:nth-of-type(odd) {
-    background-color: color.change(c.$color-bg-primary, $alpha: 0.6);
+  > h2 {
+    color: c.$color-text-secondary;
   }
 
-  // Titolo del capitolo con la linea dorata sotto
-  > h2 {
-    margin-bottom: s.$space-xs;
+  // Paragrafi: testo a sinistra in un blocco stretto, centrato nel riquadro
+  > p {
+    width: 100%;
+    max-width: l.$text-width;
+    margin-inline: auto;
+  }
 
-    &::after {
-      content: "";
-      display: block;
-      width: $divider-width;
-      height: $divider-height;
-      margin-top: s.$space-sm;
-      background-color: c.$color-border;
-    }
+  // Il link finale sta al centro
+  > p:has(> a[href="#index"]) {
+    text-align: center;
   }
 
   // Grassetto: solo per le regole da non perdere
@@ -178,7 +278,6 @@ main > section {
     border-radius: s.$radius-lg;
     background-color: c.$color-bg-decorative;
 
-    // "Esempio:" su una riga a sé, come titolo del box
     p > strong:first-child {
       display: block;
     }
@@ -187,16 +286,16 @@ main > section {
 
 // ---------------------------------------------------------------
 // Link utili a fine pagina (bottoni)
-// Dal Figma: sfondo sfumato dorato, bordo dorato, ombra, titolo in
+// Dal Figma: sfondo sfumato dorato (qui più chiaro), bordo dorato, ombra, titolo in
 // Cinzel grassetto con due rombi decorativi ai lati.
 // ---------------------------------------------------------------
 main > nav[aria-label="Link utili"] {
-  @include l.side-space;
-  @include s.section-space;
+  @include l.content-width(l.$column-width);
 
   ul {
     display: flex;
     flex-wrap: wrap;
+    justify-content: center;
     gap: s.$space-xs;
     padding: 0;
     list-style: none;
@@ -211,7 +310,7 @@ main > nav[aria-label="Link utili"] {
     padding: s.$space-xs;
     border: 1px solid c.$color-border;
     border-radius: s.$radius-sm;
-    background: linear-gradient(to bottom, c.$color-bg-decorative, c.$color-border);
+    background: linear-gradient(to bottom, $button-light, c.$color-bg-decorative);
     box-shadow: $pill-shadow;
     color: c.$color-text-primary;
     font-family: t.$font-title;

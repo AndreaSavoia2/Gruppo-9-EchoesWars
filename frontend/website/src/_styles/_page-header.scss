@@ -12,57 +12,69 @@
 @use "../../../shared/styles/typography" as t;
 @use "page-layout" as l;
 
-// Larghezze massime del testo (dal Figma)
-$title-max-width: 56.25rem; // 900px
-$intro-max-width: 50rem; // 800px
+// Foto in alto (file in public/images/decorations)
+$photo-mobile: url("/images/decorations/page-header-mobile.webp");
+$photo-desktop: url("/images/decorations/page-header-desktop.webp");
 
-// Immagini di sfondo (file in public/images/decorations)
-$bg-mobile: url("/images/decorations/page-header-mobile.webp");
-$bg-desktop: url("/images/decorations/page-header-desktop.webp");
+// Altezza della foto; il testo parte poco prima della fine, dove è già sfumata
+$photo-height: 11rem; // 176px
+$photo-height-desktop: 14rem; // 224px
 
-// Spazio sopra il testo, dove lo sfondo resta ben visibile
-$space-above-mobile: s.$space-3xl + s.$space-2xl; // 160px
-$space-above-desktop: s.$space-3xl * 2 + s.$space-2xl; // 256px
+// Velo dorato sopra la foto: scalda i colori e li accorda alla pagina
+$photo-tint: linear-gradient(
+  color.change(c.$color-bg-decorative, $alpha: 0.4),
+  color.change(c.$color-bg-decorative, $alpha: 0.4)
+);
 
-// Velo chiaro sopra lo sfondo, per tenere leggibile il testo.
-// Parte trasparente in alto (l'immagine si vede) e diventa quasi opaco
-// all'altezza in cui inizia il testo ($top).
-@function veil($top) {
-  @return linear-gradient(
-    to bottom,
-    color.change(c.$color-bg-primary, $alpha: 0) 0,
-    color.change(c.$color-bg-primary, $alpha: 0.1) $top - 2rem,
-    color.change(c.$color-bg-primary, $alpha: 0.85) $top,
-    color.change(c.$color-bg-primary, $alpha: 0.93) $top + 4rem,
-    color.change(c.$color-bg-primary, $alpha: 0.97) 100%
-  );
-}
+// Sfumatura verso il basso: sotto si vede il gradiente della pagina.
+// Finisce prima del breadcrumb (che parte al 90% circa dell'altezza),
+// così il testo marrone resta su uno sfondo chiaro pieno (contrasto AA).
+$photo-fade: linear-gradient(to bottom, black 40%, transparent 80%);
 
 main > header {
   @include l.side-space;
   @include s.stack(md);
-  // Il testo parte più in basso, per lasciare vedere l'immagine sopra
-  padding-top: $space-above-mobile;
-  padding-bottom: s.$space-xl;
-  background:
-    veil($space-above-mobile),
-    $bg-mobile center 35% / cover no-repeat,
-    c.$color-bg-primary;
-
-  @media (min-width: bp.$bp-tablet) {
-    background:
-      veil($space-above-mobile),
-      $bg-desktop center 35% / cover no-repeat,
-      c.$color-bg-primary;
-  }
+  position: relative;
+  isolation: isolate;
+  padding-top: $photo-height - s.$space-sm;
+  padding-bottom: s.$space-md;
 
   @media (min-width: bp.$bp-desktop) {
-    padding-top: $space-above-desktop;
-    padding-bottom: s.$space-2xl;
+    padding-top: $photo-height-desktop - s.$space-sm;
+    padding-bottom: s.$space-lg;
+  }
+
+  // Foto decorativa dietro al testo: bassa, scaldata e sfumata
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: -1;
+    height: $photo-height;
     background:
-      veil($space-above-desktop),
-      $bg-desktop center 35% / cover no-repeat,
-      c.$color-bg-primary;
+      $photo-tint,
+      $photo-mobile center 35% / cover no-repeat;
+    // Meno blu e meno saturo: toni caldi come il resto della pagina
+    filter: sepia(0.35) saturate(0.85);
+    mask-image: $photo-fade;
+
+    @media (min-width: bp.$bp-tablet) {
+      background:
+        $photo-tint,
+        $photo-desktop center 35% / cover no-repeat;
+    }
+
+    @media (min-width: bp.$bp-desktop) {
+      height: $photo-height-desktop;
+    }
+  }
+
+  // Testo in una colonna centrata, come indice e capitoli
+  > * {
+    width: 100%;
+    max-width: l.$column-width;
+    margin-inline: auto;
+    text-align: center;
   }
 
   // ---------- Breadcrumb ----------
@@ -70,6 +82,7 @@ main > header {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
+    justify-content: center;
     gap: s.$space-3xs;
     padding: 0;
     list-style: none;
@@ -86,8 +99,10 @@ main > header {
     color: c.$color-text-secondary;
   }
 
+  // Link nel colore del testo: il marrone sul gradiente scende sotto 4,5:1
+  // nelle pagine corte, dove l'azzurro arriva già all'altezza del breadcrumb
   nav[aria-label="Breadcrumb"] a {
-    color: c.$color-text-secondary;
+    color: c.$color-text-primary;
     text-decoration: none;
 
     &:hover {
@@ -95,12 +110,8 @@ main > header {
     }
   }
 
-  // ---------- Titolo e introduzione ----------
-  h1 {
-    max-width: $title-max-width;
-  }
-
-  h1 ~ p {
-    max-width: $intro-max-width;
+  // Pagina corrente: in grassetto, per distinguerla dal link
+  nav[aria-label="Breadcrumb"] [aria-current="page"] {
+    font-weight: t.$font-weight-semibold;
   }
 }

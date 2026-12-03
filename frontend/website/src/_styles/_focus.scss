@@ -1,0 +1,13 @@
+// =============================================================
+// Focus della tastiera per tutto il sito.
+// Il reset condiviso usa un bordo oro ($color-border), che su crema ha
+// contrasto 2,97:1 (serve almeno 3:1) e sul bottone oro quasi non si vede.
+// Qui si cambia solo il colore, in marrone: 4,9:1 sui riquadri e almeno
+// 4:1 sul gradiente. Spessore e distanza restano quelli del reset.
+// =============================================================
+
+@use "../../../shared/styles/colors" as c;
+
+:focus-visible {
+  outline-color: c.$color-text-secondary;
+}

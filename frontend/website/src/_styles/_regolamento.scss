@@ -11,9 +11,10 @@
 @use "../../../shared/styles/spacing" as s;
 @use "../../../shared/styles/breakpoints" as bp;
 @use "../../../shared/styles/typography" as t;
+@use "page-layout" as l;
 
 // Larghezze delle immagini (dal Figma)
-$image-width: 25rem; // 400px – immagini dei capitoli
+$image-width: 20rem; // 320px – immagini dei capitoli (più piccole del Figma, per non allungare la pagina)
 $card-image-width: 30rem; // 480px – carta spiegata (capitolo 2)
 
 // Icona della spunta (file in public/images/icons)
@@ -39,40 +40,15 @@ $check-size: 1.375rem; // 22px
 }
 
 // ---------------------------------------------------------------
-// Capitoli con testo a sinistra e immagine a destra (solo desktop):
-// 1 Obiettivo, 3 Mazzo, 5 Sfida, 9 Vittoria.
-// Su mobile e tablet l'immagine sta dove la mette l'HTML.
+// Introduzione breve sotto il titolo: centrata come un sottotitolo
 // ---------------------------------------------------------------
-@media (min-width: bp.$bp-desktop) {
-  #goal,
-  #deck,
-  #challenge,
-  #victory {
-    display: grid;
-    grid-template-columns: 1fr $image-width;
-    // Una riga per il titolo, cinque per il testo e una elastica che
-    // assorbe l'altezza dell'immagine: così i paragrafi restano vicini.
-    grid-template-rows: auto repeat(5, auto) 1fr;
-    column-gap: s.$space-2xl;
-    row-gap: 0;
-
-    // I blocchi di testo stanno nella colonna di sinistra, con spazio sotto
-    > * {
-      grid-column: 1;
-      margin-bottom: s.$space-md;
-    }
-
-    > h2 {
-      grid-column: 1 / -1;
-    }
-
-    > img {
-      grid-column: 2;
-      grid-row: 2 / 8;
-      align-self: start;
-      margin-inline: 0;
-      margin-bottom: 0;
-    }
+#cards,
+#deck,
+#echoes,
+#challenge,
+#damage {
+  > h2 + p {
+    text-align: center;
   }
 }
 
@@ -121,6 +97,8 @@ $check-size: 1.375rem; // 22px
 // Capitolo 3: regole del mazzo con la spunta dorata
 // ---------------------------------------------------------------
 #deck > ul {
+  max-width: l.$text-width;
+  margin-inline: auto;
   display: grid;
   gap: s.$space-xs;
   padding: 0;
@@ -187,12 +165,4 @@ $check-size: 1.375rem; // 22px
 #victory > section {
   @extend %info-card;
   @include s.stack(sm);
-}
-
-// "Torna all'indice" a fine pagina, sotto a tutto, a tutta larghezza
-@media (min-width: bp.$bp-desktop) {
-  #victory > p:last-child {
-    grid-column: 1 / -1;
-    margin-bottom: 0;
-  }
 }
