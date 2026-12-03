@@ -1,0 +1,96 @@
+// =============================================================
+// Pagine legali: Termini e condizioni, Privacy, Cookie (IT ed EN)
+// Pagine "serie": dal Figma di Termini e condizioni, senza decorazioni
+// fantasy. Sfondo crema pieno (niente gradiente, spirali né riquadri),
+// testo in una colonna stretta, titoli con una linea dorata corta sotto.
+// Si riconoscono dalla classe "legal" su <main>; l'intestazione con foto,
+// breadcrumb e titolo è quella comune (_page-header.scss).
+// =============================================================
+
+@use "../../../shared/styles/colors" as c;
+@use "../../../shared/styles/spacing" as s;
+@use "../../../shared/styles/breakpoints" as bp;
+@use "../../../shared/styles/typography" as t;
+@use "page-layout" as l;
+
+// Linea dorata sotto i titoli dei capitoli (dal Figma: 64 × 2px)
+$title-line-width: 4rem; // 64px
+$title-line-height: 2px;
+
+main.legal {
+  // Sfondo crema pieno e niente spirali ai lati
+  background: c.$color-bg-primary;
+
+  &::before,
+  &::after {
+    content: none;
+  }
+
+  // ---------- Intestazione ----------
+  // Tutto a sinistra, nella stessa colonna di testo dei capitoli (come nel Figma)
+  > header {
+    > * {
+      max-width: l.$text-width;
+      text-align: left;
+    }
+
+    nav[aria-label="Breadcrumb"] ol {
+      justify-content: flex-start;
+    }
+  }
+
+  // Il primo paragrafo, se ne seguono altri, è il sottotitolo
+  // (Privacy e Cookie): Inter medio marrone, come nel Figma.
+  // Nei Termini l'unico paragrafo è la data e resta testo normale.
+  > header > h1 + p:has(+ p) {
+    color: c.$color-text-secondary;
+    font-size: t.$font-size-subtitle-mobile;
+    font-weight: t.$font-weight-medium;
+
+    @media (min-width: bp.$bp-desktop) {
+      font-size: t.$font-size-subtitle-desktop;
+    }
+  }
+
+  // ---------- Capitoli ----------
+  // Niente riquadro: testo direttamente sullo sfondo, in una colonna stretta
+  > section {
+    @include l.content-width(l.$text-width);
+    @include s.stack(sm);
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: none;
+    box-shadow: none;
+
+    // Titolo a sinistra, nel colore del testo, con la linea dorata corta sotto
+    > h2 {
+      color: c.$color-text-primary;
+      text-align: left;
+
+      &::after {
+        width: $title-line-width;
+        height: $title-line-height;
+        margin: s.$space-xs 0 0;
+        background: c.$color-border;
+      }
+    }
+
+    // Paragrafi a tutta la colonna
+    > p {
+      max-width: none;
+      margin-inline: 0;
+    }
+
+    // Link (es. indirizzi e-mail): marrone, sottolineato e in semigrassetto
+    a {
+      color: c.$color-text-secondary;
+      font-weight: t.$font-weight-semibold;
+      text-decoration: underline;
+
+      &:hover {
+        text-decoration-thickness: 2px;
+      }
+    }
+  }
+}

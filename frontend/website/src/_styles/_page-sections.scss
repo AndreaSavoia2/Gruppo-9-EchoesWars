@@ -150,8 +150,8 @@ main {
   }
 }
 
-// Titolo centrato con l'ornamento sotto
-main > nav#index > h2,
+// Titolo dei capitoli centrato con l'ornamento sotto
+// (il titolo dell'indice è a sinistra e senza ornamento, come nel Figma)
 main > section > h2 {
   text-align: center;
 
@@ -170,11 +170,15 @@ main > section > h2 {
 
 // ---------------------------------------------------------------
 // Indice della pagina: elenco numerato in una colonna
+// Dal Figma: scheda semplice (sfondo crema, bordo dorato sottile), titolo a
+// sinistra, una linea dorata sotto ogni voce, ultima compresa
 // ---------------------------------------------------------------
 main > nav#index {
   @include l.content-width(l.$column-width);
   @include s.card-padding;
-  @include panel;
+  border: 1px solid c.$color-border;
+  border-radius: s.$radius-lg;
+  background-color: c.$color-bg-primary;
 
   > h2 {
     margin-bottom: s.$space-xs;
@@ -191,10 +195,6 @@ main > nav#index {
   li {
     border-bottom: 1px solid c.$color-border;
     counter-increment: index;
-
-    &:last-child {
-      border-bottom: 0;
-    }
   }
 
   // Ogni voce è un link con il numero in un cerchio (dal contatore)
