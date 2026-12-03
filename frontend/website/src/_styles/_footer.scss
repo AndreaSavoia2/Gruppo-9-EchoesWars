@@ -1,0 +1,122 @@
+// =============================================================
+// Footer del sito – partial footer-it.html / footer-en.html
+// Logo, link alla FAQ e alle pagine legali, icone dei social. Mobile: tutto in
+// colonna e centrato; da desktop su una riga (logo e link a sinistra,
+// social a destra), come nel Figma.
+// =============================================================
+
+@use "../../../shared/styles/colors" as c;
+@use "../../../shared/styles/spacing" as s;
+@use "../../../shared/styles/breakpoints" as bp;
+@use "../../../shared/styles/typography" as t;
+@use "page-layout" as l;
+
+// Altezza del logo (la larghezza si calcola da sola)
+$logo-height: 6rem; // 96px
+
+// Cerchio dei social: 44px, l'area minima da toccare
+$social-size: 2.75rem; // 44px
+
+body > footer {
+  @include l.side-space;
+  @include s.stack(lg);
+  align-items: center;
+  padding-block: s.$space-xl;
+  border-top: 1px solid c.$color-disabled;
+  background-color: c.$color-bg-primary;
+
+  @media (min-width: bp.$bp-desktop) {
+    flex-direction: row;
+    justify-content: space-between;
+  }
+
+  // Logo: porta alla home
+  > a {
+    @include s.touch-target;
+    display: flex;
+    flex-shrink: 0;
+
+    > img {
+      width: auto;
+      height: $logo-height;
+    }
+
+    // Da desktop il logo e i link stanno vicini a sinistra
+    @media (min-width: bp.$bp-desktop) {
+      margin-right: s.$space-lg;
+    }
+  }
+
+  // Elenchi (link legali e social): niente puntini, tolto il margine
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  // ---------- FAQ e pagine legali ----------
+  // In colonna su mobile, in riga da tablet; da desktop il nav prende lo
+  // spazio rimasto e spinge i social a destra
+  > nav:first-of-type {
+    @media (min-width: bp.$bp-desktop) {
+      flex-grow: 1;
+    }
+
+    ul {
+      @include s.inline-gap;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+
+      @media (min-width: bp.$bp-tablet) {
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      @media (min-width: bp.$bp-desktop) {
+        justify-content: flex-start;
+      }
+    }
+
+    a {
+      @include s.touch-target;
+      display: inline-flex;
+      align-items: center;
+      padding-inline: s.$space-xs;
+      color: c.$color-text-primary;
+      font-weight: t.$font-weight-medium;
+      text-decoration: none;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+
+  // ---------- Social ----------
+  > nav:last-of-type {
+    ul {
+      @include s.inline-gap;
+      display: flex;
+      justify-content: center;
+    }
+
+    // Icona (SVG con currentColor) in un cerchio con bordo dorato
+    a {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: $social-size;
+      height: $social-size;
+      border: 1px solid c.$color-border;
+      border-radius: s.$radius-pill;
+      background-color: c.$color-bg-secondary;
+      color: c.$color-text-primary;
+
+      &:hover {
+        background-color: c.$color-bg-decorative;
+      }
+    }
+  }
+}
