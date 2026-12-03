@@ -298,6 +298,43 @@ main > section {
 // Dal Figma: sfondo sfumato dorato (qui più chiaro), bordo dorato, ombra, titolo in
 // Cinzel grassetto con due rombi decorativi ai lati.
 // ---------------------------------------------------------------
+// Stile del bottone dorato: usato dai link utili e dai pulsanti nelle pagine
+@mixin gold-button {
+  @include s.touch-target;
+  @include s.inline-gap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: s.$space-xs;
+  border: 1px solid c.$color-border;
+  border-radius: s.$radius-sm;
+  background: linear-gradient(to bottom, $button-light, c.$color-bg-decorative);
+  box-shadow: $pill-shadow;
+  color: c.$color-text-primary;
+  font-family: t.$font-title;
+  font-size: 1.25rem; // 20px
+  font-weight: t.$font-weight-bold;
+  text-decoration: none;
+
+  // Rombi decorativi prima e dopo il testo (quello dopo è lo specchio)
+  &::before,
+  &::after {
+    content: "";
+    flex-shrink: 0;
+    width: 1rem; // 16px
+    height: 0.5rem; // 8px
+    background: $icon-diamonds center / contain no-repeat;
+  }
+
+  &::after {
+    transform: scaleX(-1);
+  }
+
+  &:hover {
+    filter: brightness(1.08);
+  }
+}
+
 main > nav[aria-label="Link utili"] {
   @include l.content-width(l.$column-width);
 
@@ -311,38 +348,6 @@ main > nav[aria-label="Link utili"] {
   }
 
   a {
-    @include s.touch-target;
-    @include s.inline-gap;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: s.$space-xs;
-    border: 1px solid c.$color-border;
-    border-radius: s.$radius-sm;
-    background: linear-gradient(to bottom, $button-light, c.$color-bg-decorative);
-    box-shadow: $pill-shadow;
-    color: c.$color-text-primary;
-    font-family: t.$font-title;
-    font-size: 1.25rem; // 20px
-    font-weight: t.$font-weight-bold;
-    text-decoration: none;
-
-    // Rombi decorativi prima e dopo il testo (quello dopo è lo specchio)
-    &::before,
-    &::after {
-      content: "";
-      flex-shrink: 0;
-      width: 1rem; // 16px
-      height: 0.5rem; // 8px
-      background: $icon-diamonds center / contain no-repeat;
-    }
-
-    &::after {
-      transform: scaleX(-1);
-    }
-
-    &:hover {
-      filter: brightness(1.08);
-    }
+    @include gold-button;
   }
 }
