@@ -3,19 +3,125 @@
 <head>
   <load
     src="_partials/head.html"
-    title="Echoes' War – Fantasy Card Game and Online Battles"
-    description="Discover Echoes’ War, a digital fantasy card game. Choose two Echoes, build your deck and challenge other Resonants in automatic online card battles"
+    title="Fantasy Card Game and Online Battles | Echoes’ War"
+    description="Discover Echoes’ War, a digital fantasy card game. Choose two Echoes, build your deck and challenge other Resonants in automatic online card battles."
     path="/en/"
     pathIt="/"
     pathEn="/en/"
     imageAlt="Golden emblem featuring a central blue star surrounded by a four-color elemental vortex."
   />
+  <!-- structured data: the website and its publisher -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "name": "Echoes' War",
+          "url": "https://echoeswar.it/en/",
+          "inLanguage": "en"
+        },
+        {
+          "@type": "Organization",
+          "name": "Echoes' War",
+          "url": "https://echoeswar.it/en/",
+          "logo": "https://echoeswar.it/images/logo/logo-navbar.webp"
+        }
+      ]
+    }
+  </script>
 </head>
 <body>
   <!-- page content -->
   <load src="_partials/header-en.html"/>
   <main id="content">
-    <h1>Questa è una prova</h1>
+
+    <!-- game introduction: title and button to play -->
+    <section>
+      <h1>Fantasy card game: Echoes’ War</h1>
+      <p><a href="/accedi" target="_blank" rel="noopener">Play<span class="visually-hidden"> (opens in a new tab)</span></a></p>
+      <a class="scroll-down" href="#sections"><span class="visually-hidden">Go to the sections</span></a>
+    </section>
+
+    <!-- rules -->
+    <section>
+      <h2 id="sections">Rules</h2>
+      <p>Prepare your deck, learn the advantages of the Echoes and discover how a battle is resolved. Strategy begins with the rules.</p>
+      <p><a href="/en/rules/">Read the rules</a></p>
+    </section>
+
+    <!-- echoes: the four Echoes in a list -->
+    <section>
+      <h2>Echoes</h2>
+      <p>Dominion, Knowledge, Deception and Oblivion: four primordial energies flow through the world of Echoes’ War. Discover what sets them apart and how they face each other in battle.</p>
+      <ul class="echoes">
+        <li>
+          <img
+            src="/images/icons/echo-dominion-mobile.webp"
+            srcset="/images/icons/echo-dominion-mobile.webp 100w, /images/icons/echo-dominion-desktop.webp 400w"
+            sizes="100px"
+            alt=""
+            width="100"
+            height="100"
+            loading="lazy"
+          >
+          Dominion
+        </li>
+        <li>
+          <img
+            src="/images/icons/echo-knowledge-mobile.webp"
+            srcset="/images/icons/echo-knowledge-mobile.webp 100w, /images/icons/echo-knowledge-desktop.webp 400w"
+            sizes="100px"
+            alt=""
+            width="100"
+            height="100"
+            loading="lazy"
+          >
+          Knowledge
+        </li>
+        <li>
+          <img
+            src="/images/icons/echo-deception-mobile.webp"
+            srcset="/images/icons/echo-deception-mobile.webp 100w, /images/icons/echo-deception-desktop.webp 400w"
+            sizes="100px"
+            alt=""
+            width="100"
+            height="100"
+            loading="lazy"
+          >
+          Deception
+        </li>
+        <li>
+          <img
+            src="/images/icons/echo-oblivion-mobile.webp"
+            srcset="/images/icons/echo-oblivion-mobile.webp 100w, /images/icons/echo-oblivion-desktop.webp 400w"
+            sizes="100px"
+            alt=""
+            width="100"
+            height="100"
+            loading="lazy"
+          >
+          Oblivion
+        </li>
+      </ul>
+      <p><a href="/en/echoes-and-schools/">Discover the Echoes</a></p>
+    </section>
+
+    <!-- cards -->
+    <section>
+      <h2>Cards</h2>
+      <p>Each card represents a fighter with an Echo, a School and individual characteristics. Explore the cards and discover which combinations can shape your strategy.</p>
+      <!-- fan of cards: to be added -->
+      <p><a href="/en/cards/">Browse the cards</a></p>
+    </section>
+
+    <!-- glossary -->
+    <section>
+      <h2>Glossary</h2>
+      <p>Resonance, Echoes, Schools, attack and defense: find the meanings of the terms you will encounter in the game.</p>
+      <p><a href="/en/glossary/">Browse the glossary</a></p>
+    </section>
+
   </main>
   <load src="_partials/footer-en.html"/>
   <!--end of the body-->

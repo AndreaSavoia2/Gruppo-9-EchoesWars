@@ -1,0 +1,373 @@
+// =============================================================
+// Pagina Home (/ e /en/)
+// La Home si riconosce perché il suo <main> inizia con una sezione che
+// contiene l'<h1>: nelle altre pagine l'<h1> sta nell'<header>.
+// Hero come l'intestazione delle altre pagine (foto bassa, titolo, pulsante);
+// sotto, le sezioni di approfondimento sullo sfondo della pagina.
+// =============================================================
+
+@use "sass:color";
+@use "../../../shared/styles/colors" as c;
+@use "../../../shared/styles/spacing" as s;
+@use "../../../shared/styles/breakpoints" as bp;
+@use "../../../shared/styles/typography" as t;
+@use "page-layout" as l;
+@use "page-sections";
+@use "page-header" as h;
+@use "echi-e-scuole" as e;
+
+// Velo crema sopra la foto dell'hero: la foto si vede ma il testo scuro resta
+// leggibile (contrasto AA)
+$hero-veil: linear-gradient(
+  color.change(c.$color-bg-primary, $alpha: 0.55),
+  color.change(c.$color-bg-primary, $alpha: 0.7)
+);
+
+// In fondo la foto si dissolve (a gradini morbidi) nello sfondo della pagina:
+// si scorre senza un bordo netto
+$hero-bottom-fade: linear-gradient(
+  to bottom,
+  black 65%,
+  rgba(0, 0, 0, 0.7) 78%,
+  rgba(0, 0, 0, 0.35) 90%,
+  transparent 100%
+);
+
+// Altezza minima dell'hero: la prima schermata, meno la navbar (circa 5rem),
+// così all'ingresso si vedono solo titolo e pulsante
+$hero-min-height: calc(100svh - 5rem);
+
+// Cerchio dell'icona degli Echi: più piccolo su mobile, dove le schede sono
+// due per riga e strette; da tablet è quello della pagina Echi e Scuole
+$echo-badge-mobile: 4.5rem; // 72px
+
+// Freccia marrone (colore del testo secondario) del link di scorrimento
+$icon-scroll: url("/images/icons/icon-chevron-down-brown.svg");
+
+// Cerchio del link di scorrimento (sopra i 44px dei bersagli da toccare)
+$scroll-size: 3rem; // 48px
+
+// Sfondi della pagina (file in public/images/home): fondale alto con scie
+// di luce ai lati e centro crema, ripetuto in verticale
+$background-mobile: url("/images/home/home-background-mobile.webp");
+$background-desktop: url("/images/home/home-background-desktop.webp");
+
+// Velo crema sopra lo sfondo: ne attenua i colori (più alto = più spento)
+$background-veil: linear-gradient(
+  color.change(c.$color-bg-primary, $alpha: 0.5),
+  color.change(c.$color-bg-primary, $alpha: 0.5)
+);
+
+main:has(> section > h1) {
+  // Sostituisce gradiente e spirali comuni alle altre pagine interne
+  background:
+    $background-veil,
+    $background-mobile center top / 100% auto repeat-y,
+    c.$color-bg-primary;
+
+  @media (min-width: bp.$bp-tablet) {
+    background:
+      $background-veil,
+      $background-desktop center top / 100% auto repeat-y,
+      c.$color-bg-primary;
+  }
+
+  // Le spirali ruotate usano ::before e ::after: qui non servono
+  &::before,
+  &::after {
+    content: none;
+  }
+
+  // Hero e fasce stanno una sotto l'altra, senza spazio in mezzo e fino al footer
+  gap: 0;
+  padding-bottom: s.$space-xl;
+
+  // ---------- Hero ----------
+  // Occupa la prima schermata: foto di sfondo ben visibile con un velo crema
+  // sopra, titolo e pulsante "Gioca" al centro. Lo sfondo con le scie di luce
+  // compare solo scorrendo.
+  > section:first-child {
+    @include l.side-space;
+    @include s.stack(md);
+    // Più spazio tra titolo e pulsante
+    gap: s.$space-2xl;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    isolation: isolate;
+    width: 100%;
+    min-height: $hero-min-height;
+    margin-inline: 0;
+    padding-block: s.$space-xl;
+    border: 0;
+    border-radius: 0;
+    outline: 0;
+    background: none;
+    box-shadow: none;
+    text-align: center;
+
+    // Foto con il velo sopra, dietro al testo
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background:
+        $hero-veil,
+        h.$photo-mobile center / cover no-repeat;
+      mask-image: $hero-bottom-fade;
+
+      @media (min-width: bp.$bp-tablet) {
+        background:
+          $hero-veil,
+          h.$photo-desktop center / cover no-repeat;
+      }
+    }
+
+    // Freccia di scorrimento: link che porta al titolo delle sezioni. Freccia
+    // marrone in un cerchio chiaro con bordo dorato, in fondo all'hero; il
+    // nome per gli screen reader è nel testo nascosto.
+    > a.scroll-down {
+      position: absolute;
+      inset-inline: 0;
+      bottom: s.$space-lg;
+      width: $scroll-size;
+      height: $scroll-size;
+      margin-inline: auto;
+      border: 2px solid c.$color-border;
+      border-radius: s.$radius-pill;
+      background:
+        $icon-scroll center / 1.5rem no-repeat,
+        c.$color-bg-primary;
+      box-shadow: page-sections.$pill-shadow;
+      animation: scroll-hint 2s ease-in-out infinite;
+
+      &:hover {
+        filter: brightness(0.96);
+      }
+    }
+
+    > h1 {
+      max-width: l.$text-width;
+
+      // Il nome del gioco in grassetto
+      > span {
+        font-weight: t.$font-weight-bold;
+      }
+    }
+
+    > p > a {
+      @include page-sections.gold-button;
+    }
+  }
+
+  // ---------- Titolo delle sezioni ----------
+  // Sta fuori dai riquadri, al centro, grande come un h1 (solo nello stile) e
+  // con la linea dorata corta sotto. Parte dopo l'hero, che occupa la prima
+  // schermata: si vede solo scorrendo.
+  > h2 {
+    @include l.side-space;
+    margin-top: s.$space-xl;
+    color: c.$color-text-primary;
+    font-size: t.$font-size-h1-mobile;
+    text-align: center;
+
+    @media (min-width: bp.$bp-desktop) {
+      font-size: t.$font-size-h1-desktop;
+    }
+
+    &::after {
+      content: "";
+      display: block;
+      width: 4rem; // 64px
+      height: 2px;
+      margin: s.$space-xs auto 0;
+      background: c.$color-border;
+    }
+  }
+
+  // Subito dopo il titolo delle sezioni basta meno spazio
+  > h2 + section:not(:first-child) {
+    margin-top: s.$space-md;
+  }
+
+  // ---------- Sezioni di approfondimento ----------
+  // Regolamento, Echi, Carte e Glossario: ognuna è un riquadro come nelle
+  // altre pagine. Panel, titolo con ornamento e paragrafi li dà lo stile comune
+  // delle sezioni (_page-sections.scss): qui solo spazio, pulsante e liste.
+  > section:not(:first-child) {
+    // Spazio sopra il riquadro (sotto l'ultimo lo dà il padding di main)
+    margin-top: s.$space-xl;
+
+    // Titolo della card: h3 ma con l'aspetto dei titoli delle altre pagine
+    // (grande, centrato, marrone, con l'ornamento sotto)
+    > h3 {
+      color: c.$color-text-secondary;
+      font-size: t.$font-size-h2;
+      text-align: center;
+
+      &::after {
+        content: "";
+        display: block;
+        width: page-sections.$ornament-width;
+        height: page-sections.$ornament-height;
+        margin: s.$space-xs auto 0;
+        background:
+          page-sections.$icon-diamonds center / 1rem page-sections.$ornament-height no-repeat,
+          page-sections.$ornament-line left center / calc(50% - 1.25rem) 1px no-repeat,
+          page-sections.$ornament-line right center / calc(50% - 1.25rem) 1px no-repeat;
+      }
+    }
+
+    // Presentazione al centro (i testi dei tre passi, dentro la lista, restano a sinistra)
+    > p {
+      text-align: center;
+    }
+
+    // Pulsante dentro il riquadro (stesso dorato di "Gioca")
+    > p:last-child {
+      > a {
+        @include page-sections.gold-button;
+      }
+    }
+
+    // ---------- Echi: quattro schede, come nella pagina Echi e Scuole ----------
+    // Icona nel cerchio dorato a cavallo del bordo (che manca in alto), bordo
+    // nel colore dell'Eco, sfumatura in basso e nome in Cinzel. Su mobile due
+    // per riga se ci stanno (almeno 140px l'una), altrimenti una; 2 da tablet,
+    // 4 da desktop.
+    > ul.echoes {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(8.75rem, 1fr));
+      @include s.grid-gap;
+      padding: 0;
+      list-style: none;
+
+      @media (min-width: bp.$bp-tablet) {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      @media (min-width: bp.$bp-desktop) {
+        grid-template-columns: repeat(4, 1fr);
+      }
+
+      > li {
+        @extend %info-card;
+        @include s.stack(sm);
+        align-items: center;
+        // Il cerchio sporge sopra la scheda: si lascia lo spazio
+        margin-top: $echo-badge-mobile * 0.5;
+        padding-top: 0;
+        // Su mobile meno margine ai lati, per dare spazio al testo
+        padding-inline: s.$space-xs;
+        border-width: 2px;
+        border-top-width: 0;
+        background-image: linear-gradient(to bottom, transparent, page-sections.$button-light);
+        font-family: t.$font-title;
+        font-size: t.$font-size-h3;
+        font-weight: 900;
+        text-align: center;
+
+        @media (min-width: bp.$bp-tablet) {
+          margin-top: e.$badge-size * 0.5;
+          padding-inline: s.$space-md;
+        }
+
+        // Nome dell'Eco (h4) e frase di presentazione sotto
+        > h4 {
+          font: inherit;
+        }
+
+        > p {
+          color: c.$color-text-primary;
+          font-family: t.$font-body;
+          font-size: t.$font-size-body;
+          font-weight: t.$font-weight-regular;
+        }
+
+        > img {
+          width: $echo-badge-mobile;
+          height: auto;
+          margin-top: $echo-badge-mobile * -0.5;
+          padding: s.$space-xs;
+          border: 2px solid c.$color-border;
+          border-radius: s.$radius-pill;
+          background: radial-gradient(circle at 50% 40%, e.$badge-center, c.$color-bg-decorative);
+
+          @media (min-width: bp.$bp-tablet) {
+            width: e.$badge-size;
+            margin-top: e.$badge-size * -0.5;
+            padding: s.$space-md;
+          }
+        }
+      }
+
+      // Colore di ogni Eco (stesso ordine dell'elenco: Dominio, Sapienza,
+      // Inganno, Oblio): bordo e cerchio, come nella pagina Echi e Scuole
+      $position: 1;
+
+      @each $id, $color in e.$echo-colors {
+        > li:nth-child(#{$position}) {
+          border-color: $color;
+
+          > img {
+            background: radial-gradient(
+              circle at 50% 40%,
+              color.mix(c.$color-bg-primary, $color, 12%),
+              $color 55%,
+              color.scale($color, $lightness: -40%)
+            );
+          }
+        }
+
+        $position: $position + 1;
+      }
+    }
+  }
+
+  // ---------- Regolamento: i tre passi ----------
+  > section:has(> ol.steps) {
+    // I tre passi: uno sotto l'altro, testo a sinistra
+    > ol.steps {
+      @include s.stack(md);
+      padding: 0;
+      list-style: none;
+
+      > li {
+        @include s.stack(sm);
+        text-align: left;
+      }
+
+      // Titolo del passo (h4, ma nel carattere dei titoli) con la stella
+      // decorativa davanti (come in Echi e Scuole)
+      > li > h4 {
+        display: flex;
+        font-family: t.$font-title;
+        font-size: t.$font-size-h3;
+        font-weight: t.$font-weight-regular;
+        align-items: center;
+        gap: s.$space-xs;
+
+        &::before {
+          content: "";
+          flex-shrink: 0;
+          width: e.$star-size;
+          height: e.$star-size;
+          background: e.$icon-star center / contain no-repeat;
+        }
+      }
+    }
+  }
+}
+
+// Rimbalzo leggero verso il basso (con prefers-reduced-motion il reset comune lo ferma)
+@keyframes scroll-hint {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(0.5rem); // 8px
+  }
+}
