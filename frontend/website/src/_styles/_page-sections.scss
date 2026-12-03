@@ -49,6 +49,15 @@ $panel-shadow: 0 8px 24px color.change(c.$color-text-secondary, $alpha: 0.18);
   box-shadow: $panel-shadow;
 }
 
+// Scheda dentro a un riquadro: usata dalle pagine con più schede
+// (Regolamento, Echi e Scuole)
+%info-card {
+  @include s.card-padding;
+  border: 1px solid c.$color-border;
+  border-radius: s.$radius-lg;
+  background-color: c.$color-bg-primary;
+}
+
 // Ornamento sotto i titoli: linee dorate con i due rombi al centro
 $ornament-width: 10rem;
 $ornament-height: 0.5rem;

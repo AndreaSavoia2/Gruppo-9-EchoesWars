@@ -12,6 +12,7 @@
 @use "../../../shared/styles/breakpoints" as bp;
 @use "../../../shared/styles/typography" as t;
 @use "page-layout" as l;
+@use "page-sections";
 
 // Larghezze delle immagini (dal Figma)
 $image-width: 20rem; // 320px – immagini dei capitoli (più piccole del Figma, per non allungare la pagina)
@@ -76,14 +77,7 @@ $check-size: 1.375rem; // 22px
   }
 }
 
-// Scheda: usata anche nei capitoli 7 e 9
-%info-card {
-  @include s.card-padding;
-  border: 1px solid c.$color-border;
-  border-radius: s.$radius-lg;
-  background-color: c.$color-bg-primary;
-}
-
+// Schede: usano %info-card (in _page-sections.scss), anche nei capitoli 7 e 9
 #cards > dl > div {
   @extend %info-card;
   @include s.stack(sm);
