@@ -1,9 +1,0 @@
-// Styles of Skeleton.jsx
-@use "../../../shared/styles/colors" as c;
-
-.skeleton {
-  display: block;
-  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-  border-radius: 0.25rem;
-  background-color: rgba(c.$color-bg-decorative, 0.5);
-}
