@@ -79,7 +79,6 @@
         loading="lazy"
       >
       <p>Non devi scegliere le mosse durante la battaglia: il sistema simula gli scontri automaticamente. La parte strategica consiste nel preparare il mazzo prima di sfidare un altro giocatore.</p>
-      <p><a href="#index">Torna all'indice</a></p>
     </section>
 
     <!-- capitolo 2 -->
@@ -96,18 +95,30 @@
         loading="lazy"
       >
       <dl>
-        <dt>ATK (Attacco)</dt>
-        <dd>Il valore che determina i danni inflitti al combattente avversario.</dd>
-        <dt>DEF (Difesa)</dt>
-        <dd>La resistenza ai danni. Quando una carta subisce un attacco, la sua DEF residua diminuisce e non si ripristina automaticamente.</dd>
-        <dt>Eco</dt>
-        <dd>L’energia primordiale della carta: Dominio, Sapienza, Inganno oppure Oblio. Determina i possibili vantaggi negli scontri.</dd>
-        <dt>Scuola</dt>
-        <dd>La disciplina del combattente: Guerrieri, Maghi oppure Furfanti. Eco e Scuola sono due caratteristiche distinte.</dd>
-        <dt>Costo</dt>
-        <dd>Un valore da 1 a 10 che contribuisce al limite complessivo del mazzo. Non è una somma di crediti, né una risorsa da spendere durante lo scontro.</dd>
-        <dt>Rarità</dt>
-        <dd>Il livello di rarità è riconoscibile dalla cornice: Comune (bronzo), Rara (argento), Leggendaria (oro).</dd>
+        <div>
+          <dt>ATK (Attacco)</dt>
+          <dd>Il valore che determina i danni inflitti al combattente avversario.</dd>
+        </div>
+        <div>
+          <dt>DEF (Difesa)</dt>
+          <dd>La resistenza ai danni. Quando una carta subisce un attacco, la sua DEF residua diminuisce e non si ripristina automaticamente.</dd>
+        </div>
+        <div>
+          <dt>Eco</dt>
+          <dd>L’energia primordiale della carta: Dominio, Sapienza, Inganno oppure Oblio. Determina i possibili vantaggi negli scontri.</dd>
+        </div>
+        <div>
+          <dt>Scuola</dt>
+          <dd>La disciplina del combattente: Guerrieri, Maghi oppure Furfanti. Eco e Scuola sono due caratteristiche distinte.</dd>
+        </div>
+        <div>
+          <dt>Costo</dt>
+          <dd>Un valore da 1 a 10 che contribuisce al limite complessivo del mazzo. Non è una somma di crediti, né una risorsa da spendere durante lo scontro.</dd>
+        </div>
+        <div>
+          <dt>Rarità</dt>
+          <dd>Il livello di rarità è riconoscibile dalla cornice: Comune (bronzo), Rara (argento), Leggendaria (oro).</dd>
+        </div>
       </dl>
       <p><a href="#index">Torna all'indice</a></p>
     </section>
@@ -134,28 +145,19 @@
         <li>Inserisci <strong>al massimo tre copie</strong> della stessa carta; se una carta indica un limite inferiore, rispetta quello.</li>
       </ul>
       <p>Prima della sfida, il sistema controlla che i mazzi rispettino i vincoli di composizione.</p>
-      <p><a href="#index">Torna all'indice</a></p>
     </section>
 
     <!-- capitolo 4 -->
     <section id="echoes">
       <h2>Gli Echi e i loro vantaggi</h2>
       <p>Ogni Eco possiede vantaggi specifici negli scontri. Il ciclo dei vantaggi è:</p>
-      <!-- ciclo dei vantaggi: elenco ordinato, le frecce si aggiungono con lo stile -->
-      <ol>
-        <li>Dominio</li>
-        <li>Sapienza</li>
-        <li>Oblio</li>
-        <li>Inganno</li>
-        <li>Dominio</li>
-      </ol>
       <p>Dominio è forte contro Sapienza; Sapienza contro Oblio; Oblio contro Inganno; Inganno contro Dominio.</p>
       <p>Quando un combattente affronta l’Eco contro cui è forte, ottiene <strong>+1 ATK</strong> solo per quell’attacco.</p>
       <p>Sono inoltre presenti due relazioni di debolezza reciproca: Dominio ↔ Oblio e Sapienza ↔ Inganno. In entrambi i casi, ciascun combattente riceve <strong>+1 ATK</strong>.</p>
       <img
         src="/images/rules/echo-system-it-mobile.webp"
         srcset="/images/rules/echo-system-it-mobile.webp 400w, /images/rules/echo-system-it-desktop.webp 800w"
-        sizes="(min-width: 64em) 400px, 100vw"
+        sizes="(min-width: 25em) 400px, 100vw"
         alt="Schema del ciclo dei vantaggi degli Echi: Dominio è forte contro Sapienza, Sapienza contro Oblio, Oblio contro Inganno e Inganno contro Dominio; due frecce a doppio verso collegano Dominio con Oblio e Sapienza con Inganno."
         width="400"
         height="560"
@@ -182,7 +184,6 @@
       >
       <p>Il sistema verifica la validità di entrambi i mazzi, li mescola casualmente e schiera la prima carta di ciascuno. Ogni Risonante ha un solo combattente attivo alla volta.</p>
       <p>Da quel momento il combattimento viene eseguito automaticamente, senza mosse manuali dei giocatori.</p>
-      <p><a href="#index">Torna all'indice</a></p>
     </section>
 
     <!-- capitolo 6 -->
@@ -191,7 +192,6 @@
       <p>Un round è una fase dello scontro tra i due combattenti attivi. Le carte attaccano contemporaneamente: l’attacco di ciascuna riduce la DEF residua dell’altra, considerando gli eventuali bonus degli Echi.</p>
       <p>Anche se una carta viene distrutta in quello scontro, il suo attacco è comunque conteggiato: gli attacchi avvengono nello stesso momento.</p>
       <p>Se una carta sopravvive, rimane sul campo con la DEF che le resta. Il combattimento prosegue con un nuovo round tra le carte ancora attive. Non si pesca una nuova carta automaticamente a ogni round.</p>
-      <p><a href="#index">Torna all'indice</a></p>
     </section>
 
     <!-- capitolo 7 -->
@@ -208,7 +208,6 @@
         <h3>Esempio di combattimento</h3>
         <p>La tua carta ha 5 ATK e 2 DEF residue. La carta avversaria ha 3 ATK e 6 DEF residue. Gli attacchi sono simultanei: la tua carta viene distrutta, mentre quella avversaria rimane in campo con 1 DEF. Tu perdi 1 PV, perché i 3 danni ricevuti superano di 1 la DEF residua della tua carta.</p>
       </aside>
-      <p><a href="#index">Torna all'indice</a></p>
     </section>
 
     <!-- capitolo 8 -->
@@ -218,7 +217,6 @@
       <p>Se la partita non è già terminata, il sistema pesca automaticamente la prima carta disponibile dal mazzo del giocatore interessato per sostituire il combattente distrutto.</p>
       <p>Se entrambi i combattenti sono stati distrutti, ciascun giocatore deve sostituire il proprio. Se invece una carta è sopravvissuta, continua a combattere senza essere sostituita.</p>
       <p><strong>Un mazzo vuoto non causa da solo una sconfitta</strong>: si perde per esaurimento soltanto quando occorre pescare una carta necessaria e non ce ne sono più.</p>
-      <p><a href="#index">Torna all'indice</a></p>
     </section>
 
     <!-- capitolo 9 -->

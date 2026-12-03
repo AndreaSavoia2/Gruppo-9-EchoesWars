@@ -191,3 +191,20 @@ body > header {
     }
   }
 }
+// ---------- Link "Salta al contenuto" ----------
+// Primo link della pagina: resta fuori dallo schermo e compare solo
+// quando si naviga con la tastiera (Tab)
+body > a[href="#content"] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  padding: s.$space-xs s.$space-sm;
+  background-color: c.$color-bg-decorative;
+  color: c.$color-text-primary;
+  transform: translateY(-100%);
+
+  &:focus {
+    transform: translateY(0);
+  }
+}

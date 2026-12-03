@@ -1,0 +1,61 @@
+// =============================================================
+// Layout delle pagine interne: mixin usati dagli altri partial.
+// Non genera CSS da solo.
+//
+// Perché non si usa s.page-container: quel mixin limita la larghezza
+// e centra l'elemento, quindi uno sfondo non arriverebbe ai bordi dello
+// schermo. Qui lo sfondo resta a tutta larghezza e sono i margini
+// laterali (padding) a tenere il contenuto dentro i 1200px.
+// =============================================================
+
+@use "../../../shared/styles/spacing" as s;
+@use "../../../shared/styles/breakpoints" as bp;
+
+// Larghezza della colonna centrale delle pagine interne (indice, capitoli,
+// testo dell'intestazione, link utili)
+$column-width: 62rem; // 992px
+
+// Larghezza del testo dentro ai riquadri: righe di circa 90 caratteri,
+// con il blocco centrato nel riquadro
+$text-width: 44rem; // 704px
+
+// Margini laterali di un blocco a tutta larghezza.
+// 20px / 32px / 48px, e oltre i 1200px di contenuto si allargano da soli
+// (a 1440px diventano 120px, come nel Figma).
+@mixin side-space {
+  padding-inline: max(1.25rem, calc((100% - #{s.$content-max-width}) / 2));
+
+  @media (min-width: bp.$bp-tablet) {
+    padding-inline: max(2rem, calc((100% - #{s.$content-max-width}) / 2));
+  }
+
+  @media (min-width: bp.$bp-desktop) {
+    padding-inline: max(3rem, calc((100% - #{s.$content-max-width}) / 2));
+  }
+}
+
+// Blocco centrato, largo al massimo $max (di base la larghezza del contenuto), che lascia i margini
+// laterali come side-space. Serve per i box dentro il <main> che non
+// hanno uno sfondo a tutta larghezza (es. l'indice della pagina).
+@mixin content-width($max: s.$content-max-width) {
+  width: min(calc(100% - 2.5rem), #{$max});
+  margin-inline: auto;
+
+  @media (min-width: bp.$bp-tablet) {
+    width: min(calc(100% - 4rem), #{$max});
+  }
+
+  @media (min-width: bp.$bp-desktop) {
+    width: min(calc(100% - 6rem), #{$max});
+  }
+}
+
+// Spazio sopra e sotto un blocco fuori dalle sezioni (come
+// s.section-space, ma come margine). 48px / 64px / 64px
+@mixin block-space {
+  margin-block: s.$space-xl;
+
+  @media (min-width: bp.$bp-tablet) {
+    margin-block: s.$space-2xl;
+  }
+}

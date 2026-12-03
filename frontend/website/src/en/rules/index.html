@@ -79,7 +79,6 @@
         loading="lazy"
       >
       <p>You do not choose moves during battle: the system automatically simulates the clashes. Strategy consists in preparing your deck before challenging another player.</p>
-      <p><a href="#index">Back to page contents</a></p>
     </section>
 
     <!-- chapter 2 -->
@@ -96,18 +95,30 @@
         loading="lazy"
       >
       <dl>
-        <dt>ATK (Attack)</dt>
-        <dd>The value that determines damage dealt to the opposing fighter.</dd>
-        <dt>DEF (Defense)</dt>
-        <dd>Resistance to damage. When a card is attacked, its remaining DEF decreases and does not automatically recover.</dd>
-        <dt>Echo</dt>
-        <dd>The card’s primordial energy: Dominion, Knowledge, Deception or Oblivion. It determines possible advantages in clashes.</dd>
-        <dt>School</dt>
-        <dd>The fighter’s discipline: Warriors, Mages or Rogues. Echo and School are separate characteristics.</dd>
-        <dt>Cost</dt>
-        <dd>A value from 1 to 10 that counts toward the total deck limit. It is not a credit amount or a resource spent during battle.</dd>
-        <dt>Rarity</dt>
-        <dd>The rarity level can be identified by the frame: Common (bronze), Rare (silver), Legendary (gold).</dd>
+        <div>
+          <dt>ATK (Attack)</dt>
+          <dd>The value that determines damage dealt to the opposing fighter.</dd>
+        </div>
+        <div>
+          <dt>DEF (Defense)</dt>
+          <dd>Resistance to damage. When a card is attacked, its remaining DEF decreases and does not automatically recover.</dd>
+        </div>
+        <div>
+          <dt>Echo</dt>
+          <dd>The card’s primordial energy: Dominion, Knowledge, Deception or Oblivion. It determines possible advantages in clashes.</dd>
+        </div>
+        <div>
+          <dt>School</dt>
+          <dd>The fighter’s discipline: Warriors, Mages or Rogues. Echo and School are separate characteristics.</dd>
+        </div>
+        <div>
+          <dt>Cost</dt>
+          <dd>A value from 1 to 10 that counts toward the total deck limit. It is not a credit amount or a resource spent during battle.</dd>
+        </div>
+        <div>
+          <dt>Rarity</dt>
+          <dd>The rarity level can be identified by the frame: Common (bronze), Rare (silver), Legendary (gold).</dd>
+        </div>
       </dl>
       <p><a href="#index">Back to page contents</a></p>
     </section>
@@ -134,28 +145,19 @@
         <li>Include <strong>no more than three copies</strong> of the same card; if a card specifies a lower limit, respect it.</li>
       </ul>
       <p>Before the challenge, the system checks that the decks comply with the composition rules.</p>
-      <p><a href="#index">Back to page contents</a></p>
     </section>
 
     <!-- chapter 4 -->
     <section id="echoes">
       <h2>Echoes and their advantages</h2>
       <p>Each Echo has specific advantages in clashes. The advantage cycle is:</p>
-      <!-- advantage cycle: ordered list, the arrows are added with the styles -->
-      <ol>
-        <li>Dominion</li>
-        <li>Knowledge</li>
-        <li>Oblivion</li>
-        <li>Deception</li>
-        <li>Dominion</li>
-      </ol>
       <p>Dominion is strong against Knowledge; Knowledge against Oblivion; Oblivion against Deception; Deception against Dominion.</p>
       <p>When a fighter faces the Echo it is strong against, it gains <strong>+1 ATK</strong> for that attack only.</p>
       <p>There are also two relationships of mutual weakness: Dominion ↔ Oblivion and Knowledge ↔ Deception. In both cases, each fighter receives <strong>+1 ATK</strong>.</p>
       <img
         src="/images/rules/echo-system-en-mobile.webp"
         srcset="/images/rules/echo-system-en-mobile.webp 400w, /images/rules/echo-system-en-desktop.webp 800w"
-        sizes="(min-width: 64em) 400px, 100vw"
+        sizes="(min-width: 25em) 400px, 100vw"
         alt="Diagram of the Echo advantage cycle: Dominion is strong against Knowledge, Knowledge against Oblivion, Oblivion against Deception and Deception against Dominion; two double-headed arrows link Dominion with Oblivion and Knowledge with Deception."
         width="400"
         height="560"
@@ -182,7 +184,6 @@
       >
       <p>The system checks that both decks are valid, shuffles them randomly and deploys the first card from each. Each Resonant has only one active fighter at a time.</p>
       <p>From that point on, combat runs automatically, with no manual moves by the players.</p>
-      <p><a href="#index">Back to page contents</a></p>
     </section>
 
     <!-- chapter 6 -->
@@ -191,7 +192,6 @@
       <p>A round is a phase of combat between two active fighters. The cards attack at the same time: each attack reduces the other card’s remaining DEF, taking any Echo bonuses into account.</p>
       <p>Even if a card is destroyed in the clash, its attack still counts: both attacks happen at the same time.</p>
       <p>If a card survives, it stays on the field with its remaining DEF. Combat continues in another round between active cards. A new card is not automatically drawn each round.</p>
-      <p><a href="#index">Back to page contents</a></p>
     </section>
 
     <!-- chapter 7 -->
@@ -208,7 +208,6 @@
         <h3>Combat example</h3>
         <p>Your card has 5 ATK and 2 remaining DEF. The opposing card has 3 ATK and 6 remaining DEF. Attacks are simultaneous: your card is destroyed, while the opposing card remains on the field with 1 DEF. You lose 1 HP because the 3 damage received exceeds your card’s remaining DEF by 1.</p>
       </aside>
-      <p><a href="#index">Back to page contents</a></p>
     </section>
 
     <!-- chapter 8 -->
@@ -218,7 +217,6 @@
       <p>If the match has not already ended, the system automatically draws the first available card from the affected player’s deck to replace the destroyed fighter.</p>
       <p>If both fighters were destroyed, both players must replace theirs. If a card survived, it continues fighting without being replaced.</p>
       <p><strong>An empty deck alone does not cause defeat</strong>: you lose from deck exhaustion only when a required card must be drawn and none remains.</p>
-      <p><a href="#index">Back to page contents</a></p>
     </section>
 
     <!-- chapter 9 -->

@@ -1,0 +1,117 @@
+// =============================================================
+// Intestazione delle pagine interne: breadcrumb, titolo e introduzione.
+// Vale per ogni <main> che inizia con <header> (Regolamento, FAQ,
+// Glossario, pagine legali…). Il <header> della navbar è "body > header",
+// quindi non viene toccato.
+// =============================================================
+
+@use "sass:color";
+@use "../../../shared/styles/colors" as c;
+@use "../../../shared/styles/spacing" as s;
+@use "../../../shared/styles/breakpoints" as bp;
+@use "../../../shared/styles/typography" as t;
+@use "page-layout" as l;
+
+// Foto in alto (file in public/images/decorations)
+$photo-mobile: url("/images/decorations/page-header-mobile.webp");
+$photo-desktop: url("/images/decorations/page-header-desktop.webp");
+
+// Altezza della foto; il testo parte poco prima della fine, dove è già sfumata
+$photo-height: 11rem; // 176px
+$photo-height-desktop: 14rem; // 224px
+
+// Velo dorato sopra la foto: scalda i colori e li accorda alla pagina
+$photo-tint: linear-gradient(
+  color.change(c.$color-bg-decorative, $alpha: 0.4),
+  color.change(c.$color-bg-decorative, $alpha: 0.4)
+);
+
+// Sfumatura verso il basso: sotto si vede il gradiente della pagina.
+// Finisce prima del breadcrumb (che parte al 90% circa dell'altezza),
+// così il testo marrone resta su uno sfondo chiaro pieno (contrasto AA).
+$photo-fade: linear-gradient(to bottom, black 40%, transparent 80%);
+
+main > header {
+  @include l.side-space;
+  @include s.stack(md);
+  position: relative;
+  isolation: isolate;
+  padding-top: $photo-height - s.$space-sm;
+  padding-bottom: s.$space-md;
+
+  @media (min-width: bp.$bp-desktop) {
+    padding-top: $photo-height-desktop - s.$space-sm;
+    padding-bottom: s.$space-lg;
+  }
+
+  // Foto decorativa dietro al testo: bassa, scaldata e sfumata
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: -1;
+    height: $photo-height;
+    background:
+      $photo-tint,
+      $photo-mobile center 35% / cover no-repeat;
+    // Meno blu e meno saturo: toni caldi come il resto della pagina
+    filter: sepia(0.35) saturate(0.85);
+    mask-image: $photo-fade;
+
+    @media (min-width: bp.$bp-tablet) {
+      background:
+        $photo-tint,
+        $photo-desktop center 35% / cover no-repeat;
+    }
+
+    @media (min-width: bp.$bp-desktop) {
+      height: $photo-height-desktop;
+    }
+  }
+
+  // Testo in una colonna centrata, come indice e capitoli
+  > * {
+    width: 100%;
+    max-width: l.$column-width;
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  // ---------- Breadcrumb ----------
+  nav[aria-label="Breadcrumb"] ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: s.$space-3xs;
+    padding: 0;
+    list-style: none;
+    font-size: t.$font-size-caption;
+    font-weight: t.$font-weight-medium;
+    line-height: t.$line-height-body;
+  }
+
+  // Separatore "/" tra le voci (decorativo: non viene letto)
+  nav[aria-label="Breadcrumb"] li + li::before {
+    content: "/";
+    content: "/" / "";
+    margin-right: s.$space-3xs;
+    color: c.$color-text-secondary;
+  }
+
+  // Link nel colore del testo: il marrone sul gradiente scende sotto 4,5:1
+  // nelle pagine corte, dove l'azzurro arriva già all'altezza del breadcrumb
+  nav[aria-label="Breadcrumb"] a {
+    color: c.$color-text-primary;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  // Pagina corrente: in grassetto, per distinguerla dal link
+  nav[aria-label="Breadcrumb"] [aria-current="page"] {
+    font-weight: t.$font-weight-semibold;
+  }
+}
