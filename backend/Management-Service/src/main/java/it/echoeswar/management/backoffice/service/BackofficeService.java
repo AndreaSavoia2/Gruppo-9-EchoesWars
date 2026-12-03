@@ -107,15 +107,20 @@ public class BackofficeService {
     /**
      * Creates a new pack in the catalog.
      *
-     * <p>The method first verifies that no pack with the same code exists
-     * (case-insensitive), then builds a {@link GamePackage} from the request
-     * and persists it. String fields are normalized through
-     * {@link FormatterString#normalizeLowerCase(String)} (String) before being saved.</p>
+     * <p>The pack code is generated on the server as the next sequential code
+     * (e.g. {@code PACK_01}, see {@link #generatePackCode()}). The method builds
+     * a {@link GamePackage} from the request, together with its first
+     * {@link PackageVersion} (version number {@code 1}, with the requested price in credits
+     * and the current publication timestamp) and the related {@link PackagePullRule}.
+     * The pull rule is validated through {@link ValidatePackUtils#validatePullRule(PackagePullRule)}
+     * before anything is persisted. String fields are normalized through
+     * {@link FormatterString#normalizeLowerCase(String)} before being saved.</p>
      *
-     * @param request the payload containing the pack code, names and
-     *                optional descriptions
+     * @param request the payload containing the pack names, the optional descriptions,
+     *                the price in credits and the pull rule parameters
      * @return the {@link PackResponse} representing the newly created pack
-     * @throws ResourceConflictException if a pack with the same code already exists
+     * @throws RuntimeException if the pull rule validation fails; in that case
+     *                          nothing is persisted
      */
     @Transactional
     public PackResponse createPack(PackRequest request){
@@ -182,7 +187,7 @@ public class BackofficeService {
                 .publishedAt(LocalDateTime.now())
                 .build();
 
-        newPackageVersion = packageVersionRepository.save(newPackageVersion);   // <-- AGGIUNGI QUESTA RIGA
+        newPackageVersion = packageVersionRepository.save(newPackageVersion);
 
 
         PackagePullRule newPackagePullRule = PackagePullRule.builder()
