@@ -1,0 +1,131 @@
+// =============================================================
+// Pagina FAQ (/faq/ e /en/faq/)
+// Le sezioni non hanno id: si riconoscono dalla struttura, cioè un riquadro
+// che contiene dei <details>.
+// Riquadro e titolo con ornamento sono in _page-sections.scss.
+// =============================================================
+
+@use "../../../shared/styles/colors" as c;
+@use "../../../shared/styles/spacing" as s;
+@use "../../../shared/styles/breakpoints" as bp;
+@use "../../../shared/styles/typography" as t;
+
+// Frecce dell'accordion (file in public/images/icons, dal Figma)
+$icon-chevron-down: url("/images/icons/icon-chevron-down.svg");
+$icon-chevron-up: url("/images/icons/icon-chevron-up.svg");
+$chevron-size: 1.5rem; // 24px
+
+// ---------------------------------------------------------------
+// Da desktop le sezioni stanno a coppie, una accanto all'altra (l'ordine
+// resta quello dell'HTML: 1|2, 3|4, 5|6; le coppie hanno un numero simile di
+// domande). <main> diventa una griglia a 4 colonne: due colonne laterali
+// elastiche (così l'intestazione resta a tutta larghezza) e due colonne
+// centrali per le sezioni.
+// ---------------------------------------------------------------
+$section-column: 31rem; // 496px: due colonne più lo spazio stanno nei 62rem comuni
+
+main:has(> section > details) {
+  @media (min-width: bp.$bp-desktop) {
+    display: grid;
+    grid-template-columns:
+      minmax(1.5rem, 1fr)
+      repeat(2, minmax(0, $section-column))
+      minmax(1.5rem, 1fr);
+    column-gap: s.$space-lg;
+    // Ogni riquadro alto quanto il suo contenuto (le domande si aprono e chiudono)
+    align-items: start;
+
+    // Intestazione a tutta larghezza
+    > header {
+      grid-column: 1 / -1;
+    }
+
+    // Sezioni dispari a sinistra, pari a destra
+    > section {
+      width: 100%;
+      margin-inline: 0;
+
+      &:nth-of-type(odd) {
+        grid-column: 2;
+      }
+
+      &:nth-of-type(even) {
+        grid-column: 3;
+      }
+    }
+  }
+}
+
+// ---------------------------------------------------------------
+// Sezione di domande: le schede stanno più vicine fra loro (12px)
+// ---------------------------------------------------------------
+main > section:has(> details) {
+  gap: s.$space-xs;
+
+  > h2 {
+    margin-bottom: s.$space-sm;
+  }
+}
+
+// ---------------------------------------------------------------
+// Domanda: scheda a fisarmonica (<details>)
+// Chiusa: bordo sottile dorato chiaro. Aperta: bordo dorato più marcato
+// (con ombra interna, così la scheda non cambia dimensione).
+// ---------------------------------------------------------------
+main > section > details {
+  padding: s.$space-sm;
+  border: 1px solid c.$color-bg-decorative;
+  border-radius: s.$radius-md;
+  // Beige, diverso dallo sfondo del riquadro che contiene le domande
+  // (uguale da chiusa e da aperta)
+  background-color: c.$color-bg-secondary;
+
+  &[open] {
+    border-color: c.$color-border;
+    box-shadow: inset 0 0 0 1px c.$color-border;
+  }
+
+  // Riga della domanda: titolo a sinistra, freccia a destra
+  > summary {
+    @include s.touch-target;
+    @include s.inline-gap;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    list-style: none;
+    cursor: pointer;
+
+    // Toglie il triangolino di default dei browser
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    // Freccia giù da chiusa (decorativa: lo stato lo dice il browser)
+    &::after {
+      content: "";
+      flex-shrink: 0;
+      width: $chevron-size;
+      height: $chevron-size;
+      background: $icon-chevron-down center / contain no-repeat;
+    }
+  }
+
+  // Freccia su da aperta
+  &[open] > summary::after {
+    background-image: $icon-chevron-up;
+  }
+
+  // La domanda è un h3 per la struttura, ma si vede come testo normale
+  // in grassetto (dal Figma), non come titolo in Cinzel
+  > summary > h3 {
+    font-family: t.$font-body;
+    font-size: t.$font-size-body;
+    font-weight: t.$font-weight-semibold;
+    line-height: t.$line-height-body;
+  }
+
+  // Risposta sotto la domanda
+  > p {
+    margin-top: s.$space-xs;
+  }
+}
