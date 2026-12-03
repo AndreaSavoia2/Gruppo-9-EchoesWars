@@ -210,9 +210,10 @@ class ReplayRandomizedTest {
 
                 ObjectNode root = mapper.createObjectNode();
 
-                root.put("matchId", "random-match-" + matchIndex);
+                root.put("challengeId", "random-match-" + matchIndex);
                 root.put("seed", matchSeed);
                 root.put("rulesVersion", "rules-1.0");
+                root.putObject("rules").put("initialLife", 10).put("maxRounds", 100);
 
                 ArrayNode definitions = root.putArray("cardDefinitions");
 
@@ -225,13 +226,13 @@ class ReplayRandomizedTest {
 
                         ObjectNode card = definitions.addObject();
 
-                        card.put("cardId", "CARD-" + effect.name());
+                        card.put("cardCode", "CARD-" + effect.name());
                         card.put("attack", random.nextInt(5) + 1);
                         card.put("defense", random.nextInt(8) + 3);
                         card.put("cost", 1);
-                        card.put("echo",
+                        card.put("echoCode",
                                         echoes[random.nextInt(echoes.length)].name());
-                        card.put("school",
+                        card.put("schoolCode",
                                         schools[random.nextInt(schools.length)].name());
                         card.put("effect", effect.name());
                 }
@@ -252,7 +253,7 @@ class ReplayRandomizedTest {
                                 CardEffect effect = effects[random.nextInt(effects.length)];
 
                                 ObjectNode entry = deck.addObject();
-                                entry.put("cardId", "CARD-" + effect.name());
+                                entry.put("cardCode", "CARD-" + effect.name());
                                 entry.put("quantity", 1);
                         }
                 }

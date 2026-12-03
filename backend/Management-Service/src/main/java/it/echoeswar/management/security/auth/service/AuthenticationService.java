@@ -4,6 +4,7 @@ import it.echoeswar.management.common.utils.FormatterString;
 import it.echoeswar.management.security.auth.dto.request.ChangePasswordRequest;
 import it.echoeswar.management.security.auth.dto.request.LoginRequest;
 import it.echoeswar.management.security.auth.password.PasswordPolicy;
+import it.echoeswar.management.security.auth.password.repository.PasswordResetTokenRepository;
 import it.echoeswar.management.security.jwt.service.JwtTokenService;
 import it.echoeswar.management.security.jwt.token.IssuedAccessToken;
 import it.echoeswar.management.security.session.service.AuthenticationSessionService;
@@ -54,6 +55,7 @@ public class AuthenticationService {
     private final JwtTokenService jwtTokenService;
     private final CustomUserDetailsService customUserDetailsService;
     private final PasswordEncoder passwordEncoder;
+    private final PasswordResetTokenRepository passwordResetTokenRepository;
 
     /**
      * Revokes one active session owned by the user and all refresh tokens issued for it.
@@ -190,6 +192,9 @@ public class AuthenticationService {
 
         user.setPassword(passwordEncoder.encode(request.newPassword()));
         user.setPasswordChangedAt(now);
+
+        // A link issued before this authenticated change must no longer reset the password.
+        passwordResetTokenRepository.deleteByUserId(userId);
 
         authenticationSessionService.revokeAllSessions(
                 userId,

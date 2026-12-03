@@ -56,15 +56,6 @@ public record UserResponse(
         AccountStatus accountStatus,
 
         @Schema(
-                description = "Identifier of the selected avatar, or null when no avatar has been selected.",
-                example = "42",
-                format = "int64",
-                nullable = true,
-                accessMode = Schema.AccessMode.READ_ONLY
-        )
-        Long selectedAvatarId,
-
-        @Schema(
                 description = "Account creation date and time, serialized without a UTC offset.",
                 example = "2026-11-13T10:15:30",
                 format = "date-time",
@@ -87,9 +78,6 @@ public record UserResponse(
                 user.getEmail(),
                 user.getRole().getRoleName(),
                 user.getAccountStatus(),
-                user.getSelectedAvatar() == null
-                        ? null
-                        : user.getSelectedAvatar().getId(),
                 user.getCreatedAt()
         );
     }

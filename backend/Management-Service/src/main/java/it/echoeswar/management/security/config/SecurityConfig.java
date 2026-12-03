@@ -155,7 +155,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(
                                 HttpMethod.GET,
-                                "/api/v1/auth/csrf"
+                                "/api/v1/auth/csrf",
+                                "/api/v1/auth/verify-email"
                         ).permitAll()
                         // API documentation is publicly readable.
                         .requestMatchers(
@@ -163,10 +164,13 @@ public class SecurityConfig {
                                 "/swagger-ui.html",
                                 "/v3/api-docs/**"
                         ).permitAll()
-                        // These operations establish or renew credentials and cannot require an access token.
+                        // Registration, verification resend, and credential operations are public.
                         .requestMatchers(
                                 HttpMethod.POST,
                                 "/api/v1/auth/register",
+                                "/api/v1/auth/resend-verification",
+                                "/api/v1/auth/password-reset/request",
+                                "/api/v1/auth/password-reset/confirm",
                                 "/api/v1/auth/login",
                                 "/api/v1/auth/refresh"
                         ).permitAll()

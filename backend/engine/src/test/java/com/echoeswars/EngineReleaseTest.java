@@ -20,14 +20,14 @@ class EngineReleaseTest {
     private JsonNode input() throws Exception {
         return mapper.readTree("""
                 {
-                  "matchId":"release-check", "rulesVersion":"1.0", "seed":123456,
+                  "challengeId":"release-check", "rulesVersion":"1.0", "rules":{"initialLife":10,"maxRounds":100}, "seed":123456,
                   "cardDefinitions":[
-                    {"cardId":"A","attack":4,"defense":5,"cost":1,"echo":"DOMINIO","school":"GUERRIERI","effect":"FURIA"},
-                    {"cardId":"B","attack":3,"defense":6,"cost":1,"echo":"SAPIENZA","school":"MAGHI","effect":"RIFLESSO"}
+                    {"cardCode":"A","attack":4,"defense":5,"cost":1,"echoCode":"DOMINIO","schoolCode":"GUERRIERI","effect":"FURIA"},
+                    {"cardCode":"B","attack":3,"defense":6,"cost":1,"echoCode":"SAPIENZA","schoolCode":"MAGHI","effect":"RIFLESSO"}
                   ],
                   "players":[
-                    {"playerId":"p1","deck":[{"cardId":"A","quantity":6}]},
-                    {"playerId":"p2","deck":[{"cardId":"B","quantity":6}]}
+                    {"playerId":"p1","deck":[{"cardCode":"A","quantity":6}]},
+                    {"playerId":"p2","deck":[{"cardCode":"B","quantity":6}]}
                   ]
                 }
                 """);
@@ -51,17 +51,19 @@ class EngineReleaseTest {
     }
 
     @Test
-    void applicationWritesCompactJsonToExplicitPaths() throws Exception {
+    void applicationWritesFullJsonToExplicitPaths() throws Exception {
         Path inputPath = temporaryDirectory.resolve("input.json");
         Path outputPath = temporaryDirectory.resolve("nested/output/result.json");
-        mapper.writeValue(inputPath.toFile(), input());
+        var challenge = (com.fasterxml.jackson.databind.node.ObjectNode) mapper.readTree(Path.of("data/input/match.json").toFile());
+        challenge.put("challengeId", "release-check");
+        mapper.writeValue(inputPath.toFile(), challenge);
         assertEquals(0, new EchoesWarsApplication().run(
                 new String[]{inputPath.toString(), outputPath.toString()}));
         assertTrue(Files.isRegularFile(outputPath));
         JsonNode result = mapper.readTree(outputPath.toFile());
-        assertEquals("release-check", result.path("matchId").asText());
-        assertEquals(2, result.path("replay").path("formatVersion").asInt());
-        assertFalse(result.path("replay").has("finalState"));
+        assertEquals("release-check", result.path("challengeId").asText());
+        assertTrue(result.path("replay").has("initialState"));
+        assertTrue(result.path("replay").has("finalState"));
     }
 
     @Test

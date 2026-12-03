@@ -1,63 +1,24 @@
-# EchoesWars Engine 1.0
+# EchoesWars Engine 1.1.0
 
-Deterministic, two-player card-game simulation written in Java. The engine reads one match configuration in JSON, runs the match, and writes a result with a versioned compact replay.
+Deterministic Java 25 command-line simulation engine.
 
-## Requirements
+## Build and run
 
-- JDK **25** (the Maven project uses `maven.compiler.release=25`)
-- Apache Maven 3.9+ (or another version compatible with the configured plugins)
-
-## Build and test
-
-From `backend/engine`:
+From `backend/engine`, with JDK 25 and Maven:
 
 ```bash
-mvn clean test
-mvn clean package
+mvn clean verify
+java -jar target/engine-1.1.0.jar data/input/match.json data/output/match-result.json
 ```
 
-The package command builds `target/engine-1.0-SNAPSHOT.jar`, an executable JAR containing runtime dependencies. `target/original-engine-1.0-SNAPSHOT.jar` is **not** the standalone executable.
+The paths are optional; the paths above are the defaults. Exit code 0 indicates success; 1 indicates an error. Use distinct output paths for concurrent challenges.
 
-## Run
+## Integration contract
 
-From `backend/engine`:
+See `schemas/` and `data/input/match.json` (48 official card definitions and two valid 30-card decks). The CLI validates the deck size, maximum three copies, two echoes and cost limit 98. Player order is preserved. `rules.initialLife` and `rules.maxRounds` configure the simulation; healing retains its original 20 HP cap. Rule metadata is informational. The seed is a signed 64-bit integer; JavaScript clients must preserve integer precision when transporting values outside the safe integer range.
 
-```bash
-java -jar target/engine-1.0-SNAPSHOT.jar
-```
+The result uses `COMPLETED` and `PLAYER_ONE_WIN`, `PLAYER_TWO_WIN` or `DRAW`. A draw has an explicit null `winnerUserId`. Final life fields are clamped to zero; replay state retains raw engine values. A round-limit draw is completed normally.
 
-The default input is `data/input/match.json` and the default output is `data/output/match-result.json`. When run from the repository root, the application also recognizes `backend/engine/data/input/match.json`.
+The public replay contains players, rounds, initialState and finalState. Card codes and enum values use the official English vocabulary. Internal replay reconstruction and the compact codec retain their original format; the public replay is a separate wire representation. The nested replay schema is intentionally open until the frontend defines every event field.
 
-Specify explicit paths (recommended for integrations):
-
-```bash
-java -jar target/engine-1.0-SNAPSHOT.jar data/input/match.json data/output/match-result.json
-```
-
-Paths are relative to the **current working directory**, not to the JAR location. The output directory is created if needed. The process exits with status `0` on success and `1` on input, file or engine errors; errors are printed to standard error.
-
-## Input contract
-
-See [`data/input/match.json`](data/input/match.json) for a complete example. Required top-level properties:
-
-- `matchId`: nonempty string
-- `rulesVersion`: nonempty string
-- `seed`: signed 64-bit integer, used for deterministic deck shuffling
-- `cardDefinitions`: array of card definitions with `cardId`, nonnegative integer `attack`, `defense`, `cost`, and enum values `echo`, `school`, optionally `effect` (defaults to `NONE`)
-- `players`: array of **exactly two** players, each with a `playerId` and `deck` array; each deck entry has a `cardId` and nonnegative integer `quantity`
-
-Unknown card IDs are rejected. Enum strings are case-sensitive; refer to `src/main/java/com/echoeswars/model` for allowed values. The engine uses a maximum of 100 rounds.
-
-## Output and replay
-
-The output includes match metadata, winner, status, round count, player life, and `replay`. The compact replay has `formatVersion: 2`, `cardDefinitions` keyed by card ID, `initialState` with compact card instances, and an ordered sequence of round events. `finalState` is intentionally **omitted** from the JSON; it is reconstructed by applying events to the initial state with `CompactReplayCodec.decode()`.
-
-`MatchJsonWriter.writeCompact()` produces the version 2 wire format. `MatchJsonWriter.write()` remains available for the legacy expanded representation.
-
-## Integration notes
-
-This project is a command-line simulation engine, not an HTTP service. A backend can invoke the JAR as a subprocess, pass input/output file paths, inspect the exit code and read the JSON result. If the engine runs in a shared environment, give each match unique file paths to avoid concurrent writes to the same output.
-
-## Release verification
-
-Run `mvn clean test` and `mvn clean package` on JDK 25, then run the JAR against `data/input/match.json` and verify that the output includes `replay.formatVersion = 2`. The repository also contains determinism, replay and effect tests. A successful build alone does not constitute a security or production-load audit.
+`GameFactory.createChallenge` validates production decks; `create` is the lower-level simulation entry point used by small test fixtures. The parser also accepts legacy Italian enum names, but public examples and schemas use official English codes.

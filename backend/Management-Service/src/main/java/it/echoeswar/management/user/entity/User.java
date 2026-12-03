@@ -1,7 +1,6 @@
 package it.echoeswar.management.user.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import it.echoeswar.management.catalog.entity.Avatar;
 import it.echoeswar.management.common.persistence.AuditableEntity;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -47,10 +46,6 @@ public class User extends AuditableEntity {
     private String password;
 
     @Builder.Default
-    @Column(name = "level", nullable = false)
-    private int level = 0;
-
-    @Builder.Default
     @Enumerated(EnumType.STRING)
     @Column(name = "account_status", nullable = false, length = 32)
     private AccountStatus accountStatus = AccountStatus.ACTIVE;
@@ -67,9 +62,14 @@ public class User extends AuditableEntity {
     @Column(name = "password_changed_at")
     private Instant passwordChangedAt;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "selected_avatar_id")
-    private Avatar selectedAvatar;
+    /**
+     * UTC instant of this user's most recently completed card trade.
+     *
+     * <p>The trading service updates this value while both participants are locked, making
+     * the rolling cooldown inexpensive to evaluate and safe under concurrent trades.</p>
+     */
+    @Column(name = "last_trade_completed_at")
+    private Instant lastTradeCompletedAt;
 
     @JoinColumn(name = "role_id", nullable = false)
     @ManyToOne(fetch = FetchType.LAZY, optional = false)

@@ -1,0 +1,11 @@
+.git/
+.idea/
+.agents/
+.env
+.env.*
+!.env.example
+**/target/
+**/.mvn/wrapper/maven-wrapper.jar
+**/*.p12
+**/*.jks
+docker-compose*.yml

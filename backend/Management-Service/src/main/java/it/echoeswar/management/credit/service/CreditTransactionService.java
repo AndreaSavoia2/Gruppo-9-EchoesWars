@@ -41,8 +41,8 @@ public class CreditTransactionService {
                 Sort.Direction.valueOf(direction.toUpperCase()),
                 sortBy);
         return BuildPageableResponse.buildPage(
-                creditTransactionRepository.findAllByWalletUserId(user.getId(), pageable)
-                        .map(CreditTransactionResponse::from));
+                creditTransactionRepository.findAllByWalletUserId(user.getId(), pageable
+                        ).map(CreditTransactionResponse::from));
 
     }
 
@@ -56,30 +56,8 @@ public class CreditTransactionService {
     @Transactional(readOnly = true)
     public CreditBalanceResponse getCurrentCreditBalance(CustomUserDetails user) {
         CreditWallet wallet = creditWalletRepository.findByUserId(user.getId())
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Credit wallet",
-                        "user id",
-                        user.getId()
-                ));
+                .orElseThrow(() -> new ResourceNotFoundException("Credit wallet", "user id", user.getId()));
 
         return CreditBalanceResponse.from(wallet);
-    }
-
-    @Transactional
-    protected CreditTransactionResponse createNewTransaction(long creditAmount,
-                                                             UUID userId,
-                                                             TransactionType transactionType,
-                                                             String description){
-        CreditWallet wallet = creditWalletRepository.findByUserId(userId)
-                .orElseThrow(() -> new ResourceNotFoundException("Wallet", "User id", userId));
-
-        wallet.setBalance(creditAmount + wallet.getBalance());
-        CreditTransaction creditTransaction = CreditTransaction.builder()
-                .wallet(wallet)
-                .amount(creditAmount)
-                .transactionType(transactionType)
-                .description(description)
-                .build();
-        return CreditTransactionResponse.from(creditTransactionRepository.save(creditTransaction));
     }
 }

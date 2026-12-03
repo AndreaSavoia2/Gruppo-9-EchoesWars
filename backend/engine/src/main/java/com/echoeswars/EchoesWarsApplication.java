@@ -54,7 +54,7 @@ public class EchoesWarsApplication {
             JsonNode root = reader.read(inputPath);
 
             // Create and execute the match.
-            Game game = gameFactory.create(root);
+            Game game = gameFactory.createChallenge(root);
 
             game.play();
 
@@ -66,7 +66,7 @@ public class EchoesWarsApplication {
             if (outputDirectory != null) {
                 Files.createDirectories(outputDirectory);
             }
-            writer.writeCompact(outputPath, result);
+            writer.write(outputPath, result);
 
             System.out.println(
                     "Match result saved to: "

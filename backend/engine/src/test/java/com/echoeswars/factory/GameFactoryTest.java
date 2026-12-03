@@ -21,26 +21,26 @@ class GameFactoryTest {
 
         String json = """
                 {
-                  "matchId": "factory-test",
-                  "rulesVersion": "1.3",
+                  "challengeId": "factory-test",
+                  "rulesVersion": "1.3", "rules":{"initialLife":10,"maxRounds":100},
                   "seed": 12345,
                   "cardDefinitions": [
                     {
-                      "cardId": "C001",
+                      "cardCode": "C001",
                       "attack": 3,
                       "defense": 5,
                       "cost": 2,
-                      "echo": "DOMINIO",
-                      "school": "GUERRIERI",
+                      "echoCode": "DOMINIO",
+                      "schoolCode": "GUERRIERI",
                       "effect": "NONE"
                     },
                     {
-                      "cardId": "C002",
+                      "cardCode": "C002",
                       "attack": 2,
                       "defense": 6,
                       "cost": 2,
-                      "echo": "SAPIENZA",
-                      "school": "MAGHI"
+                      "echoCode": "SAPIENZA",
+                      "schoolCode": "MAGHI"
                     }
                   ],
                   "players": [
@@ -48,7 +48,7 @@ class GameFactoryTest {
                       "playerId": "player-1",
                       "deck": [
                         {
-                          "cardId": "C001",
+                          "cardCode": "C001",
                           "quantity": 3
                         }
                       ]
@@ -57,7 +57,7 @@ class GameFactoryTest {
                       "playerId": "player-2",
                       "deck": [
                         {
-                          "cardId": "C002",
+                          "cardCode": "C002",
                           "quantity": 3
                         }
                       ]
@@ -132,8 +132,8 @@ class GameFactoryTest {
 
         JsonNode root = mapper.readTree("""
                 {
-                  "matchId": "invalid-match",
-                  "rulesVersion": "1.3",
+                  "challengeId": "invalid-match",
+                  "rulesVersion": "1.3", "rules":{"initialLife":10,"maxRounds":100},
                   "seed": 1,
                   "cardDefinitions": [],
                   "players": [
@@ -141,7 +141,7 @@ class GameFactoryTest {
                       "playerId": "player-1",
                       "deck": [
                         {
-                          "cardId": "UNKNOWN",
+                          "cardCode": "UNKNOWN",
                           "quantity": 1
                         }
                       ]
@@ -168,8 +168,8 @@ class GameFactoryTest {
 
         JsonNode root = mapper.readTree("""
                 {
-                  "matchId": "invalid-players",
-                  "rulesVersion": "1.3",
+                  "challengeId": "invalid-players",
+                  "rulesVersion": "1.3", "rules":{"initialLife":10,"maxRounds":100},
                   "seed": 1,
                   "cardDefinitions": [],
                   "players": [

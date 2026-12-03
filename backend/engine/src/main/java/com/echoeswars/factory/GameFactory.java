@@ -1,6 +1,7 @@
 package com.echoeswars.factory;
 
 import com.echoeswars.game.Game;
+import com.echoeswars.contract.CardCodes;
 
 import com.echoeswars.model.Card;
 import com.echoeswars.model.CardEffect;
@@ -20,8 +21,16 @@ public class GameFactory {
         if (!root.isObject()) {
             throw new IllegalArgumentException("Match configuration must be a JSON object.");
         }
-        requiredText(root, "matchId", "matchId");
+        requiredText(root, "challengeId", "challengeId");
         requiredText(root, "rulesVersion", "rulesVersion");
+        JsonNode rules = root.get("rules");
+        if (rules == null || !rules.isObject()) {
+            throw new IllegalArgumentException("rules must be an object.");
+        }
+        for (String key : new String[]{"initialLife", "maxRounds"}) {
+            requiredNonNegativeInt(rules, key, "rules." + key);
+            if (rules.get(key).intValue() == 0) throw new IllegalArgumentException("rules." + key + " must be positive.");
+        }
         JsonNode seed = root.get("seed");
         if (seed == null || !seed.isIntegralNumber() || !seed.canConvertToLong()) {
             throw new IllegalArgumentException("seed must be a 64-bit integer.");
@@ -33,13 +42,13 @@ public class GameFactory {
             if (!card.isObject()) {
                 throw new IllegalArgumentException(path + " must be an object.");
             }
-            requiredText(card, "cardId", path + ".cardId");
+            requiredText(card, "cardCode", path + ".cardCode");
             requiredNonNegativeInt(card, "attack", path + ".attack");
             requiredNonNegativeInt(card, "defense", path + ".defense");
             requiredNonNegativeInt(card, "cost", path + ".cost");
-            requiredText(card, "echo", path + ".echo");
-            requiredText(card, "school", path + ".school");
-            if (card.has("effect")) {
+            requiredText(card, "echoCode", path + ".echoCode");
+            requiredText(card, "schoolCode", path + ".schoolCode");
+            if (card.hasNonNull("effect")) {
                 requiredText(card, "effect", path + ".effect");
             }
         }
@@ -54,6 +63,9 @@ public class GameFactory {
                 throw new IllegalArgumentException(path + " must be an object.");
             }
             requiredText(player, "playerId", path + ".playerId");
+            if (i == 1 && player.path("playerId").asText().equals(players.get(0).path("playerId").asText())) {
+                throw new IllegalArgumentException("Player IDs must be distinct.");
+            }
             JsonNode deck = requiredArray(player, "deck", path + ".deck");
             for (int j = 0; j < deck.size(); j++) {
                 JsonNode entry = deck.get(j);
@@ -61,7 +73,7 @@ public class GameFactory {
                 if (!entry.isObject()) {
                     throw new IllegalArgumentException(entryPath + " must be an object.");
                 }
-                requiredText(entry, "cardId", entryPath + ".cardId");
+                requiredText(entry, "cardCode", entryPath + ".cardCode");
                 requiredNonNegativeInt(entry, "quantity", entryPath + ".quantity");
             }
         }
@@ -96,6 +108,13 @@ public class GameFactory {
      * Preserves card instance IDs, deck shuffling order
      * and initial draws.
      */
+    public Game createChallenge(JsonNode root) {
+        if (root == null) throw new IllegalArgumentException("Match configuration cannot be null.");
+        validate(root);
+        com.echoeswars.contract.ChallengeDeckValidator.validate(root);
+        return create(root);
+    }
+
     public Game create(JsonNode root) {
 
         if (root == null) {
@@ -105,7 +124,7 @@ public class GameFactory {
 
         validate(root);
 
-        String matchId = root.get("matchId").asText();
+        String challengeId = root.get("challengeId").asText();
         long seed = root.get("seed").asLong();
         String rulesVersionId = root.get("rulesVersion").asText();
 
@@ -114,23 +133,18 @@ public class GameFactory {
 
         for (JsonNode cardNode : root.get("cardDefinitions")) {
 
-            String cardId = cardNode.get("cardId").asText();
+            String cardCode = cardNode.get("cardCode").asText();
             int attack = cardNode.get("attack").asInt();
             int defense = cardNode.get("defense").asInt();
             int cost = cardNode.get("cost").asInt();
 
-            Echo echo = Echo.valueOf(
-                    cardNode.path("echo").asText());
-
-            CardSchool school = CardSchool.valueOf(
-                    cardNode.path("school").asText());
-
-            CardEffect effect = CardEffect.valueOf(
-                    cardNode.path("effect").asText("NONE"));
+            Echo echo = CardCodes.echo(cardNode.path("echoCode").asText());
+            CardSchool school = CardCodes.school(cardNode.path("schoolCode").asText());
+            CardEffect effect = CardCodes.effect(cardNode.path("effect").asText(null));
 
             Card card = new Card(
-                    "definition-" + cardId,
-                    cardId,
+                    "definition-" + cardCode,
+                    cardCode,
                     attack,
                     defense,
                     cost,
@@ -138,7 +152,9 @@ public class GameFactory {
                     school,
                     effect);
 
-            cardMap.put(cardId, card);
+            if (cardMap.putIfAbsent(cardCode, card) != null) {
+                throw new IllegalArgumentException("Duplicate cardCode: " + cardCode);
+            }
         }
 
         // Create players and their decks.
@@ -156,14 +172,14 @@ public class GameFactory {
 
             for (JsonNode deckEntry : playerNode.get("deck")) {
 
-                String cardId = deckEntry.get("cardId").asText();
+                String cardCode = deckEntry.get("cardCode").asText();
                 int quantity = deckEntry.get("quantity").asInt();
 
-                Card cardDefinition = cardMap.get(cardId);
+                Card cardDefinition = cardMap.get(cardCode);
 
                 if (cardDefinition == null) {
                     throw new IllegalArgumentException(
-                            "Unknown card: " + cardId);
+                            "Unknown card: " + cardCode);
                 }
 
                 // Create independent card instances.
@@ -190,7 +206,7 @@ public class GameFactory {
 
             Player player = new Player(
                     playerId,
-                    playerDeck);
+                    playerDeck, root.path("rules").path("initialLife").intValue());
 
             gamePlayers.add(player);
 
@@ -219,9 +235,9 @@ public class GameFactory {
         Player player2 = gamePlayers.get(1);
 
         return new Game(
-                matchId,
+                challengeId,
                 rulesVersionId,
                 player1,
-                player2);
+                player2, root.path("rules").path("maxRounds").intValue());
     }
 }

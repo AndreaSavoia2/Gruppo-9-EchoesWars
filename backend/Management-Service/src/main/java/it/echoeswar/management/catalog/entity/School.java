@@ -33,8 +33,11 @@ public class School extends AuditableEntity {
     @Column(name = "name_en", nullable = false, length = 100, unique = true)
     private String nameEn;
 
-    @Column(name = "image_url", length = 500)
-    private String imageUrl;
+    @Column(name = "icon_desk_url", length = 500)
+    private String iconDeskUrl;
+
+    @Column(name = "icon_mobile_url", length = 500)
+    private String iconMobileUrl;
 
     @Builder.Default
     @Column(name = "is_active", nullable = false)

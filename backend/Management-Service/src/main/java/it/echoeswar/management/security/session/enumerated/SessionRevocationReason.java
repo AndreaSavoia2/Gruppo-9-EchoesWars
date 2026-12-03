@@ -9,6 +9,7 @@ public enum SessionRevocationReason {
     LOGOUT_ALL,
     TOKEN_REUSE,
     PASSWORD_CHANGE,
+    PASSWORD_RESET,
     ADMIN_ACTION
 
 }

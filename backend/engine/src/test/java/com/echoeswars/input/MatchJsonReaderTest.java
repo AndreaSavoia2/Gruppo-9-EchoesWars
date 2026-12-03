@@ -24,9 +24,9 @@ class MatchJsonReaderTest {
 
         String json = """
                 {
-                  "matchId": "test-match",
+                  "challengeId": "test-match",
                   "seed": 12345,
-                  "rulesVersion": "1.3",
+                  "rulesVersion": "1.3", "rules":{"initialLife":10,"maxRounds":100},
                   "players": [],
                   "cardDefinitions": []
                 }
@@ -40,7 +40,7 @@ class MatchJsonReaderTest {
 
         assertEquals(
                 "test-match",
-                root.get("matchId").asText());
+                root.get("challengeId").asText());
 
         assertEquals(
                 12345L,

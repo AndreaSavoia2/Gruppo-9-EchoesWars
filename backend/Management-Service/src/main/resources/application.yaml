@@ -1,6 +1,20 @@
 spring:
   application:
     name: Management-Service
+  mail:
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:1025}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: ${MAIL_AUTH:false}
+          starttls:
+            enable: ${MAIL_STARTTLS:false}
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
   datasource:
     # Database credentials are supplied through the environment and never committed to the repository.
     url: ${DATABASE_URL}
@@ -10,15 +24,21 @@ spring:
     hibernate:
       # Hibernate validates the schema created by Flyway and never changes it.
       ddl-auto: validate
+    properties:
+      # Use Hibernate's Jackson 3 mapper for tools.jackson.databind.JsonNode JSON columns.
+      hibernate.type.json_format_mapper: jackson3
     open-in-view: false
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 5MB
   flyway:
     # Flyway applies versioned SQL migrations from db/migration.
     enabled: true
 security:
   cors:
-    # Comma-separated exact origins. Empty by default, so browser requests from other origins are denied.
-    # Local development: CORS_ALLOWED_ORIGINS=http://localhost:3000
-    allowed-origins: ${CORS_ALLOWED_ORIGINS:}
+    # Comma-separated exact origins. Override with CORS_ALLOWED_ORIGINS when needed.
+    allowed-origins: "${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000,http://localhost:5500}"
   jwt:
     issuer: ${JWT_ISSUER}
     audience: ${JWT_AUDIENCE}
@@ -35,3 +55,55 @@ security:
       # FALSE ONLY IN DEV
       secure: ${REFRESH_TOKEN_COOKIE_SECURE:true}
       same-site: ${REFRESH_TOKEN_COOKIE_SAME_SITE:Lax}
+
+game:
+  matchmaking:
+    timeout: ${MATCHMAKING_TIMEOUT:120s}
+    scheduler-delay: ${MATCHMAKING_SCHEDULER_DELAY:1s}
+    initial-mmr: ${MATCHMAKING_INITIAL_MMR:1000}
+    k-factor: ${MATCHMAKING_K_FACTOR:32}
+    expansion:
+      - after: 0s
+        max-difference: 50
+      - after: 10s
+        max-difference: 100
+      - after: 20s
+        max-difference: 200
+      - after: 40s
+        max-difference: 300
+      - after: 60s
+        max-difference: 500
+      - after: 90s
+        unlimited: true
+
+trading:
+  required-valid-matches: 10
+  cooldown: 48h
+  proposal-expiration: 24h
+  max-active-outgoing-proposals: 1
+  expiration-scheduler-delay: 1m
+
+storage:
+  s3:
+    endpoint: ${STORAGE_S3_ENDPOINT:http://localhost:3900}
+    region: ${STORAGE_S3_REGION:garage}
+    access-key: ${STORAGE_S3_ACCESS_KEY}
+    secret-key: ${STORAGE_S3_SECRET_KEY}
+    bucket: ${STORAGE_S3_BUCKET:echoeswar-images}
+    public-base-url: ${STORAGE_PUBLIC_BASE_URL:http://echoeswar-images.web.garage.localhost:3902}
+    max-file-size: ${STORAGE_MAX_FILE_SIZE:5242880}
+
+app:
+  match:
+    rewards:
+      win: 10
+      draw: 5
+      loss: 2
+  cards:
+    copies-conversion: 10
+  mail:
+    from: ${MAIL_FROM:no-reply@echoeswar.local}
+    verification-url: ${EMAIL_VERIFICATION_URL:http://localhost:8080/api/v1/auth/verify-email}
+    verification-token-ttl: ${EMAIL_VERIFICATION_TOKEN_TTL:PT24H}
+    password-reset-url: ${PASSWORD_RESET_URL:http://localhost:5173/reset-password}
+    password-reset-token-ttl: ${PASSWORD_RESET_TOKEN_TTL:PT30M}

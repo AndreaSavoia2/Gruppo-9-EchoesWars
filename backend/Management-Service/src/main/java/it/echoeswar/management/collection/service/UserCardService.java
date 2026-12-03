@@ -5,9 +5,11 @@ import it.echoeswar.management.catalog.payload.response.CardResponse;
 import it.echoeswar.management.collection.repository.UserCardRepository;
 import it.echoeswar.management.common.exception.ResourceNotFoundException;
 import it.echoeswar.management.common.utils.BuildPageableResponse;
+import it.echoeswar.management.mission.service.MissionService;
 import it.echoeswar.management.security.userdetails.CustomUserDetails;
 import it.echoeswar.management.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -23,12 +25,13 @@ import java.util.UUID;
  * <p>It obtains the owner ID from {@link CustomUserDetails} instead of accepting a separate user ID.
  * The caller must therefore supply a trusted security principal.</p>
  */
-@RequiredArgsConstructor
 @Service
+@RequiredArgsConstructor
 public class UserCardService {
 
     private final UserCardRepository userCardRepository;
     private final UserRepository userRepository;
+    private final MissionService missionService;
 
     /**
      * Retrieves one zero-based page of cards owned by the authenticated user.
@@ -50,6 +53,7 @@ public class UserCardService {
      * @throws org.springframework.data.core.PropertyReferenceException if {@code sortBy} cannot
      *         be resolved by Spring Data
      */
+    // TODO: Potrebbe mostrare nella collezione carte con quantità 0
     @Transactional(readOnly = true)
     public Map<String, Object> getUserCollection(CustomUserDetails customUserDetails,
                                                  int pageNumber,
@@ -87,6 +91,10 @@ public class UserCardService {
             // The UPSERT prevents copy loss when multiple flows update the same card.
             userCardRepository.incrementQuantity(userId, cardId, quantity);
         });
+
+        if (missionService != null) {
+            missionService.recordCollectionChanged(userId);
+        }
     }
 
 }
