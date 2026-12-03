@@ -10,7 +10,7 @@ import ErrorMessage from '../components/ErrorMessage'
 import InitialsAvatar from '../components/friends/InitialsAvatar'
 import RequestCard from '../components/friends/RequestCard'
 import { useRequestAction } from '../hooks/useRequestAction'
-import { CAN_REMOVE_FRIEND, addFriend, removeFriend, getFriendList } from '../api/friends'
+import { addFriend, removeFriend, getFriendList } from '../api/friends'
 import { getRequests } from '../api/requests'
 import { useLanguage } from '../i18n/LanguageContext'
 import { useAutoRefresh } from '../hooks/useAutoRefresh'
@@ -74,6 +74,14 @@ export default function Friends() {
   const [name, setName] = useState('')
   const [addOutcome, setAddOutcome] = useState(null)
   const [toDelete, setToDelete] = useState(null)
+  const [removing, setRemoving] = useState(false)
+  const [removeError, setRemoveError] = useState(null)
+
+  /** Opens the confirmation window for a friend. */
+  function askDelete(friend) {
+    setRemoveError(null)
+    setToDelete(friend)
+  }
   const closeDelete = () => setToDelete(null)
 
   /** Sends a friend request to the typed name. */
@@ -93,9 +101,21 @@ export default function Friends() {
 
   /** Removes the friend chosen in the confirmation window. */
   async function remove() {
-    await removeFriend(toDelete.id)
-    setToDelete(null)
-    loadFriends()
+    setRemoving(true)
+    setRemoveError(null)
+    try {
+      // Until the friend list gives the friendshipId, the user id is sent:
+      // if the backend refuses it, the error below shows its answer
+      await removeFriend(toDelete.friendshipId ?? toDelete.id)
+      setToDelete(null)
+      loadFriends()
+    } catch (err) {
+      // 409: there is an open trade proposal between the two players
+      if (err.status === 409) setRemoveError(t('friends.removeBlocked'))
+      else setRemoveError(t('friends.removeFailed', { detail: err.status ? `${err.status} ${err.message ?? ''}`.trim() : err.kind }))
+    } finally {
+      setRemoving(false)
+    }
   }
 
   const friendCount = friends?.length ?? 0
@@ -158,16 +178,14 @@ export default function Friends() {
                   <li key={friend.id} className="friends__item">
                     <InitialsAvatar name={friend.name} />
                     <span className="friends__label-3">{friend.name}</span>
-                    {CAN_REMOVE_FRIEND && (
-                      <button
-                        type="button"
-                        onClick={() => setToDelete(friend)}
-                        aria-label={t('friends.removeFromYourFriends', { name: friend.name })}
-                        className="friends__button-2"
-                      >
-                        <img src="/icons/trash.svg" alt="" className="friends__icon" />
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      onClick={() => askDelete(friend)}
+                      aria-label={t('friends.removeFromYourFriends', { name: friend.name })}
+                      className="friends__button-2"
+                    >
+                      <img src="/icons/trash.svg" alt="" className="friends__icon" />
+                    </button>
                   </li>
                 ))}
               </ul>
@@ -196,7 +214,10 @@ export default function Friends() {
       {toDelete && (
         <Modal title={t('friends.removeFromYourFriends2', { name: toDelete.name })} onClose={closeDelete}>
           <p className="friends__text-2">{t('friends.youWillNoLonger')}</p>
-          <Button variant="destructive" onClick={remove}>{t('friends.removeFriend')}</Button>
+          {removeError && <Notice kind="error">{removeError}</Notice>}
+          <Button variant="destructive" onClick={remove} disabled={removing}>
+            {removing ? t('friends.removing') : t('friends.removeFriend')}
+          </Button>
           <Button variant="secondary" onClick={closeDelete}>{t('friends.cancel')}</Button>
         </Modal>
       )}

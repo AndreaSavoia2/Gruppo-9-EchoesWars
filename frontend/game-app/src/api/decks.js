@@ -114,8 +114,6 @@ export async function getAvailableCards(echoes) {
  * CONNECTED:
  *   POST /private/decks      { name, factionIds: [1, 3], cards: [{ cardId, quantity }] }
  *   PUT  /private/decks/{id} { name, cards: [{ cardId, quantity }] }
- * Today the backend CORS only allows GET and POST: EDITING (PUT) will be blocked
- *    until the backend adds PUT and DELETE.
  * @param {{ name: string, echoes: string[], cardList: { cardId: number, copies: number }[] }} deck
  * @param {string|number} [id] - if present, edits that deck
  * @returns {Promise<{ id: number }>}
@@ -131,8 +129,6 @@ export async function saveDeck(deck, id) {
 /**
  * Deletes a deck.
  * CONNECTED: DELETE /private/decks/{id}
- * Today the backend CORS only allows GET and POST: the browser blocks DELETE
- *    until the backend adds it (the page then shows an error message).
  * @param {string|number} id
  * @returns {Promise<null>}
  */

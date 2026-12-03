@@ -521,6 +521,9 @@ export default {
   'friends.youWillNoLonger': 'Non potrete più sfidarvi né scambiarvi carte. Potrai inviargli di nuovo una richiesta.',
   'friends.removeFriend': 'Elimina amico',
   'friends.cancel': 'Annulla',
+  'friends.removing': 'Eliminazione...',
+  'friends.removeBlocked': "Non puoi eliminare questo amico finché c'è una proposta di scambio aperta tra voi.",
+  'friends.removeFailed': "Non è stato possibile eliminare l'amico ({detail}).",
 
   // howToPlay
   'howToPlay.howDoYouWant': 'Come vuoi giocare?',

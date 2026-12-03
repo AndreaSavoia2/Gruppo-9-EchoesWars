@@ -33,8 +33,9 @@ Everything below was tested against the real backend running locally (2 users, m
 | Decks, Choose the deck | `GET /private/decks?status=READY`, `GET /private/decks/{id}` |
 | Starter deck | `GET /private/decks/{id}` with `deckType: "STARTER"` → shown read-only (the backend does not allow to edit it) |
 | Create deck | `POST /private/decks` |
-| Edit deck | `PUT /private/decks/{id}` (blocked by CORS, see below) |
-| Delete deck | `DELETE /private/decks/{id}` (blocked by CORS, see below) |
+| Edit deck | `PUT /private/decks/{id}` |
+| Delete deck | `DELETE /private/decks/{id}` |
+| Cancel a random search | `DELETE /matchmaking/requests/{id}` |
 | Shop | `GET /private/packs`, `POST /private/packs/{id}/purchases` |
 | Packs | `GET /private/packs/purchases/unopened`, `GET .../legendary-guarantee-progress`, `POST .../open` |
 | Friends: add | `POST /private/friendships/requests/{username}` |
@@ -61,9 +62,7 @@ on the image server, the SVG `<image>` does not.
 
 ## Known limits of the backend (for information)
 
-1. **CORS: `PUT` and `DELETE` are missing.** `CorsConfig.ALLOWED_METHODS` only contains `GET` and `POST`:
-   from the browser it is not possible to edit/delete decks, remove friends, or cancel a random search.
-2. **CORS: origins.** In the backend `.env`: `CORS_ALLOWED_ORIGINS` must contain the address of the React app.
+1. **CORS: origins.** In the backend `.env`: `CORS_ALLOWED_ORIGINS` must contain the address of the React app.
 
 ## ⏳ Not in the backend yet
 
@@ -72,6 +71,6 @@ The expected request/response shapes are written in the JSDoc of each function.
 
 | Feature | What is missing | File |
 | --- | --- | --- |
-| **Remove a friend** | `DELETE /private/friendships/{friendshipId}` needs the friendship id, but `GET /private/friendships` gives only `{ id, username }` of the user; also CORS does not allow `DELETE`. The button is hidden (`CAN_REMOVE_FRIEND = false`) | `friends.js` |
+| **Remove a friend** | `DELETE /private/friendships/{friendshipId}` needs the friendship id, but `GET /private/friendships` gives only `{ id, username }` of the user. The button is active: without `friendshipId` the page sends the user id, and the error from the backend is shown in the confirmation window | `friends.js` |
 | Match history | opponent name in `/matches/completed` (today the list shows the deck used) | `progress.js` |
 | Trades | the friend's collection: you can ask any card, the backend refuses it if the friend does not own it | `trades.js` |

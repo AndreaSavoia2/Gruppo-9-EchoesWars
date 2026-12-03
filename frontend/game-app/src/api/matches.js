@@ -47,8 +47,8 @@ export function getSearch(id) {
 /**
  * Stops a search.
  * CONNECTED: DELETE /matchmaking/requests/{id}
- * Today the backend CORS does not allow DELETE from the browser: the search goes on
- * until it expires (2 minutes). ChooseRandomDeck handles it (see getCurrentSearch).
+ * If a search is still running (e.g. the page was closed), ChooseRandomDeck
+ * opens it again instead of starting a new one (see getCurrentSearch).
  * @param {string|number} id - id of the search
  * @returns {Promise<null>}
  */

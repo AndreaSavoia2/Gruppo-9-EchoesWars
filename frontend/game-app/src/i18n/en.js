@@ -521,6 +521,9 @@ export default {
   'friends.youWillNoLonger': 'You will no longer be able to challenge each other or trade cards. You can send a new request again.',
   'friends.removeFriend': 'Remove friend',
   'friends.cancel': 'Cancel',
+  'friends.removing': 'Removing...',
+  'friends.removeBlocked': 'You cannot remove this friend while there is an open trade proposal between you.',
+  'friends.removeFailed': 'The friend could not be removed ({detail}).',
 
   // howToPlay
   'howToPlay.howDoYouWant': 'How do you want to play?',
