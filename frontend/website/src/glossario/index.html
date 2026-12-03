@@ -52,8 +52,8 @@
 
     <!-- ricerca: il JS filtra i termini; "Torna all'indice" riporta qui -->
     <form id="index" role="search">
-      <label for="search">Cerca un termine</label>
-      <input type="search" id="search" name="search" autocomplete="off">
+      <label for="search" class="visually-hidden">Cerca un termine</label>
+      <input type="search" id="search" name="search" placeholder="Cerca un termine" autocomplete="off">
       <button type="submit">Cerca</button>
     </form>
     <p id="no-results" role="status" hidden>Nessun termine trovato. Prova con un’altra parola.</p>
@@ -70,7 +70,6 @@
             <dd>Abbreviazione di attacco: il valore che determina il danno inflitto da una carta.</dd>
           </div>
         </dl>
-        <p><a href="#index">Torna all'indice</a></p>
       </section>
 
       <section id="letter-c">
@@ -93,7 +92,6 @@
             <dd>Risorsa virtuale con cui ottenere pacchetti. Nella versione iniziale si guadagna tramite partite, Prove degli Echi e conversione di carte duplicate.</dd>
           </div>
         </dl>
-        <p><a href="#index">Torna all'indice</a></p>
       </section>
 
       <section id="letter-d">
@@ -108,7 +106,6 @@
             <dd>Parte del danno che supera la difesa residua della carta distrutta e può colpire il suo proprietario. Non si applica se entrambe le carte vengono distrutte nello stesso round.</dd>
           </div>
         </dl>
-        <p><a href="#index">Torna all'indice</a></p>
       </section>
 
       <section id="letter-e">
@@ -119,7 +116,6 @@
             <dd>Una delle quattro energie primordiali: Dominio, Sapienza, Inganno e Oblio.</dd>
           </div>
         </dl>
-        <p><a href="#index">Torna all'indice</a></p>
       </section>
 
       <section id="letter-m">
@@ -134,7 +130,6 @@
             <dd>Area in cui puoi scambiare una carta con un amico, scegliendo una carta della stessa rarità. Il mercato si sblocca dopo 10 partite valide.</dd>
           </div>
         </dl>
-        <p><a href="#index">Torna all'indice</a></p>
       </section>
 
       <section id="letter-p">
@@ -149,7 +144,6 @@
             <dd>Punti vita del Risonante. Ogni giocatore inizia la partita con 10 PV.</dd>
           </div>
         </dl>
-        <p><a href="#index">Torna all'indice</a></p>
       </section>
 
       <section id="letter-r">
@@ -172,7 +166,6 @@
             <dd>Una fase della battaglia in cui le due carte attive si affrontano simultaneamente.</dd>
           </div>
         </dl>
-        <p><a href="#index">Torna all'indice</a></p>
       </section>
 
       <section id="letter-s">
@@ -187,8 +180,10 @@
             <dd>La disciplina del combattente: Guerrieri, Maghi o Furfanti. È distinta dall’Eco.</dd>
           </div>
         </dl>
-        <p><a href="#index">Torna all'indice</a></p>
       </section>
+
+      <!-- un solo link a fine pagina: il glossario è corto -->
+      <p><a href="#index">Torna all'indice</a></p>
     </section>
 
   </main>

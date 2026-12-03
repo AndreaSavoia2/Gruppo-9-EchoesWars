@@ -52,8 +52,8 @@
 
     <!-- search: the JS filters the terms; "Back to page contents" returns here -->
     <form id="index" role="search">
-      <label for="search">Search for a term</label>
-      <input type="search" id="search" name="search" autocomplete="off">
+      <label for="search" class="visually-hidden">Search for a term</label>
+      <input type="search" id="search" name="search" placeholder="Search for a term" autocomplete="off">
       <button type="submit">Search</button>
     </form>
     <p id="no-results" role="status" hidden>No terms found. Try another word.</p>
@@ -70,7 +70,6 @@
             <dd>Abbreviation for attack: the value that determines the damage dealt by a card.</dd>
           </div>
         </dl>
-        <p><a href="#index">Back to page contents</a></p>
       </section>
 
       <section id="letter-c">
@@ -93,7 +92,6 @@
             <dd>Virtual resource used to obtain packs. In the initial version, they are earned through matches, Trials of the Echoes, and the conversion of duplicate cards.</dd>
           </div>
         </dl>
-        <p><a href="#index">Back to page contents</a></p>
       </section>
 
       <section id="letter-d">
@@ -112,7 +110,6 @@
             <dd>Cards removed from the draw deck or destroyed during the match. They remain separate from the deck and cannot be drawn again.</dd>
           </div>
         </dl>
-        <p><a href="#index">Back to page contents</a></p>
       </section>
 
       <section id="letter-e">
@@ -127,7 +124,6 @@
             <dd>The portion of damage that exceeds the remaining defense of the destroyed card and may hit its owner. It does not apply if both cards are destroyed in the same round.</dd>
           </div>
         </dl>
-        <p><a href="#index">Back to page contents</a></p>
       </section>
 
       <section id="letter-h">
@@ -138,7 +134,6 @@
             <dd>Resonant's health points. Each player starts the match with 10 HP.</dd>
           </div>
         </dl>
-        <p><a href="#index">Back to page contents</a></p>
       </section>
 
       <section id="letter-m">
@@ -149,7 +144,6 @@
             <dd>An area where you can trade a card with a friend, choosing a card of the same rarity. The market unlocks after 10 valid matches.</dd>
           </div>
         </dl>
-        <p><a href="#index">Back to page contents</a></p>
       </section>
 
       <section id="letter-p">
@@ -160,7 +154,6 @@
             <dd>A group of digital cards obtained by spending credits. The standard pack contains 5 cards.</dd>
           </div>
         </dl>
-        <p><a href="#index">Back to page contents</a></p>
       </section>
 
       <section id="letter-r">
@@ -183,7 +176,6 @@
             <dd>A phase of the battle in which the two active cards face each other simultaneously.</dd>
           </div>
         </dl>
-        <p><a href="#index">Back to page contents</a></p>
       </section>
 
       <section id="letter-s">
@@ -194,8 +186,10 @@
             <dd>The fighter's discipline: Warriors, Mages, or Rogues. It is distinct from the Echo.</dd>
           </div>
         </dl>
-        <p><a href="#index">Back to page contents</a></p>
       </section>
+
+      <!-- un solo link a fine pagina: il glossario è corto -->
+      <p><a href="#index">Back to page contents</a></p>
     </section>
 
   </main>
