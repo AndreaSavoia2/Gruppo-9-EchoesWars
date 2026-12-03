@@ -13,7 +13,7 @@
 .card-filters-modal__button {
   position: absolute;
   inset: 0;
-  background-color: rgba(34,37,44,0.6);
+  background-color: rgba(c.$color-text-primary, 0.6);
   opacity: 60%;
 }
 
@@ -69,7 +69,7 @@
 
 .card-filters-modal__heading {
   font-family: t.$font-title;
-  font-size: 1.375rem; // 22px
+  font-size: t.$font-size-h3;
 }
 
 .card-filters-modal__button-2 {
@@ -82,7 +82,7 @@
   border-style: solid;
   border-width: 1.5px;
   border-color: c.$color-text-primary;
-  font-size: 1.25rem; // 20px
+  font-size: t.$font-size-subtitle-desktop;
   line-height: 1.4;
 }
 

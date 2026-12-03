@@ -10,7 +10,7 @@ import ErrorMessage from '../components/ErrorMessage'
 import InitialsAvatar from '../components/friends/InitialsAvatar'
 import RequestCard from '../components/friends/RequestCard'
 import { useRequestAction } from '../hooks/useRequestAction'
-import { addFriend, removeFriend, getFriendList } from '../api/friends'
+import { CAN_REMOVE_FRIEND, addFriend, removeFriend, getFriendList } from '../api/friends'
 import { getRequests } from '../api/requests'
 import { useLanguage } from '../i18n/LanguageContext'
 import { useAutoRefresh } from '../hooks/useAutoRefresh'
@@ -142,11 +142,6 @@ export default function Friends() {
             {loading && <Skeleton className="friends__skeleton" />}
             {error && <ErrorMessage />}
 
-            {/* null = the backend has no friend list yet */}
-            {!loading && !error && friends === null && (
-              <p className="friends__text">{t('friends.theFriendListIs')}</p>
-            )}
-
             {friends?.length === 0 && (
               <div className="friends__column-3">
                 <span aria-hidden="true" className="friends__label-2">
@@ -163,14 +158,16 @@ export default function Friends() {
                   <li key={friend.id} className="friends__item">
                     <InitialsAvatar name={friend.name} />
                     <span className="friends__label-3">{friend.name}</span>
-                    <button
-                      type="button"
-                      onClick={() => setToDelete(friend)}
-                      aria-label={t('friends.removeFromYourFriends', { name: friend.name })}
-                      className="friends__button-2"
-                    >
-                      <img src="/icons/trash.svg" alt="" className="friends__icon" />
-                    </button>
+                    {CAN_REMOVE_FRIEND && (
+                      <button
+                        type="button"
+                        onClick={() => setToDelete(friend)}
+                        aria-label={t('friends.removeFromYourFriends', { name: friend.name })}
+                        className="friends__button-2"
+                      >
+                        <img src="/icons/trash.svg" alt="" className="friends__icon" />
+                      </button>
+                    )}
                   </li>
                 ))}
               </ul>

@@ -1,0 +1,14 @@
+// ==========================================================================
+// GAME-APP VARIABLES
+// Only the values used by the game platform. The common ones (colours of the
+// palette, spacing, breakpoints, fonts) are in frontend/shared/styles.
+// ==========================================================================
+
+// Colours used only by the game app
+$color-neutral: #5f6b7a;                 // neutral-strong (Common rarity, draw)
+$color-teal: #5fd3c4;                    // credits icon
+$color-gold-active: rgba(242, 177, 52, 0.4); // active menu entry
+$color-notification: #4a3f8c;            // notification dot
+
+// Small screens (large phones): used by a few grids
+$bp-small: 40em; // 640px

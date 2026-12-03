@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router'
 import AuthLayout from '../components/AuthLayout'
 import AuthField from '../components/AuthField'
 import Notice from '../components/Notice'
-import { authErrorText, login } from '../api/auth'
+import { authErrorText, login, resendVerification } from '../api/auth'
 import { useLanguage } from '../i18n/LanguageContext'
 import '../components/AuthForm.scss'
 
@@ -11,7 +11,7 @@ import '../components/AuthForm.scss'
 const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 // Reasons for which the app sends the user back here (/login?reason=...): each one has a message
-const REASONS = ['expired', 'logout', 'password', 'reset']
+const REASONS = ['expired', 'logout', 'password', 'reset', 'verified']
 
 /**
  * /login · Login with email and password.
@@ -31,6 +31,9 @@ export default function Login() {
   const [remember, setRemember] = useState(false)
   const [sending, setSending] = useState(false)
   const [error, setError] = useState(null)
+  // After a 401 the account may simply be not active yet: we offer to send the email again
+  const [maybePending, setMaybePending] = useState(false)
+  const [resent, setResent] = useState(false)
 
   /**
    * Sends email and password to the backend.
@@ -46,11 +49,16 @@ export default function Login() {
     }
     setSending(true)
     setError(null)
+    setMaybePending(false)
+    setResent(false)
     try {
       await login(email.trim(), password, remember)
       navigate('/', { replace: true })
     } catch (err) {
-      if (err.status === 401) setError(t('login.wrong'))
+      if (err.status === 401) {
+        setError(t('login.wrong'))
+        setMaybePending(true)
+      }
       else if (err.status === 400) setError(t('login.invalidEmail'))
       else {
         const { key, values } = authErrorText(err, 'login.failed')
@@ -58,6 +66,22 @@ export default function Login() {
       }
       setSending(false)
     }
+  }
+
+  /**
+   * Sends the activation email again to the address written in the form.
+   * @returns {Promise<void>}
+   */
+  async function resend() {
+    setSending(true)
+    try {
+      await resendVerification(email.trim())
+      setResent(true)
+    } catch (err) {
+      const { key, values } = authErrorText(err, 'verify.failed')
+      setError(t(key, values))
+    }
+    setSending(false)
   }
 
   return (
@@ -101,6 +125,15 @@ export default function Login() {
             {error}
           </p>
         )}
+        {maybePending && !resent && (
+          <p className="auth-form__info">
+            {t('login.pending')}{' '}
+            <button type="button" onClick={resend} disabled={sending} className="auth-form__inline">
+              {t('login.resend')}
+            </button>
+          </p>
+        )}
+        {resent && <Notice kind="success">{t('verify.resent')}</Notice>}
 
         <button type="submit" disabled={!email.trim() || !password || sending} className="auth-form__submit">
           {sending ? t('login.sending') : t('login.submit')}

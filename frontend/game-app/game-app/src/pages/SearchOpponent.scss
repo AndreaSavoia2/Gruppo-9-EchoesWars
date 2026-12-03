@@ -1,0 +1,52 @@
+// Styles of SearchOpponent.jsx
+@use "../../../shared/styles/spacing" as sp;
+@use "../../../shared/styles/breakpoints" as bp;
+@use "../styles/text" as t;
+
+.search-opponent__column {
+  display: flex;
+  flex: 1; // fills the page, so the button can go to the bottom
+  flex-direction: column;
+  gap: sp.$space-md;
+}
+
+.search-opponent__column-2 {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem; // 10px
+  text-align: center;
+
+  @media (min-width: bp.$bp-desktop) {
+    gap: 0.375rem; // 6px
+    text-align: left;
+  }
+}
+
+.search-opponent__title {
+  font-family: t.$font-title;
+  font-size: 1.375rem; // 22px
+
+  @media (min-width: bp.$bp-desktop) {
+    font-size: t.$font-size-h2;
+  }
+}
+
+.search-opponent__box {
+  margin-top: sp.$space-2xl;
+
+  @media (min-width: bp.$bp-desktop) {
+    margin-top: 0;
+  }
+}
+
+.search-opponent__column-3 {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: sp.$space-xs;
+
+  @media (min-width: bp.$bp-desktop) {
+    margin-top: sp.$space-2xl;
+    max-width: 24rem; // 384px
+  }
+}

@@ -65,9 +65,11 @@ export default function SearchOpponent() {
   }
 
   const nobody = search?.status === 'EXPIRED' || search?.status === 'CANCELLED'
+  // While searching the menu is locked: leaving this page would lose the match
+  const searching = !nobody
 
   return (
-    <AppLayout activePage="play" mobileBackground="/images/play-background.png" hideMobileMenu>
+    <AppLayout activePage="play" mobileBackground="/images/play-background.png" hideMobileMenu lockMenu={searching}>
       <div className="search-opponent__column" aria-live="polite">
         <div className="search-opponent__column-2">
           <h1 className="search-opponent__title">{nobody ? t('searchOpponent.noOpponentFound') : t('searchOpponent.weAreLookingFor')}</h1>

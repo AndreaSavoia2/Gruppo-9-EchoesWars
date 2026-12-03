@@ -14,6 +14,8 @@ import './AppLayout.scss'
  * @param {object} props - the component props
  * @param {string} props.activePage - id of the current menu entry
  * @param {boolean} [props.hideMobileMenu=false]
+ * @param {boolean} [props.lockMenu=false] - menu and profile button not clickable
+ *   (e.g. while searching an opponent: leaving the page would lose the match)
  * @param {string|null} [props.mobileBackground='/images/app-background.png']
  * @param {string} [props.desktopBackground='/images/desktop-background.png']
  * @param {React.ReactNode} props.children
@@ -22,6 +24,7 @@ import './AppLayout.scss'
 export default function AppLayout({
   activePage,
   hideMobileMenu = false,
+  lockMenu = false,
   mobileBackground = '/images/app-background.png',
   desktopBackground = '/images/desktop-background.png',
   children,
@@ -42,10 +45,10 @@ export default function AppLayout({
         <div className="app-layout__box-2" />
       </div>
 
-      <SidebarNav activePage={activePage} />
+      <SidebarNav activePage={activePage} locked={lockMenu} />
 
       <div className="app-layout__column">
-        <TopBar />
+        <TopBar locked={lockMenu} />
         {/* pb-28 on mobile: leaves room for the bottom menu */}
         <main className="app-layout__main">{children}</main>
       </div>

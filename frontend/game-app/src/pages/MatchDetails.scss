@@ -126,7 +126,7 @@
 .match-details__content-title {
   margin-top: sp.$space-xs;
   font-family: t.$font-title;
-  font-size: 1.75rem; // 28px
+  font-size: t.$font-size-h2;
   color: c.$color-text-secondary;
 
   @media (min-width: bp.$bp-desktop) {

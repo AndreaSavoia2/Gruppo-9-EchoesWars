@@ -32,7 +32,7 @@
   }
 
   &--not-vs {
-    font-size: 1.75rem; // 28px
+    font-size: t.$font-size-h2;
     opacity: 45%;
   }
 }
@@ -114,7 +114,7 @@
     height: 8.75rem; // 140px
     border-color: c.$color-bg-decorative;
     background-color: c.$color-bg-secondary;
-    font-size: 1.75rem; // 28px
+    font-size: t.$font-size-h2;
     opacity: 100%;
   }
 

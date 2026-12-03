@@ -43,12 +43,12 @@
   gap: sp.$space-3xs;
   border-radius: 14px;
   padding-inline: 0.375rem; // 6px
-  font-size: 0.875rem; // 14px
+  font-size: t.$font-size-caption;
   line-height: 1.4286;
   font-weight: t.$font-weight-medium;
 
   @media (min-width: 25em) {
-    font-size: 1rem; // 16px
+    font-size: t.$font-size-body;
     line-height: 1.5;
   }
 

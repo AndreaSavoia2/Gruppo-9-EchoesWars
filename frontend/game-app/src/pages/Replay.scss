@@ -4,6 +4,12 @@
 @use "../../../shared/styles/breakpoints" as bp;
 @use "../styles/text" as t;
 
+// Around the page: it cuts what goes out of the screen while the field shakes
+.replay-frame {
+  overflow: clip;
+  background-color: c.$color-text-primary;
+}
+
 .replay {
   position: relative;
   isolation: isolate;
@@ -25,10 +31,10 @@
 
 .replay__image {
   position: absolute;
-  inset: 0;
+  inset: -0.5rem; // a bit larger than the page: the edges do not show while it shakes
   z-index: -10;
-  width: 100%;
-  height: 100%;
+  width: calc(100% + 1rem);
+  height: calc(100% + 1rem);
   object-fit: cover;
   opacity: 40%;
 }
@@ -102,6 +108,7 @@
   position: relative;
   display: flex;
   flex: 1;
+  min-height: 4.125rem; // 66px: same height for the text and for the result box
   align-items: center;
   justify-content: center;
 
@@ -145,7 +152,7 @@
     border-width: 2px;
     padding-inline: 1.25rem; // 20px
     padding-block: sp.$space-2xs;
-    font-size: 1.375rem; // 22px
+    font-size: t.$font-size-h3;
   }
 }
 
@@ -165,10 +172,17 @@
   }
 }
 
+// The two cards that fight: they float ABOVE the field (position absolute),
+// so the page does not grow and does not scroll during the animation
 .replay__clash {
-  position: relative;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 5;
   height: 18rem; // 288px
   width: 14rem; // 224px
+  translate: -50% -50%;
+  pointer-events: none;
 }
 
 .replay__clash-box {

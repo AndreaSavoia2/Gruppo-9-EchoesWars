@@ -118,95 +118,98 @@ export default function Replay({ way = 'replay' }) {
   }
 
   return (
-    <main
-      className={`replay ${
-        inClash ? 'battle-shake' : ''
-      } ${paused ? 'battle-paused' : ''}`}
-      style={{ '--battle-speed': speed }}
-    >
-      {/* Darkened arena background */}
-      <picture aria-hidden="true">
-        <source media="(min-width: 1024px)" srcSet="/images/random-mode.png" />
-        <img src="/images/play-background.png" alt="" className="replay__image" />
-      </picture>
-
-      {/* Button to exit: in battle it goes to the Home, in the replay to the details.
-          The result stays in the History anyway. */}
-      {/* replace = with the browser "back" key you do not go back into the battle */}
-      <Link
-        to={exitTarget}
-        replace
-        className="replay__link"
-      >{t('replay.exit')}</Link>
-
-      {/* Controls: Pause · Speed · Skip to the end */}
-      {round && (
-        <div className="replay__row">
-          <button type="button" onClick={() => setPaused(!paused)} aria-pressed={paused} className={CONTROL_CLASSES}>
-            {paused ? t('replay.resume') : t('replay.pause')}
-          </button>
-          <button
-            type="button"
-            onClick={() => setSpeed(speed === 1 ? 2 : 1)}
-            aria-pressed={speed === 2}
-            aria-label={speed === 1 ? t('replay.doubleSpeed') : t('replay.normalSpeed')}
-            className={CONTROL_CLASSES}
-          >
-            {speed === 1 ? 'x2' : 'x1'}
-          </button>
-          <button type="button" onClick={() => navigate(end, { replace: true })} className={CONTROL_CLASSES}>{t('replay.skip')}</button>
-        </div>
-      )}
-
-      {loading && <Skeleton className="replay__skeleton" />}
-      {error && (
-        <div className="replay__box">
-          <ErrorMessage text={t('replay.cannotLoadTheReplay')} />
-        </div>
-      )}
-
-      {status && (
-        <>
-          <div className="replay__box-2">
+    // The frame cuts what goes out of the screen while the field shakes (no scrollbars)
+    <div className="replay-frame">
+      <main
+        className={`replay ${
+          inClash ? 'battle-shake' : ''
+        } ${paused ? 'battle-paused' : ''}`}
+        style={{ '--battle-speed': speed }}
+      >
+        {/* Darkened arena background */}
+        <picture aria-hidden="true">
+          <source media="(min-width: 1024px)" srcSet="/images/random-mode.png" />
+          <img src="/images/play-background.png" alt="" className="replay__image" />
+        </picture>
+  
+        {/* Button to exit: in battle it goes to the Home, in the replay to the details.
+            The result stays in the History anyway. */}
+        {/* replace = with the browser "back" key you do not go back into the battle */}
+        <Link
+          to={exitTarget}
+          replace
+          className="replay__link"
+        >{t('replay.exit')}</Link>
+  
+        {/* Controls: Pause · Speed · Skip to the end */}
+        {round && (
+          <div className="replay__row">
+            <button type="button" onClick={() => setPaused(!paused)} aria-pressed={paused} className={CONTROL_CLASSES}>
+              {paused ? t('replay.resume') : t('replay.pause')}
+            </button>
+            <button
+              type="button"
+              onClick={() => setSpeed(speed === 1 ? 2 : 1)}
+              aria-pressed={speed === 2}
+              aria-label={speed === 1 ? t('replay.doubleSpeed') : t('replay.normalSpeed')}
+              className={CONTROL_CLASSES}
+            >
+              {speed === 1 ? 'x2' : 'x1'}
+            </button>
+            <button type="button" onClick={() => navigate(end, { replace: true })} className={CONTROL_CLASSES}>{t('replay.skip')}</button>
+          </div>
+        )}
+  
+        {loading && <Skeleton className="replay__skeleton" />}
+        {error && (
+          <div className="replay__box">
+            <ErrorMessage text={t('replay.cannotLoadTheReplay')} />
+          </div>
+        )}
+  
+        {status && (
+          <>
+            <div className="replay__box-2">
+              <PlayerSide
+                name={replay.opponent.name}
+                status={status.opponent}
+                atTop
+                hideCard={inClash}
+                speed={speed}
+                {...animations('opponent')}
+              />
+            </div>
+  
+            {/* Middle: round number, clash or outcome message */}
+            <div className="replay__row-2" aria-live="polite">
+              {inClash ? (
+                <Clash round={round} />
+              ) : moment === 'outcome' && round.outcome ? (
+                <div className="replay__box-3 battle-outcome">
+                  <p className="replay__text">{round.outcome.title}</p>
+                  <p className="replay__caption">{round.outcome.detail}</p>
+                </div>
+              ) : (
+                <p
+                  key={round.count}
+                  className="replay__text-2 battle-pop">{t('replay.round', { count: round.count, roundMax: replay.roundMax })}
+                </p>
+              )}
+            </div>
+  
             <PlayerSide
-              name={replay.opponent.name}
-              status={status.opponent}
-              atTop
+              name={`Tu · ${user?.name ?? ''}`}
+              status={status.you}
               hideCard={inClash}
               speed={speed}
-              {...animations('opponent')}
+              {...animations('you')}
             />
-          </div>
-
-          {/* Middle: round number, clash or outcome message */}
-          <div className="replay__row-2" aria-live="polite">
-            {inClash ? (
-              <Clash round={round} />
-            ) : moment === 'outcome' && round.outcome ? (
-              <div className="replay__box-3 battle-outcome">
-                <p className="replay__text">{round.outcome.title}</p>
-                <p className="replay__caption">{round.outcome.detail}</p>
-              </div>
-            ) : (
-              <p
-                key={round.count}
-                className="replay__text-2 battle-pop">{t('replay.round', { count: round.count, roundMax: replay.roundMax })}
-              </p>
-            )}
-          </div>
-
-          <PlayerSide
-            name={`Tu · ${user?.name ?? ''}`}
-            status={status.you}
-            hideCard={inClash}
-            speed={speed}
-            {...animations('you')}
-          />
-
-          <p className="replay__caption-2">{t('replay.theBattleIsAutomatic')}</p>
-        </>
-      )}
-    </main>
+  
+            <p className="replay__caption-2">{t('replay.theBattleIsAutomatic')}</p>
+          </>
+        )}
+      </main>
+    </div>
   )
 }
 

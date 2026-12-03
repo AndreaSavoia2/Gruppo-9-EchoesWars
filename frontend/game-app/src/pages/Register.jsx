@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link } from 'react-router'
 import AuthLayout from '../components/AuthLayout'
 import AuthField from '../components/AuthField'
-import { authErrorText, register } from '../api/auth'
+import { authErrorText, register, resendVerification } from '../api/auth'
+import Notice from '../components/Notice'
 import { useLanguage } from '../i18n/LanguageContext'
 import { PRIVACY_PAGE, TERMS_PAGE, siteLink } from '../data/site'
 import '../components/AuthForm.scss'
@@ -12,14 +13,14 @@ const MAX_USERNAME = 20
 const MIN_PASSWORD = 12
 
 /**
- * /register · Creates a new account,
- * then logs in and goes to the welcome screens.
+ * /register · Creates a new account.
+ * After sending, the same page shows the "Controlla la tua email" (check your email) step:
+ * the account becomes active only after opening the link in the email (/verify-email).
  *
  * @returns {JSX.Element}
  */
 export default function Register() {
-  const navigate = useNavigate()
-  const { t } = useLanguage()
+  const { t, language } = useLanguage()
   const [username, setUsername] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -27,6 +28,8 @@ export default function Register() {
   const [accepted, setAccepted] = useState(false)
   const [sending, setSending] = useState(false)
   const [error, setError] = useState(null)
+  const [sent, setSent] = useState(false)
+  const [resent, setResent] = useState(false)
 
   // Checks done straight away in the browser, before bothering the backend
   const tooShort = password.length > 0 && password.length < MIN_PASSWORD
@@ -44,7 +47,7 @@ export default function Register() {
     setError(null)
     try {
       await register(username.trim(), email.trim(), password)
-      navigate('/welcome', { replace: true })
+      setSent(true)
     } catch (err) {
       if (err.status === 409) setError(t('register.taken'))
       else if (err.status === 400) setError(t('register.invalid'))
@@ -52,10 +55,58 @@ export default function Register() {
         const { key, values } = authErrorText(err, 'register.failed')
         setError(t(key, values))
       }
-      setSending(false)
     }
+    setSending(false)
   }
 
+  /**
+   * Asks the backend to send the activation email again.
+   * @returns {Promise<void>}
+   */
+  async function resend() {
+    setSending(true)
+    setError(null)
+    try {
+      await resendVerification(email.trim())
+      setResent(true)
+    } catch (err) {
+      const { key, values } = authErrorText(err, 'verify.failed')
+      setError(t(key, values))
+    }
+    setSending(false)
+  }
+
+  // Step 2: account created, waiting for the email check
+  if (sent) {
+    return (
+      <AuthLayout
+        variant="register"
+        icon="/icons/auth/user-plus.svg"
+        kicker={t('verify.sentKicker')}
+        title={t('verify.sentTitle')}
+        subtitle={t('verify.sentSubtitle', { email: email.trim() })}
+      >
+        <div className="auth-form">
+          <p className="auth-form__info">{t('forgot.spam')}</p>
+          {resent && <Notice kind="success">{t('verify.resent')}</Notice>}
+          {error && (
+            <p role="alert" className="auth-form__error">
+              {error}
+            </p>
+          )}
+          <Link to="/login" className="auth-form__submit">
+            {t('forgot.toLogin')}
+            <img src="/icons/auth/arrow-right.svg" alt="" width="18" height="18" />
+          </Link>
+          <button type="button" onClick={resend} disabled={sending} className="auth-form__secondary">
+            {sending ? t('verify.sending') : t('verify.again')}
+          </button>
+        </div>
+      </AuthLayout>
+    )
+  }
+
+  // Step 1: the form
   return (
     <AuthLayout
       variant="register"
@@ -115,11 +166,11 @@ export default function Register() {
           <input type="checkbox" checked={accepted} onChange={(event) => setAccepted(event.target.checked)} />
           <span>
             {t('register.termsStart')}
-            <a href={siteLink(TERMS_PAGE)} target="_blank" rel="noreferrer">
+            <a href={siteLink(TERMS_PAGE, language)} target="_blank" rel="noreferrer">
               {t('register.terms')}
             </a>
             {t('register.termsMiddle')}
-            <a href={siteLink(PRIVACY_PAGE)} target="_blank" rel="noreferrer">
+            <a href={siteLink(PRIVACY_PAGE, language)} target="_blank" rel="noreferrer">
               {t('register.privacy')}
             </a>
             {t('register.termsEnd')} *

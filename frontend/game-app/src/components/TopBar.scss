@@ -83,3 +83,9 @@
   font-size: t.$font-size-caption;
   font-weight: t.$font-weight-semibold;
 }
+
+// Profile button locked (e.g. while searching an opponent)
+.top-bar__link--locked {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

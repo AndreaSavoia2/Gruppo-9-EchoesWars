@@ -25,6 +25,15 @@ export function startRandomMatch(deckId) {
 }
 
 /**
+ * The search still running for the logged user (if there is one).
+ * CONNECTED: GET /matchmaking/requests/current → same shape as getSearch · 404 = no search
+ * @returns {Promise<object>}
+ */
+export function getCurrentSearch() {
+  return apiGet('/matchmaking/requests/current')
+}
+
+/**
  * Status of a search.
  * CONNECTED: GET /matchmaking/requests/{id}
  *   → { status: "SEARCHING" | "MATCHED" | "CANCELLED" | "EXPIRED", matchId, expiresAt }
@@ -38,7 +47,8 @@ export function getSearch(id) {
 /**
  * Stops a search.
  * CONNECTED: DELETE /matchmaking/requests/{id}
- * Today the backend CORS does not allow DELETE: the search then expires by itself after 2 minutes.
+ * Today the backend CORS does not allow DELETE from the browser: the search goes on
+ * until it expires (2 minutes). ChooseRandomDeck handles it (see getCurrentSearch).
  * @param {string|number} id - id of the search
  * @returns {Promise<null>}
  */

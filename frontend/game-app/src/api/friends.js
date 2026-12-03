@@ -1,26 +1,18 @@
 import { apiDelete, apiGet, apiPost } from './client'
 
-// The backend has no list of friends yet (only the requests WAITING for an answer).
-// Proposed endpoint (see docs/api-status.md):
-//   GET /private/friendships → [{ friendshipId, friendUserId, friendUsername, friendsSince }]
-// When it exists, set FRIEND_LIST_READY = true: the Friends page will show the list by itself.
-// Until then we do not call it (a missing endpoint would write an error in the browser console).
-const FRIEND_LIST_READY = false
+// Removing a friend needs the id of the FRIENDSHIP (DELETE /private/friendships/{friendshipId}),
+// but the friend list only gives the id of the USER. Also, the backend CORS does not allow DELETE.
+// Until both are possible the Friends page hides the "remove" button.
+export const CAN_REMOVE_FRIEND = false
 
 /**
- * The list of your friends (accepted friendships).
- * @returns {Promise<{ id: number, userId: string, name: string, friendsSince: string }[]|null>}
- *   null = the backend has no list yet → the page shows "coming soon"
+ * The list of your friends (accepted friendships), the newest first.
+ * CONNECTED: GET /private/friendships → [{ id, username }]
+ * @returns {Promise<{ id: string, name: string }[]>}
  */
 export async function getFriendList() {
-  if (!FRIEND_LIST_READY) return null
-  const friendships = (await apiGet('/private/friendships')) ?? []
-  return friendships.map((f) => ({
-    id: f.friendshipId, // used to remove the friend: DELETE /private/friendships/{id}
-    userId: f.friendUserId,
-    name: `@${f.friendUsername}`,
-    friendsSince: f.friendsSince,
-  }))
+  const friends = (await apiGet('/private/friendships')) ?? []
+  return friends.map((f) => ({ id: f.id, name: `@${f.username}` }))
 }
 
 /**
@@ -48,8 +40,7 @@ export async function searchUsers(text) {
 
 /**
  * Removes a friend.
- * CONNECTED: DELETE /private/friendships/{friendshipId}
- * Today the backend CORS does not allow DELETE from the browser.
+ * DELETE /private/friendships/{friendshipId} (not usable yet: see CAN_REMOVE_FRIEND)
  * @param {string|number} id - id of the friendship
  * @returns {Promise<object>}
  */

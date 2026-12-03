@@ -36,12 +36,13 @@ import Login from './pages/Login'
 import Register from './pages/Register'
 import ForgotPassword from './pages/ForgotPassword'
 import ResetPassword from './pages/ResetPassword'
+import VerifyEmail from './pages/VerifyEmail'
 import { readToken } from './api/token'
 import { LanguageProvider } from './i18n/LanguageContext'
 
 /**
  * The whole app: the router decides which page to show for every address.
- *   /login and /register → open to everybody
+ *   /login, /register, /verify-email and the password pages → open to everybody
  *   every other address  → only for logged users (see LoggedApp)
  *
  * @returns {JSX.Element}
@@ -57,6 +58,7 @@ export default function App() {
         <Route path="/register" element={<Register />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
+        <Route path="/verify-email" element={<VerifyEmail />} />
         {/* "/*" = any other address: it goes to the logged part of the app */}
         <Route path="/*" element={<LoggedApp />} />
       </Routes>

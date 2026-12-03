@@ -100,7 +100,7 @@
   padding-inline: 1.25rem; // 20px
   padding-top: sp.$space-sm;
   padding-bottom: sp.$space-xs;
-  box-shadow: 0 6px 14px rgba(33,38,43,0.12);
+  box-shadow: 0 6px 14px rgba(c.$color-text-primary, 0.12);
 
   @media (min-width: bp.$bp-desktop) {
     display: none;
@@ -127,7 +127,7 @@
   white-space: nowrap;
   padding-left: sp.$space-xs;
   font-family: t.$font-title;
-  font-size: 1.375rem; // 22px
+  font-size: t.$font-size-h3;
 }
 
 .deck-editor__editor-button {
@@ -461,7 +461,7 @@
   height: 9.125rem; // 146px
   overflow-x: auto;
   border-radius: 0.75rem;
-  background-color: rgba(33,38,43,0.06);
+  background-color: rgba(c.$color-text-primary, 0.06);
   padding: sp.$space-2xs;
 }
 

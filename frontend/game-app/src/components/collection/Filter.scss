@@ -45,7 +45,7 @@
   border-color: c.$color-border;
   background-color: c.$color-bg-primary;
   padding: 1.25rem; // 20px
-  box-shadow: 0 8px 12px rgba(33,38,43,0.15);
+  box-shadow: 0 8px 12px rgba(c.$color-text-primary, 0.15);
 
   @media (min-width: bp.$bp-desktop) {
     right: auto;

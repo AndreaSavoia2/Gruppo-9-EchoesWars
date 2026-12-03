@@ -2,28 +2,34 @@
 //
 // VITE_SITE_URL in the .env = address of the website, e.g. http://localhost:5500/
 // Without it the links point to the same address as the app ("/").
-// To be checked: the names of the pages of the website.
+// Every page has an Italian and an English address (same pages as the website navbar).
 
 const SITE_URL = import.meta.env.VITE_SITE_URL ?? '/'
 
 /**
- * Full address of a page of the website.
- * @param {string} page - e.g. "regolamento/"
+ * Full address of a page of the website, in the chosen language.
+ *   siteLink(SITE_HOME, 'en')        → "http://localhost:5500/en/"
+ *   siteLink(TERMS_PAGE, 'it')       → "http://localhost:5500/termini-condizioni/"
+ * @param {{ it: string, en: string }} page - the page in the two languages
+ * @param {string} [language='it'] - "it" or "en"
  * @returns {string}
  */
-export function siteLink(page = '') {
-  return SITE_URL.replace(/\/?$/, '/') + page
+export function siteLink(page, language = 'it') {
+  return SITE_URL.replace(/\/?$/, '/') + (page[language] ?? page.it)
 }
+
+// Home page of the website
+export const SITE_HOME = { it: '', en: 'en/' }
 
 // The main links of the navbar: text key (see i18n) + page
 export const SITE_PAGES = [
-  { label: 'site.rules', page: 'regolamento/' },
-  { label: 'site.factions', page: 'fazioni/' },
-  { label: 'site.gallery', page: 'galleria/' },
-  { label: 'site.glossary', page: 'glossario/' },
-  { label: 'site.about', page: 'chi-siamo/' },
+  { label: 'site.rules', it: 'regolamento/', en: 'en/rules/' },
+  { label: 'site.echoesAndSchools', it: 'echi-e-scuole/', en: 'en/echoes-and-schools/' },
+  { label: 'site.cards', it: 'carte/', en: 'en/cards/' },
+  { label: 'site.glossary', it: 'glossario/', en: 'en/glossary/' },
+  { label: 'site.about', it: 'chi-siamo/', en: 'en/about-us/' },
 ]
 
 // Pages linked by the registration form
-export const TERMS_PAGE = 'termini/'
-export const PRIVACY_PAGE = 'privacy/'
+export const TERMS_PAGE = { it: 'termini-condizioni/', en: 'en/terms-and-conditions/' }
+export const PRIVACY_PAGE = { it: 'privacy/', en: 'en/privacy-policy/' }

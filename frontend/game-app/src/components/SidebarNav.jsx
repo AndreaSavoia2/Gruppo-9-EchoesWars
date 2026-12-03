@@ -11,9 +11,10 @@ import './SidebarNav.scss'
  *
  * @param {object} props - the component props
  * @param {string} props.activePage - id of the current menu entry
+ * @param {boolean} [props.locked=false] - the entries are shown but cannot be clicked
  * @returns {JSX.Element}
  */
-export default function SidebarNav({ activePage }) {
+export default function SidebarNav({ activePage, locked = false }) {
   const { t } = useLanguage()
   // notifications: e.g. { requests: 2, trades: 0 } → purple dot on Amici
   const { notifications } = useUser()
@@ -27,27 +28,35 @@ export default function SidebarNav({ activePage }) {
       <ul className="sidebar-nav__list">
         {menuItems.map((entry) => {
           const active = entry.id === activePage
+          const content = (
+            <>
+              {/* Small vertical bar: only on the active entry */}
+              {active && <span className="sidebar-nav__label" />}
+              <span className="menu-icon">
+                <img src={entry.icon} alt="" className="sidebar-nav__image" />
+                {notifications?.[entry.notification] > 0 && <NotificationDot />}
+              </span>
+              {t(entry.labelKey)}
+            </>
+          )
+          const state = active ? 'sidebar-nav__link--active' : 'sidebar-nav__link--not-active'
           return (
             <li key={entry.id}>
-              <Link
-                to={entry.path}
-                aria-current={active ? 'page' : undefined}
-                className={`sidebar-nav__link ${
-                  active ? 'sidebar-nav__link--active' : 'sidebar-nav__link--not-active'
-                }`}
-              >
-                {/* Small vertical bar: only on the active entry */}
-                {active && <span className="sidebar-nav__label" />}
-                <span className="menu-icon">
-                  <img src={entry.icon} alt="" className="sidebar-nav__image" />
-                  {notifications?.[entry.notification] > 0 && <NotificationDot />}
+              {locked ? (
+                // Locked: same look, but it is not a link
+                <span aria-disabled="true" className={`sidebar-nav__link ${state} sidebar-nav__link--locked`}>
+                  {content}
                 </span>
-                {t(entry.labelKey)}
-              </Link>
+              ) : (
+                <Link to={entry.path} aria-current={active ? 'page' : undefined} className={`sidebar-nav__link ${state}`}>
+                  {content}
+                </Link>
+              )}
             </li>
           )
         })}
       </ul>
+      {locked && <p className="sidebar-nav__locked">{t('menu.locked')}</p>}
     </nav>
   )
 }

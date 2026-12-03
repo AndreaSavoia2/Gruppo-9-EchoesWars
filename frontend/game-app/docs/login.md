@@ -17,8 +17,31 @@ LOGIN PAGE (/login)                      SPRING BACKEND
    "Ricordami" ticked → localStorage (it stays after closing the browser), not ticked → sessionStorage
 ```
 
-Registration: `POST /auth/register { username, email, password }` → `201`, then the app logs in
-straight away and opens the welcome screens (`/welcome`).
+Registration: `POST /auth/register { username, email, password }` → `201`. The account is **not active yet**:
+see "Email check" below. After the first login the app opens the welcome screens (`/welcome`).
+
+## Email check (account activation)
+
+```
+REGISTER PAGE (/register)                SPRING BACKEND
+1. POST /auth/register                ──►  creates the account (not active) and sends an email
+2. shows "Controlla la tua email"           with the link  <address of the app>/verify-email?token=...
+3. the user opens the link → /verify-email?token=...
+4. GET /auth/verify-email?token=...   ──►  activates the account → 200 (400 if not valid / expired / used)
+5. "Profilo attivato" → /login?reason=verified
+```
+
+| Endpoint | Body | Answer |
+| --- | --- | --- |
+| `GET /auth/verify-email?token=...` | - | `200` · `400` token not valid, expired or already used |
+| `POST /auth/resend-verification` | `{ "email": "..." }` | `200`, also when the email does not exist |
+
+- Login before the check → `401`: the Login page also says "Ti sei appena registrato? Prima conferma l'email"
+  and offers "Invia di nuovo l'email di conferma" (it uses the email written in the form).
+- Link not valid → the page `/verify-email` asks the email and sends a new link.
+- Backend `.env`: `EMAIL_VERIFICATION_URL=http://localhost:5173/verify-email` and
+  `PASSWORD_RESET_URL=http://localhost:5173/reset-password`, so the links in the emails open the app.
+- In local the emails do not really leave: they arrive in **Mailpit**, open http://localhost:8025.
 
 ## What the app does
 
@@ -32,11 +55,12 @@ straight away and opens the welcome screens (`/welcome`).
 | "Esci da tutti i dispositivi" | `POST /auth/logout-all`, deletes the token, `/login?reason=logout` |
 | The user **changes the password** | the backend closes the sessions → `/login?reason=password` |
 
-Files: `src/api/auth.js` (login, register), `src/api/token.js` (save / read / delete the token),
-`src/api/client.js` (adds the token, refreshes it), `src/pages/Login.jsx`, `src/pages/Register.jsx`.
+Files: `src/api/auth.js` (login, register, email check, password reset), `src/api/token.js` (save / read / delete the token),
+`src/api/client.js` (adds the token, refreshes it), `src/pages/Login.jsx`, `src/pages/Register.jsx`, `src/pages/VerifyEmail.jsx`.
 
 ## What is needed from the backend
-- `POST /auth/login`, `POST /auth/register`, `POST /auth/refresh`, `GET /auth/csrf`, `POST /auth/logout`, `POST /auth/logout-all`
+- `POST /auth/login`, `POST /auth/register`, `GET /auth/verify-email`, `POST /auth/resend-verification`,
+  `POST /auth/password-reset/request`, `POST /auth/password-reset/confirm`, `POST /auth/refresh`, `GET /auth/csrf`, `POST /auth/logout`, `POST /auth/logout-all`
 - CORS: in the backend `.env` `CORS_ALLOWED_ORIGINS=http://localhost:5173` (the React app), with `credentials` allowed (needed for the refresh cookie)
 
 ## Security rules
@@ -59,12 +83,10 @@ Two pages of the app (outside the login):
 e.g. http://localhost:5173/reset-password?token=abc123
 ```
 
-Not in the backend yet. Proposed endpoints (`src/api/auth.js`):
+Endpoints (`src/api/auth.js`):
 
 | Endpoint | Body | Answer |
 | --- | --- | --- |
-| `POST /auth/forgot-password` | `{ "email": "..." }` | `204`, also when the email does not exist (nobody can find out which emails are registered) |
-| `POST /auth/reset-password` | `{ "token": "...", "newPassword": "..." }` | `204` · `400` if the token is not valid or expired |
-
-Until they exist, the page says "Il recupero della password non è ancora attivo sul server" (404).
+| `POST /auth/password-reset/request` | `{ "email": "..." }` | `200`, also when the email does not exist (nobody can find out which emails are registered) |
+| `POST /auth/password-reset/confirm` | `{ "token": "...", "newPassword": "..." }` | `200` (it also closes the open sessions) · `400` if the token is not valid or expired |
 

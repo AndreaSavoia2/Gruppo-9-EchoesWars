@@ -107,7 +107,7 @@ export default function FirstLogin() {
  * @returns {JSX.Element}
  */
 function ChooseStarter() {
-  const { t } = useLanguage()
+  const { t, label } = useLanguage()
   const navigate = useNavigate()
   const { markWelcomeSeen, reload } = useUser()
   const [decks, setDecks] = useState(null)

@@ -51,6 +51,16 @@
     font-weight: t.$font-weight-semibold;
   }
 
+  // Menu locked (e.g. while searching an opponent)
+  &--locked {
+    opacity: 0.45;
+    cursor: not-allowed;
+
+    &:hover {
+      background-color: transparent;
+    }
+  }
+
   &--not-active {
     font-weight: t.$font-weight-medium;
 
@@ -73,4 +83,12 @@
   width: 1.5rem; // 24px
   height: 1.5rem; // 24px
   object-fit: cover;
+}
+
+// "Annulla la ricerca per usare il menu"
+.sidebar-nav__locked {
+  margin-top: sp.$space-sm;
+  padding-inline: sp.$space-sm;
+  color: c.$color-text-secondary;
+  font-size: t.$font-size-caption;
 }

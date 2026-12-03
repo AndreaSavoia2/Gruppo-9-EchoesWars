@@ -110,6 +110,18 @@
     font-weight: t.$font-weight-medium;
   }
 
+  // Small text button inside a sentence (e.g. "send the email again")
+  &__inline {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: t.$font-weight-semibold;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
   // "Password dimenticata?"
   &__secondary {
     display: flex;

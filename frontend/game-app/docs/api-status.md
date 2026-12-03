@@ -14,6 +14,8 @@ Everything below was tested against the real backend running locally (2 users, m
 | --- | --- |
 | Top bar (name, credits) | `GET /auth/me`, `GET /private/credits/balance` |
 | Login, registration | `POST /auth/login`, `POST /auth/register` |
+| Email check (account activation) | `GET /auth/verify-email`, `POST /auth/resend-verification` |
+| Forgot password | `POST /auth/password-reset/request`, `POST /auth/password-reset/confirm` |
 | Automatic token refresh | `GET /auth/csrf`, `POST /auth/refresh` |
 | Log out | `POST /auth/logout` |
 | Change password | `POST /auth/change-password` |
@@ -38,7 +40,7 @@ Everything below was tested against the real backend running locally (2 users, m
 | Friends: add | `POST /private/friendships/requests/{username}` |
 | Received friend requests | `GET /private/friendships/requests/received` |
 | Accept / decline a friend request | `POST /private/friendships/requests/{id}/accept`, `.../reject` |
-| Remove a friend | `DELETE /private/friendships/{id}` (blocked by CORS, see below) |
+| Friend list | `GET /private/friendships` → `[{ id, username }]` |
 | Trades | `GET /private/trades/eligibility`, `.../incoming`, `.../outgoing`, `GET /private/trades`, `GET /private/trades/{id}`, `POST /private/trades`, `POST .../{id}/accept`, `.../reject`, `.../cancel` |
 | Card data in trades | `GET /public/catalogs` (the trades have only the card ids) |
 | Convert duplicates (10 copies → credits) | `POST /private/collections/cards/{id}/convert` |
@@ -62,8 +64,6 @@ on the image server, the SVG `<image>` does not.
 1. **CORS: `PUT` and `DELETE` are missing.** `CorsConfig.ALLOWED_METHODS` only contains `GET` and `POST`:
    from the browser it is not possible to edit/delete decks, remove friends, or cancel a random search.
 2. **CORS: origins.** In the backend `.env`: `CORS_ALLOWED_ORIGINS` must contain the address of the React app.
-3. **Registration answers 500** (`POST /auth/register`): Hibernate "null identifier" on `PlayerRating`.
-   In `UserService.register` the line `.userId(savedUser.getId())` conflicts with `@MapsId`.
 
 ## ⏳ Not in the backend yet
 
@@ -72,7 +72,6 @@ The expected request/response shapes are written in the JSDoc of each function.
 
 | Feature | What is missing | File |
 | --- | --- | --- |
-| **Friend list** | `GET /private/friendships` → `[{ friendshipId, friendUserId, friendUsername, friendsSince }]` (accepted friendships, where the user is requester or recipient). Today you find a friend by username (`GET /private/users`). When it exists: `FRIEND_LIST_READY = true` | `friends.js` |
-| **Forgot password** | `POST /auth/forgot-password`, `POST /auth/reset-password` (proposal in `docs/login.md`) | `auth.js` |
+| **Remove a friend** | `DELETE /private/friendships/{friendshipId}` needs the friendship id, but `GET /private/friendships` gives only `{ id, username }` of the user; also CORS does not allow `DELETE`. The button is hidden (`CAN_REMOVE_FRIEND = false`) | `friends.js` |
 | Match history | opponent name in `/matches/completed` (today the list shows the deck used) | `progress.js` |
 | Trades | the friend's collection: you can ask any card, the backend refuses it if the friend does not own it | `trades.js` |

@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 import { useLanguage } from '../i18n/LanguageContext'
-import { SITE_PAGES, siteLink } from '../data/site'
+import { SITE_HOME, SITE_PAGES, siteLink } from '../data/site'
 import './AuthLayout.scss'
 
 /**
@@ -48,17 +48,17 @@ export default function AuthLayout({ variant, icon, kicker, title, subtitle, chi
  * @returns {JSX.Element}
  */
 function SiteNavbar() {
-  const { t } = useLanguage()
+  const { t, language } = useLanguage()
   return (
     <nav className="site-navbar" aria-label={t('site.label')}>
-      <a href={siteLink()} className="site-navbar__logo">
+      <a href={siteLink(SITE_HOME, language)} className="site-navbar__logo">
         <img src="/images/emblem.png" alt="" width="36" height="47" className="site-navbar__emblem" />
         Echoes&apos; War
       </a>
       <ul className="site-navbar__links">
         {SITE_PAGES.map((item) => (
-          <li key={item.page}>
-            <a href={siteLink(item.page)}>{t(item.label)}</a>
+          <li key={item.label}>
+            <a href={siteLink(item, language)}>{t(item.label)}</a>
           </li>
         ))}
       </ul>

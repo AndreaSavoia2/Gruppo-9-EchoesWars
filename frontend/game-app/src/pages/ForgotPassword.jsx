@@ -33,11 +33,8 @@ export default function ForgotPassword() {
       await requestPasswordReset(email.trim())
       setSent(true)
     } catch (err) {
-      if (err.status === 404) setError(t('forgot.notReady'))
-      else {
-        const { key, values } = authErrorText(err, 'forgot.failed')
-        setError(t(key, values))
-      }
+      const { key, values } = authErrorText(err, 'forgot.failed')
+      setError(t(key, values))
     } finally {
       setSending(false)
     }
