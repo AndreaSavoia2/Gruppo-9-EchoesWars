@@ -63,6 +63,7 @@ Set-EnvValue 'GARAGE_DEFAULT_BUCKET' 'echoeswar-images'
 Set-EnvValue 'STORAGE_S3_BUCKET' 'echoeswar-images'
 Set-EnvValue 'STORAGE_S3_REGION' 'garage'
 Set-EnvValue 'STORAGE_PUBLIC_BASE_URL' 'http://echoeswar-images.web.garage.localhost:3902'
+Set-EnvValue 'CORS_ALLOWED_ORIGINS' 'http://localhost:5173,http://localhost:3000,http://localhost:5500'
 
 Set-Content -LiteralPath $envFile -Value $script:content -NoNewline
 
