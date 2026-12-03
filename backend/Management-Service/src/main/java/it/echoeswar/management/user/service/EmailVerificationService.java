@@ -6,6 +6,7 @@ import it.echoeswar.management.mail.MailToSend;
 import it.echoeswar.management.user.entity.EmailVerificationToken;
 import it.echoeswar.management.user.entity.User;
 import it.echoeswar.management.user.enumerated.AccountStatus;
+import it.echoeswar.management.user.exception.InvalidLinkException;
 import it.echoeswar.management.user.repository.EmailVerificationTokenRepository;
 import it.echoeswar.management.user.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Value;
@@ -39,7 +40,6 @@ public class EmailVerificationService {
     private static final SecureRandom RANDOM = new SecureRandom();
     private static final Pattern TOKEN_FORMAT = Pattern.compile("[A-Za-z0-9_-]{43}");
     private static final Duration RESEND_COOLDOWN = Duration.ofMinutes(1);
-    private static final String INVALID_LINK = "Verification link is invalid or expired.";
 
     private final EmailVerificationTokenRepository tokenRepository;
     private final UserRepository userRepository;
@@ -114,24 +114,24 @@ public class EmailVerificationService {
     @Transactional
     public void confirm(String rawToken) {
         if (rawToken == null || !TOKEN_FORMAT.matcher(rawToken).matches()) {
-            throw invalidLink();
+            throw new InvalidLinkException();
         }
 
         String tokenHash = hash(rawToken);
         UUID userId = tokenRepository.findByTokenHash(tokenHash)
                 .map(EmailVerificationToken::getUserId)
-                .orElseThrow(this::invalidLink);
+                .orElseThrow(InvalidLinkException::new);
 
         // Use the same lock order as resend: user first, then the conditional token operation.
-        User user = userRepository.findByIdForUpdate(userId).orElseThrow(this::invalidLink);
+        User user = userRepository.findByIdForUpdate(userId).orElseThrow(InvalidLinkException::new);
         if (user.getAccountStatus() != AccountStatus.PENDING_EMAIL_VERIFICATION
                 || user.getDeletedAt() != null) {
-            throw invalidLink();
+            throw new InvalidLinkException();
         }
 
         Instant now = Instant.now();
         if (tokenRepository.consumeIfValid(userId, tokenHash, now) != 1) {
-            throw invalidLink();
+            throw new InvalidLinkException();
         }
 
         user.setEmailVerifiedAt(now);
@@ -206,10 +206,5 @@ public class EmailVerificationService {
         } catch (NoSuchAlgorithmException exception) {
             throw new IllegalStateException("SHA-256 is unavailable.", exception);
         }
-    }
-
-    /** Returns the same public error for every unusable confirmation link. */
-    private IllegalArgumentException invalidLink() {
-        return new IllegalArgumentException(INVALID_LINK);
     }
 }
