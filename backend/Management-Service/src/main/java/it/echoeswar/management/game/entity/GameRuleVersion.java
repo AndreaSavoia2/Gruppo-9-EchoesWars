@@ -47,7 +47,7 @@ public class GameRuleVersion extends CreatedAtEntity {
     /** Starting life total assigned to each player. */
     @Builder.Default
     @Column(name = "initial_life", nullable = false)
-    private int initialLife = 20;
+    private int initialLife = 10;
 
     /** Maximum number of rounds the engine may simulate. */
     @Builder.Default
