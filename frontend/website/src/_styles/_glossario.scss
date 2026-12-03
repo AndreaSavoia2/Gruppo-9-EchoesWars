@@ -1,0 +1,151 @@
+// =============================================================
+// Pagina Glossario (/glossario/ e /en/glossary/)
+// Si usano gli id che esistono solo in questa pagina:
+//   form#index (ricerca), #no-results, #terms con le lettere dentro
+// Riquadro, titolo con ornamento e link "Torna all'indice" finale sono
+// in _page-sections.scss.
+// =============================================================
+
+@use "../../../shared/styles/colors" as c;
+@use "../../../shared/styles/spacing" as s;
+@use "../../../shared/styles/breakpoints" as bp;
+@use "../../../shared/styles/typography" as t;
+@use "page-layout" as l;
+@use "page-sections";
+
+// Icone (file in public/images/icons)
+$icon-search: url("/images/icons/icon-search.svg");
+$icon-info: url("/images/icons/icon-info.svg");
+
+$icon-size: 1.25rem; // 20px
+// Campo di ricerca: bordo scuro (contrasto almeno 3:1, dal Figma) e spazio per la lente
+$field-border: 1.5px solid c.$color-text-primary;
+$field-padding-left: 2.75rem; // 44px: 14px + lente 20px + 10px
+
+// ---------------------------------------------------------------
+// Ricerca: riquadro con etichetta, campo e bottone sulla stessa riga
+// ---------------------------------------------------------------
+main > form#index {
+  @include l.content-width(l.$column-width);
+  @include s.card-padding;
+  @include page-sections.panel;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: s.$space-2xs;
+
+  // Campo: lente decorativa a sinistra
+  > input {
+    @include s.touch-target;
+    min-width: 0;
+    padding: s.$space-2xs s.$space-xs s.$space-2xs $field-padding-left;
+    border: $field-border;
+    border-radius: s.$radius-md;
+    background: c.$color-bg-primary $icon-search left 0.875rem center / #{$icon-size} no-repeat;
+
+    // Il segnaposto sostituisce l'etichetta visibile: colore marrone (contrasto
+    // sopra 4,5:1) invece del grigio chiaro di default del browser
+    &::placeholder {
+      color: c.$color-text-secondary;
+      opacity: 1;
+    }
+  }
+
+  // Bottone: stesso stile dei "Link utili" delle altre pagine
+  > button {
+    @include s.touch-target;
+    padding-inline: s.$space-md;
+    border: 1px solid c.$color-border;
+    border-radius: s.$radius-sm;
+    background: linear-gradient(to bottom, page-sections.$button-light, c.$color-bg-decorative);
+    box-shadow: page-sections.$pill-shadow;
+    color: c.$color-text-primary;
+    font-weight: t.$font-weight-medium;
+    cursor: pointer;
+
+    &:hover {
+      filter: brightness(1.08);
+    }
+  }
+}
+
+// ---------------------------------------------------------------
+// Nessun risultato: messaggio informativo (il JS toglie "hidden")
+// ---------------------------------------------------------------
+main > p#no-results:not([hidden]) {
+  @include l.content-width(l.$column-width);
+  @include s.inline-gap;
+  display: flex;
+  align-items: center;
+  padding: s.$space-xs;
+  border-left: 4px solid c.$color-info;
+  border-radius: s.$radius-md;
+  background-color: c.$color-info-bg;
+
+  // Icona "i" decorativa
+  &::before {
+    content: "";
+    flex-shrink: 0;
+    width: $icon-size;
+    height: $icon-size;
+    background: $icon-info center / contain no-repeat;
+  }
+}
+
+// ---------------------------------------------------------------
+// Termini: ogni lettera ha la sua intestazione, poi le schede
+// ---------------------------------------------------------------
+#terms > section {
+  @include s.stack(sm);
+
+  // Lettera in Cinzel con una linea dorata che si allunga a destra
+  > h3 {
+    display: flex;
+    align-items: center;
+    gap: s.$space-sm;
+    color: c.$color-text-secondary;
+    font-size: t.$font-size-h2;
+
+    &::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background-color: c.$color-border;
+    }
+  }
+
+  // Schede: 1 colonna su mobile e tablet, 2 da desktop
+  > dl {
+    display: grid;
+    @include s.grid-gap;
+
+    @media (min-width: bp.$bp-desktop) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+}
+
+// Scheda del termine (usa %info-card come le altre pagine)
+#terms dl > div {
+  @extend %info-card;
+  @include s.stack(sm);
+  // Sfondo beige, diverso da quello del riquadro che contiene le schede
+  background-color: c.$color-bg-secondary;
+
+  // Termine in Cinzel grassetto con una linea dorata corta sotto,
+  // definizione in Inter: così le due righe si distinguono subito
+  dt {
+    font-family: t.$font-title;
+    font-size: t.$font-size-h3;
+    font-weight: t.$font-weight-bold;
+
+    &::after {
+      content: "";
+      display: block;
+      width: s.$space-xl; // 48px
+      height: 1px;
+      margin-top: s.$space-2xs;
+      background-color: c.$color-border;
+    }
+  }
+}
