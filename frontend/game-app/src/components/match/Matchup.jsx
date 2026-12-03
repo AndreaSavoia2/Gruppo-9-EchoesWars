@@ -4,7 +4,7 @@ import './Matchup.scss'
 /**
  * Two circles "TU" (you) against the opponent (Simulation, Challenge waiting, Challenge accepted).
  * middle:          '• • •' or 'VS'
- * withWaves:       on mobile shows the waves around the opponent (we are waiting)
+ * withWaves:       animated waves around the opponent (we are waiting)
  * opponentFaded:   the opponent is lighter (has not answered yet / is playing)
  *
  * @param {object} props - the component props
@@ -30,10 +30,11 @@ export default function Matchup({ opponentInitials, middle = '• • •', with
       </span>
       <div className="matchup__box">
         {withWaves && (
-          <span aria-hidden="true" className="matchup__label">
-            <img src="/icons/waves/wave-3.svg" alt="" className="matchup__icon" />
-            <img src="/icons/waves/wave-2.svg" alt="" className="matchup__icon-2" />
-            <img src="/icons/waves/wave-1.svg" alt="" className="matchup__icon-3" />
+          // Three rings that grow from the circle and fade away, one after the other
+          <span aria-hidden="true" className="matchup__waves">
+            <span className="matchup__wave" />
+            <span className="matchup__wave matchup__wave--second" />
+            <span className="matchup__wave matchup__wave--third" />
           </span>
         )}
         <Avatar text={opponentInitials} faded={opponentFaded} />

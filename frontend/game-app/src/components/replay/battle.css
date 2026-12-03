@@ -100,13 +100,6 @@
   100% { opacity: 0; translate: 0 -40px; }
 }
 
-/* ---------- 5 · DEF dropping: red while counting ---------- */
-.battle-def-hit {
-  background: var(--color-error);
-  animation: battle-beat calc(0.17s / var(--battle-speed, 1)) ease-in-out infinite;
-}
-@keyframes battle-beat { 50% { scale: 1.15; } }
-
 /* ---------- 6 · Destroyed card: it goes dark, shakes and goes to the discards ---------- */
 .battle-destroyed {
   pointer-events: none;
@@ -149,7 +142,6 @@
   .battle-attack-down,
   .battle-attack-up,
   .battle-shake,
-  .battle-def-hit,
   .battle-hp-hit,
   .battle-pop,
   .battle-outcome { animation: none; }

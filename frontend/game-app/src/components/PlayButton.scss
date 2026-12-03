@@ -6,7 +6,7 @@
 .play-button {
   position: relative;
   display: flex;
-  min-height: 15rem; // 240px
+  min-height: 11rem; // 176px
   flex-direction: column;
   align-items: center;
   justify-content: center;
@@ -17,6 +17,10 @@
   border-width: 2px;
   border-color: c.$color-border;
   background-color: c.$color-bg-decorative;
+
+  @media (min-width: bp.$bp-desktop) {
+    min-height: 20rem; // 320px
+  }
 
   @media (hover: hover) {
     &:hover {
@@ -41,8 +45,12 @@
 
 .play-button__label {
   position: relative;
-  font-size: 2.8125rem; // 45px
+  font-size: 2.25rem; // 36px
   font-weight: t.$font-weight-bold;
+
+  @media (min-width: bp.$bp-desktop) {
+    font-size: 2.8125rem; // 45px
+  }
 }
 
 .play-button__label-2 {

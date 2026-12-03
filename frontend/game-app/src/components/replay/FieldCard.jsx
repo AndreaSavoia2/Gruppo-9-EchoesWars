@@ -1,13 +1,12 @@
 import CardImage from '../card/CardImage'
-import { useLanguage } from '../../i18n/LanguageContext'
 import { useCountDown } from '../../hooks/useCountDown'
 import './FieldCard.scss'
 
 /**
- * Dashed space where the played card sits, with the DEF at the bottom right.
+ * Dashed space where the played card sits. The DEF is the one printed on the card frame.
  * Animations ("battle-" classes in battle.css):
  *   entering    → the card flies from the deck and flips (just drawn)
- *   previousDef → the DEF counts down from this number to the current one
+ *   previousDef → the DEF on the card counts down from this number to the current one
  *   destroyed   → the card just destroyed: it goes dark and flies to the discards
  * card = null and destroyed = null → empty space
  *
@@ -20,10 +19,10 @@ import './FieldCard.scss'
  * @returns {JSX.Element}
  */
 export default function FieldCard({ card, entering = false, previousDef, destroyed = null, speed = 1 }) {
-  const { t } = useLanguage()
-  const shown = card ?? destroyed
   const finalDef = card ? card.def : 0
-  const { value: def, counting } = useCountDown(previousDef ?? finalDef, finalDef, speed)
+  const { value: def } = useCountDown(previousDef ?? finalDef, finalDef, speed)
+  // The card on the field shows the DEF while it drops (e.g. 4 → 3 → 2 → 1)
+  const shown = card ? { ...card, def } : destroyed
   const animation = card && entering ? 'battle-draw' : !card && destroyed ? 'battle-destroyed' : ''
 
   return (
@@ -43,12 +42,6 @@ export default function FieldCard({ card, entering = false, previousDef, destroy
           ) : (
             <CardImage card={shown} className="field-card__card-image-2" />
           )}
-          <span
-            className={`field-card__label-4 ${
-              counting ? 'battle-def-hit' : ''
-            }`}
-          >{t('fieldCard.def', { def })}
-          </span>
         </div>
       )}
     </div>

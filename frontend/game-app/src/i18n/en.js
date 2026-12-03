@@ -242,7 +242,6 @@ export default {
   'packOpening.seeTheCards': 'See the cards',
 
   // fieldCard
-  'fieldCard.def': 'DEF {def}',
 
   // playerSide
   'playerSide.hp': '{hp} HP',

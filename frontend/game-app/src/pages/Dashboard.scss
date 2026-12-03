@@ -53,9 +53,6 @@
   align-items: flex-start;
   gap: sp.$space-md;
 
-  @media (min-width: bp.$bp-desktop) {
-    align-items: stretch;
-  }
 }
 
 .dashboard__play-button {

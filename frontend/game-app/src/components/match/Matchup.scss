@@ -41,44 +41,57 @@
   position: relative;
 }
 
-.matchup__label {
-  @media (min-width: bp.$bp-desktop) {
-    display: none;
-  }
+.matchup__waves {
+  position: absolute;
+  inset: 0;
 }
 
-.matchup__icon {
+.matchup__wave {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 10.625rem; // 170px
-  height: 10.625rem; // 170px
-  max-width: none;
-  translate: -50% -50%;
+  inset: 0;
+  border-radius: sp.$radius-pill;
+  border: 2px solid c.$color-border;
+  opacity: 0;
 
   @media (prefers-reduced-motion: no-preference) {
-    animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    animation: matchup-wave 2.4s ease-out infinite;
+  }
+
+  // Without animations: three still rings around the circle
+  @media (prefers-reduced-motion: reduce) {
+    opacity: 35%;
+    scale: 1.2;
+  }
+
+  &--second {
+    animation-delay: 0.8s;
+
+    @media (prefers-reduced-motion: reduce) {
+      opacity: 25%;
+      scale: 1.4;
+    }
+  }
+
+  &--third {
+    animation-delay: 1.6s;
+
+    @media (prefers-reduced-motion: reduce) {
+      opacity: 15%;
+      scale: 1.6;
+    }
   }
 }
 
-.matchup__icon-2 {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 8.75rem; // 140px
-  height: 8.75rem; // 140px
-  max-width: none;
-  translate: -50% -50%;
-}
-
-.matchup__icon-3 {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 6.875rem; // 110px
-  height: 6.875rem; // 110px
-  max-width: none;
-  translate: -50% -50%;
+// The ring starts on the edge of the circle, grows and disappears
+@keyframes matchup-wave {
+  0% {
+    scale: 1;
+    opacity: 70%;
+  }
+  100% {
+    scale: 1.7;
+    opacity: 0;
+  }
 }
 
 .matchup__avatar {

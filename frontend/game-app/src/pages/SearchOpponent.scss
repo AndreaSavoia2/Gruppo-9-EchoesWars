@@ -5,6 +5,7 @@
 
 .search-opponent__column {
   display: flex;
+  flex: 1; // fills the page, so the button can go to the bottom
   flex-direction: column;
   gap: sp.$space-md;
 }
@@ -45,7 +46,7 @@
   gap: sp.$space-xs;
 
   @media (min-width: bp.$bp-desktop) {
-    margin-top: sp.$space-sm;
+    margin-top: sp.$space-2xl;
     max-width: 24rem; // 384px
   }
 }
