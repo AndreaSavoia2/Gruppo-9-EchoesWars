@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <load
+    src="_partials/head.html"
+    title="Collectible Cards and Fantasy Fighters - Echoes' War"
+    description="Explore Echoes' War cards and browse the fantasy collectible card game's digital fighters. Discover their artwork, Echoes and Schools in the card gallery."
+    path="/en/cards/"
+    pathIt="/carte/"
+    pathEn="/en/cards/"
+    imageAlt="Golden emblem with a blue central star and a swirl of four colours."
+  />
+  <!-- structured data: breadcrumb path of the page -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://echoeswar.it/en/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Cards",
+          "item": "https://echoeswar.it/en/cards/"
+        }
+      ]
+    }
+  </script>
+</head>
+<body>
+  <!-- page content -->
+  <load src="_partials/header-en.html"/>
+  <main id="content">
+
+    <!-- page header: breadcrumb and title (no introduction text) -->
+    <header>
+      <nav aria-label="Breadcrumb">
+        <ol>
+          <li><a href="/en/">Home</a></li>
+          <li><span aria-current="page">Cards</span></li>
+        </ol>
+      </nav>
+      <h1>Cards</h1>
+    </header>
+
+    <!-- filters: each button opens a menu (fieldset) with the options; the JS handles opening, "Apply" and "Reset" -->
+    <form id="filters" aria-labelledby="filters-title">
+      <h2 id="filters-title">[TESTO DA INSERIRE]</h2>
+      <ul>
+        <li>
+          <button type="button" aria-expanded="false" aria-controls="filter-school">School</button>
+          <fieldset id="filter-school" hidden>
+            <legend>School</legend>
+            <ul>
+              <li><label><input type="checkbox" name="school" value="warriors"> Warriors</label></li>
+              <li><label><input type="checkbox" name="school" value="rogues"> Rogues</label></li>
+              <li><label><input type="checkbox" name="school" value="mages"> Mages</label></li>
+            </ul>
+            <div>
+              <button type="submit">[TESTO DA INSERIRE]</button>
+              <button type="reset">[TESTO DA INSERIRE]</button>
+            </div>
+          </fieldset>
+        </li>
+        <li>
+          <button type="button" aria-expanded="false" aria-controls="filter-echo">Echo</button>
+          <fieldset id="filter-echo" hidden>
+            <legend>Echo</legend>
+            <ul>
+              <li><label><input type="checkbox" name="echo" value="dominion"> Dominion</label></li>
+              <li><label><input type="checkbox" name="echo" value="knowledge"> Knowledge</label></li>
+              <li><label><input type="checkbox" name="echo" value="deception"> Deception</label></li>
+              <li><label><input type="checkbox" name="echo" value="oblivion"> Oblivion</label></li>
+            </ul>
+            <div>
+              <button type="submit">[TESTO DA INSERIRE]</button>
+              <button type="reset">[TESTO DA INSERIRE]</button>
+            </div>
+          </fieldset>
+        </li>
+        <li>
+          <button type="button" aria-expanded="false" aria-controls="filter-rarity">Rarity</button>
+          <fieldset id="filter-rarity" hidden>
+            <legend>Rarity</legend>
+            <ul>
+              <li><label><input type="checkbox" name="rarity" value="common"> Common</label></li>
+              <li><label><input type="checkbox" name="rarity" value="rare"> Rare</label></li>
+              <li><label><input type="checkbox" name="rarity" value="legendary"> Legendary</label></li>
+            </ul>
+            <div>
+              <button type="submit">[TESTO DA INSERIRE]</button>
+              <button type="reset">[TESTO DA INSERIRE]</button>
+            </div>
+          </fieldset>
+        </li>
+        <li>
+          <button type="button" aria-expanded="false" aria-controls="filter-ability">[TESTO DA INSERIRE]</button>
+          <fieldset id="filter-ability" hidden>
+            <legend>[TESTO DA INSERIRE]</legend>
+            <ul>
+              <li><label><input type="checkbox" name="ability" value="assault"> [TESTO DA INSERIRE]</label></li>
+              <li><label><input type="checkbox" name="ability" value="fury"> [TESTO DA INSERIRE]</label></li>
+              <li><label><input type="checkbox" name="ability" value="piercing"> [TESTO DA INSERIRE]</label></li>
+              <li><label><input type="checkbox" name="ability" value="berserker"> [TESTO DA INSERIRE]</label></li>
+              <li><label><input type="checkbox" name="ability" value="resistance"> [TESTO DA INSERIRE]</label></li>
+              <li><label><input type="checkbox" name="ability" value="reflect"> [TESTO DA INSERIRE]</label></li>
+              <li><label><input type="checkbox" name="ability" value="sacrifice"> [TESTO DA INSERIRE]</label></li>
+              <li><label><input type="checkbox" name="ability" value="guardian"> [TESTO DA INSERIRE]</label></li>
+              <li><label><input type="checkbox" name="ability" value="healing"> [TESTO DA INSERIRE]</label></li>
+              <li><label><input type="checkbox" name="ability" value="drain"> [TESTO DA INSERIRE]</label></li>
+              <li><label><input type="checkbox" name="ability" value="sabotage"> [TESTO DA INSERIRE]</label></li>
+              <li><label><input type="checkbox" name="ability" value="curse"> [TESTO DA INSERIRE]</label></li>
+              <li><label><input type="checkbox" name="ability" value="memory"> [TESTO DA INSERIRE]</label></li>
+              <li><label><input type="checkbox" name="ability" value="doom"> [TESTO DA INSERIRE]</label></li>
+            </ul>
+            <div>
+              <button type="submit">[TESTO DA INSERIRE]</button>
+              <button type="reset">[TESTO DA INSERIRE]</button>
+            </div>
+          </fieldset>
+        </li>
+      </ul>
+    </form>
+
+    <!-- gallery: all cards come from the catalogue (fetch), the JS fills the list with one <li><img> per card (alt = card name) -->
+    <section aria-labelledby="gallery-title">
+      <h2 id="gallery-title" class="visually-hidden">[TESTO DA INSERIRE]</h2>
+      <ul id="card-list"></ul>
+      <p id="no-results" role="status" hidden>[TESTO DA INSERIRE]</p>
+    </section>
+
+  </main>
+  <load src="_partials/footer-en.html"/>
+  <!--end of the body-->
+  <!-- link to the JavaScript file -->
+  <!-- <script src="/_js/main.js" type="module"></script> -->
+</body>
+</html>
