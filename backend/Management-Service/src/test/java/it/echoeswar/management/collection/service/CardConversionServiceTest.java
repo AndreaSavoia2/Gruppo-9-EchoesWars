@@ -25,6 +25,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.List;
 import java.util.Optional;
@@ -72,6 +73,7 @@ class CardConversionServiceTest {
                 deckCardRepository,
                 creditTransactionRepository
         );
+        ReflectionTestUtils.setField(cardConversionService, "copiesPerConversion", 10);
         user = User.builder().id(USER_ID).username("player").build();
         wallet = CreditWallet.builder().id(7L).user(user).balance(100L).build();
 

@@ -13,6 +13,7 @@ import it.echoeswar.management.common.api.ResponseApi;
 import it.echoeswar.management.security.userdetails.CustomUserDetails;
 import it.echoeswar.management.social.payload.response.FriendshipRequestResponse;
 import it.echoeswar.management.social.service.FriendshipService;
+import it.echoeswar.management.user.payload.response.UserSearchResponse;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -187,6 +188,57 @@ public class FriendshipController {
                         "No received friendship requests found."
                 )
                 : ResponseApi.buildResponse(HttpStatus.OK, friendshipRequests);
+    }
+
+    /**
+     * Returns the authenticated user's accepted friends.
+     *
+     * @param customUserDetails authenticated friendship participant
+     * @return the user's friends, possibly empty
+     */
+    @Operation(
+            summary = "List friends",
+            description = "Returns the users with whom the authenticated user has an accepted friendship, "
+                    + "ordered from most recently accepted to oldest."
+    )
+    @SecurityRequirement(name = "bearerAuth")
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Friends returned successfully",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = ResponseApi.class)
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "Bearer token is missing, invalid, expired, or revoked",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = ResponseApi.class)
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "Only users can view their friends",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = ResponseApi.class)
+                    )
+            )
+    })
+    @PreAuthorize("hasRole('USER')")
+    @GetMapping("/v1/private/friendships")
+    public ResponseEntity<?> getFriends(
+            @Parameter(hidden = true)
+            @AuthenticationPrincipal CustomUserDetails customUserDetails
+    ) {
+        List<UserSearchResponse> friends = friendshipService.getFriends(customUserDetails);
+
+        return friends.isEmpty()
+                ? ResponseApi.buildResponse(HttpStatus.OK, friends, "No friends found.")
+                : ResponseApi.buildResponse(HttpStatus.OK, friends);
     }
 
     /**

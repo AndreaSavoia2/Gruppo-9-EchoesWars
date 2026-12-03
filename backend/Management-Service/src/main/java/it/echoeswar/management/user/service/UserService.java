@@ -1,9 +1,5 @@
 package it.echoeswar.management.user.service;
 
-import it.echoeswar.management.collection.entity.UserAvatar;
-import it.echoeswar.management.collection.entity.UserAvatarId;
-import it.echoeswar.management.collection.repository.UserAvatarRepository;
-import it.echoeswar.management.common.exception.ResourceConflictException;
 import it.echoeswar.management.common.exception.ResourceNotFoundException;
 import it.echoeswar.management.common.utils.FormatterString;
 import it.echoeswar.management.credit.entity.CreditWallet;
@@ -25,15 +21,12 @@ import it.echoeswar.management.user.repository.RoleRepository;
 import it.echoeswar.management.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.List;
-import java.util.Objects;
-import java.util.UUID;
 
 /**
  * Manages account registration and authenticated user-profile operations.
@@ -43,23 +36,29 @@ import java.util.UUID;
 public class UserService {
 
     private final UserRepository userRepository;
-    private final UserAvatarRepository userAvatarRepository;
     private final RoleRepository roleRepository;
     private final PasswordPolicy passwordPolicy;
     private final PasswordEncoder passwordEncoder;
     private final CreditWalletRepository creditWalletRepository;
     private final PlayerRatingRepository playerRatingRepository;
     private final MatchmakingProperties matchmakingProperties;
+    private final EmailVerificationService emailVerificationService;
 
     /**
-     * Registers an active account with the default user role, wallet, and player rating.
+     * Registers a pending account with the default user role, wallet, and player rating.
      *
      * <p>The email is normalized before uniqueness checks and persistence, and the password is
      * validated and encoded before it is stored. The initial rating uses the configured
-     * matchmaking MMR and is persisted in the same transaction as the account and wallet.
+     * matchmaking MMR and is persisted in the same transaction as the account, wallet, and
+     * single-use verification token. The confirmation email is dispatched after commit.
      * The database constraint remains the final protection against concurrent duplicate
      * registrations; its violation is exposed as the same domain conflict returned by the
      * pre-check.</p>
+     *
+     * @param request username, email address, and plaintext password supplied at registration
+     * @return the newly created account, still awaiting email verification
+     * @throws AccountConflictException if the username or email address is already in use
+     * @throws IllegalArgumentException if the password does not satisfy the registration policy
      */
     @Transactional
     public UserResponse register(RegisterRequest request) {
@@ -82,13 +81,13 @@ public class UserService {
                 .username(request.username())
                 .email(normalizedEmail)
                 .password(passwordEncoder.encode(request.password()))
-                .accountStatus(AccountStatus.ACTIVE)
+                .accountStatus(AccountStatus.PENDING_EMAIL_VERIFICATION)
                 .passwordChangedAt(Instant.now())
                 .role(userRole)
                 .build();
         try {
             User savedUser = userRepository.saveAndFlush(user);
-            // TODO: gestire il credit wallet in un suo try/catch in modo che non generi ambiguità in casi di errore
+            // TODO: Handle wallet persistence errors separately to avoid ambiguous account conflicts.
             creditWalletRepository.saveAndFlush(CreditWallet.builder()
                     .user(savedUser)
                     .build());
@@ -97,6 +96,8 @@ public class UserService {
                     .user(savedUser)
                     .mmr(matchmakingProperties.getInitialMmr())
                     .build());
+
+            emailVerificationService.issueVerification(savedUser);
 
             return UserResponse.toUserResponse(savedUser);
         } catch (DataIntegrityViolationException exception) {
@@ -131,42 +132,4 @@ public class UserService {
                 .map(UserSearchResponse::from)
                 .toList();
     }
-
-    /**
-     * Selects an avatar already unlocked by the authenticated user.
-     *
-     * <p>Both rows are locked while the selection is changed. The ownership check gives the
-     * caller a useful validation error, while the composite foreign key on {@code users} is the
-     * final integrity guarantee at database level.</p>
-     */
-    // TODO: da rivedere metodo per lezione dell'avatar
-    @PreAuthorize("#p0 == authentication.principal.id")
-    @Transactional
-    public UserResponse selectAvatar(UUID userId, Long avatarId) {
-        Objects.requireNonNull(userId, "userId must not be null");
-        Objects.requireNonNull(avatarId, "avatarId must not be null");
-
-        if (avatarId <= 0) {
-            throw new IllegalArgumentException("avatarId must be positive");
-        }
-
-        User user = userRepository.findByIdForUpdate(userId)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "User",
-                        "id",
-                        userId
-                ));
-
-        UserAvatar userAvatar = userAvatarRepository.findByIdForUpdate(
-                        new UserAvatarId(userId, avatarId)
-                )
-                .orElseThrow(() -> new IllegalArgumentException(
-                        "Selected avatar is not unlocked by the user."
-                ));
-
-        user.setSelectedAvatar(userAvatar.getAvatar());
-
-        return UserResponse.toUserResponse(user);
-    }
-
 }

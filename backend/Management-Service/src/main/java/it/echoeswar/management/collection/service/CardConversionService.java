@@ -17,6 +17,7 @@ import it.echoeswar.management.deck.enumerated.DeckType;
 import it.echoeswar.management.deck.repository.DeckCardRepository;
 import it.echoeswar.management.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,7 +31,9 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class CardConversionService {
 
-    private static final int COPIES_PER_CONVERSION = 10;
+    @Value("${app.cards.copies-conversion}")
+    private int copiesPerConversion;
+
     private static final List<DeckStatus> ACTIVE_DECK_STATUSES = List.of(
             DeckStatus.READY,
             DeckStatus.ARCHIVED
@@ -78,27 +81,21 @@ public class CardConversionService {
                 ACTIVE_DECK_STATUSES,
                 DeckType.CUSTOM
         );
-        if (!activeDeckCards.isEmpty()) {
-            throw new ResourceConflictException(
-                    "Remove this card from every active custom deck before converting it."
-            );
-        }
+
+        if (!activeDeckCards.isEmpty())
+            throw new ResourceConflictException("Remove this card from every active custom deck before converting it.");
 
         int availableQuantity = userCard.getQuantity() - userCard.getReservedQuantity();
-        if (availableQuantity < COPIES_PER_CONVERSION) {
-            throw new ResourceConflictException(
-                    "You need at least 10 available copies of this card to convert it."
-            );
-        }
+        if (availableQuantity < copiesPerConversion)
+            throw new ResourceConflictException("You need at least 10 available copies of this card to convert it.");
 
         TierCode tierCode = userCard.getCard().getTier().getCode();
         long creditsEarned = creditsFor(tierCode);
-        int remainingQuantity = userCard.getQuantity() - COPIES_PER_CONVERSION;
-        if (remainingQuantity == 0) {
+        int remainingQuantity = userCard.getQuantity() - copiesPerConversion;
+        if (remainingQuantity == 0)
             userCardRepository.delete(userCard);
-        } else {
+        else
             userCard.setQuantity(remainingQuantity);
-        }
 
         long newBalance = Math.addExact(wallet.getBalance(), creditsEarned);
         wallet.setBalance(newBalance);
@@ -109,19 +106,19 @@ public class CardConversionService {
                         // Keep the existing persisted enum constant for compatibility with history.
                         .transactionType(TransactionType.CONVERSION_CARDs)
                         .description(
-                                "Converted " + COPIES_PER_CONVERSION + " " + tierCode
+                                "Converted " + copiesPerConversion + " " + tierCode
                                         + " copies of card " + cardId + "."
                         )
                         .build()
         );
 
-        return new CardConversionResponse(
-                cardId,
-                COPIES_PER_CONVERSION,
-                creditsEarned,
-                remainingQuantity,
-                newBalance
-        );
+        return CardConversionResponse.builder()
+                .cardId(cardId)
+                .convertedQuantity(copiesPerConversion)
+                .creditsEarned(creditsEarned)
+                .remainingQuantity(remainingQuantity)
+                .creditBalance(newBalance)
+                .build();
     }
 
     private long creditsFor(TierCode tierCode) {

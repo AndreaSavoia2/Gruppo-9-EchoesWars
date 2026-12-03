@@ -1,6 +1,5 @@
 package it.echoeswar.management.user.service;
 
-import it.echoeswar.management.collection.repository.UserAvatarRepository;
 import it.echoeswar.management.credit.repository.CreditWalletRepository;
 import it.echoeswar.management.game.config.MatchmakingProperties;
 import it.echoeswar.management.game.entity.PlayerRating;
@@ -8,8 +7,10 @@ import it.echoeswar.management.game.repository.PlayerRatingRepository;
 import it.echoeswar.management.security.auth.dto.request.RegisterRequest;
 import it.echoeswar.management.security.auth.dto.response.UserResponse;
 import it.echoeswar.management.security.auth.password.PasswordPolicy;
+import it.echoeswar.management.security.userdetails.CustomUserDetails;
 import it.echoeswar.management.user.entity.Role;
 import it.echoeswar.management.user.entity.User;
+import it.echoeswar.management.user.enumerated.AccountStatus;
 import it.echoeswar.management.user.enumerated.RoleName;
 import it.echoeswar.management.user.repository.RoleRepository;
 import it.echoeswar.management.user.repository.UserRepository;
@@ -26,6 +27,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
@@ -40,8 +42,6 @@ class UserServiceRegistrationTest {
     @Mock
     private UserRepository userRepository;
     @Mock
-    private UserAvatarRepository userAvatarRepository;
-    @Mock
     private RoleRepository roleRepository;
     @Mock
     private PasswordPolicy passwordPolicy;
@@ -51,8 +51,12 @@ class UserServiceRegistrationTest {
     private CreditWalletRepository creditWalletRepository;
     @Mock
     private PlayerRatingRepository playerRatingRepository;
+    @Mock
+    private EmailVerificationService emailVerificationService;
     @Captor
     private ArgumentCaptor<PlayerRating> playerRatingCaptor;
+    @Captor
+    private ArgumentCaptor<User> userCaptor;
 
     private UserService userService;
 
@@ -62,13 +66,13 @@ class UserServiceRegistrationTest {
         matchmakingProperties.setInitialMmr(INITIAL_MMR);
         userService = new UserService(
                 userRepository,
-                userAvatarRepository,
                 roleRepository,
                 passwordPolicy,
                 passwordEncoder,
                 creditWalletRepository,
                 playerRatingRepository,
-                matchmakingProperties
+                matchmakingProperties,
+                emailVerificationService
         );
     }
 
@@ -93,6 +97,13 @@ class UserServiceRegistrationTest {
 
         UserResponse response = userService.register(request);
 
+        verify(userRepository).saveAndFlush(userCaptor.capture());
+        User savedUser = userCaptor.getValue();
+        assertEquals(AccountStatus.PENDING_EMAIL_VERIFICATION, savedUser.getAccountStatus());
+        assertNull(savedUser.getEmailVerifiedAt());
+        assertEquals(AccountStatus.PENDING_EMAIL_VERIFICATION, response.accountStatus());
+        assertFalse(CustomUserDetails.forPasswordAuthentication(savedUser).isEnabled());
+        verify(emailVerificationService).issueVerification(savedUser);
         verify(playerRatingRepository).saveAndFlush(playerRatingCaptor.capture());
         PlayerRating playerRating = playerRatingCaptor.getValue();
         assertEquals(USER_ID, response.id());

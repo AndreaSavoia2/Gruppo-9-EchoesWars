@@ -54,12 +54,12 @@ public record PackRequest(
 
         @Schema(description = "garanted number of common cards",
                 example = "5", nullable = true)
-        @Positive
+        @PositiveOrZero
         int guaranteCommonCards,
 
         @Schema(description = "garanted number of rare cards",
                 example = "3", nullable = true)
-        @Positive
+        @PositiveOrZero
         int guaranteRareCards,
 
         @Schema(description = "number of cycle before have a legendary card in the package",
@@ -69,7 +69,7 @@ public record PackRequest(
 
         @Schema(description = "percentage of random to have a common card",
                 example = "5", nullable = true)
-        @Positive
+        @PositiveOrZero
         int  randomCommonThreshold,
 
         @Schema(description = "percentage of random to have a rare card",

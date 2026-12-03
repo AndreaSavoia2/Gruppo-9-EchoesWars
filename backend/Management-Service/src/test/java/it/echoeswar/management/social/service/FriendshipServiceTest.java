@@ -10,6 +10,7 @@ import it.echoeswar.management.social.payload.response.FriendshipRequestResponse
 import it.echoeswar.management.social.repository.FriendshipRepository;
 import it.echoeswar.management.social.repository.TradeRepository;
 import it.echoeswar.management.user.entity.User;
+import it.echoeswar.management.user.payload.response.UserSearchResponse;
 import it.echoeswar.management.user.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -19,6 +20,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.access.AccessDeniedException;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -147,6 +149,57 @@ class FriendshipServiceTest {
         );
 
         verify(tradeRepository, never()).existsByFriendship_IdAndStatus(FRIENDSHIP_ID, TradeStatus.PENDING);
+    }
+
+    @Test
+    void getFriendsMapsTheSecondParticipantWhenTheAuthenticatedUserIsCanonicalFirst() {
+        when(customUserDetails.getId()).thenReturn(FIRST_USER_ID);
+        when(friendshipRepository.findByParticipantUserIdAndStatus(
+                FIRST_USER_ID,
+                FriendshipStatus.ACCEPTED
+        )).thenReturn(List.of(friendship));
+
+        List<UserSearchResponse> friends = friendshipService.getFriends(customUserDetails);
+
+        assertEquals(List.of(new UserSearchResponse(SECOND_USER_ID, "second")), friends);
+        verify(friendshipRepository).findByParticipantUserIdAndStatus(
+                FIRST_USER_ID,
+                FriendshipStatus.ACCEPTED
+        );
+    }
+
+    @Test
+    void getFriendsMapsTheFirstParticipantWhenTheAuthenticatedUserIsCanonicalSecond() {
+        when(customUserDetails.getId()).thenReturn(SECOND_USER_ID);
+        when(friendshipRepository.findByParticipantUserIdAndStatus(
+                SECOND_USER_ID,
+                FriendshipStatus.ACCEPTED
+        )).thenReturn(List.of(friendship));
+
+        List<UserSearchResponse> friends = friendshipService.getFriends(customUserDetails);
+
+        assertEquals(List.of(new UserSearchResponse(FIRST_USER_ID, "first")), friends);
+        verify(friendshipRepository).findByParticipantUserIdAndStatus(
+                SECOND_USER_ID,
+                FriendshipStatus.ACCEPTED
+        );
+    }
+
+    @Test
+    void getFriendsReturnsAnEmptyListWhenTheAuthenticatedUserHasNoAcceptedFriendships() {
+        when(customUserDetails.getId()).thenReturn(FIRST_USER_ID);
+        when(friendshipRepository.findByParticipantUserIdAndStatus(
+                FIRST_USER_ID,
+                FriendshipStatus.ACCEPTED
+        )).thenReturn(List.of());
+
+        List<UserSearchResponse> friends = friendshipService.getFriends(customUserDetails);
+
+        assertEquals(List.of(), friends);
+        verify(friendshipRepository).findByParticipantUserIdAndStatus(
+                FIRST_USER_ID,
+                FriendshipStatus.ACCEPTED
+        );
     }
 
     private Friendship acceptedFriendship() {

@@ -8,6 +8,7 @@ import it.echoeswar.management.common.utils.BuildPageableResponse;
 import it.echoeswar.management.mission.service.MissionService;
 import it.echoeswar.management.security.userdetails.CustomUserDetails;
 import it.echoeswar.management.user.repository.UserRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -25,30 +26,12 @@ import java.util.UUID;
  * The caller must therefore supply a trusted security principal.</p>
  */
 @Service
+@RequiredArgsConstructor
 public class UserCardService {
 
     private final UserCardRepository userCardRepository;
     private final UserRepository userRepository;
     private final MissionService missionService;
-
-    @Autowired
-    public UserCardService(
-            UserCardRepository userCardRepository,
-            UserRepository userRepository,
-            MissionService missionService
-    ) {
-        this.userCardRepository = userCardRepository;
-        this.userRepository = userRepository;
-        this.missionService = missionService;
-    }
-
-    /** Backward-compatible constructor for callers that only need collection reads and writes. */
-    public UserCardService(
-            UserCardRepository userCardRepository,
-            UserRepository userRepository
-    ) {
-        this(userCardRepository, userRepository, null);
-    }
 
     /**
      * Retrieves one zero-based page of cards owned by the authenticated user.
@@ -70,6 +53,7 @@ public class UserCardService {
      * @throws org.springframework.data.core.PropertyReferenceException if {@code sortBy} cannot
      *         be resolved by Spring Data
      */
+    // TODO: Potrebbe mostrare nella collezione carte con quantità 0
     @Transactional(readOnly = true)
     public Map<String, Object> getUserCollection(CustomUserDetails customUserDetails,
                                                  int pageNumber,

@@ -11,6 +11,7 @@ import it.echoeswar.management.social.repository.FriendshipRepository;
 import it.echoeswar.management.social.repository.TradeRepository;
 import it.echoeswar.management.user.entity.User;
 import it.echoeswar.management.user.enumerated.AccountStatus;
+import it.echoeswar.management.user.payload.response.UserSearchResponse;
 import it.echoeswar.management.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -160,6 +161,28 @@ public class FriendshipService {
         return friendshipRequests
                 .stream()
                 .map(friendship -> FriendshipRequestResponse.from(friendship, recipient))
+                .toList();
+    }
+
+    /**
+     * Returns the users with whom the authenticated user has an accepted friendship.
+     *
+     * <p>The authenticated user's identifier is used only to select the counterpart in each
+     * canonical friendship pair; it is never included in the returned list.</p>
+     *
+     * @param customUserDetails details of the authenticated friendship participant
+     * @return the participant on the other side of each accepted friendship
+     */
+    @Transactional(readOnly = true)
+    public List<UserSearchResponse> getFriends(CustomUserDetails customUserDetails) {
+        UUID authenticatedUserId = customUserDetails.getId();
+
+        return friendshipRepository.findByParticipantUserIdAndStatus(
+                        authenticatedUserId,
+                        FriendshipStatus.ACCEPTED
+                )
+                .stream()
+                .map(friendship -> UserSearchResponse.from(friendOf(friendship, authenticatedUserId)))
                 .toList();
     }
 
@@ -328,5 +351,23 @@ public class FriendshipService {
             return friendship.getFirstUser();
         }
         throw new IllegalStateException("The friendship requester must be one of the participants.");
+    }
+
+    /**
+     * Returns the participant in a friendship pair other than the supplied user.
+     *
+     * @param friendship friendship relationship containing the authenticated user
+     * @param userId authenticated user's identifier
+     * @return the user's friend
+     * @throws IllegalStateException if the supplied user is not a friendship participant
+     */
+    private User friendOf(Friendship friendship, UUID userId) {
+        if (friendship.getFirstUser().getId().equals(userId)) {
+            return friendship.getSecondUser();
+        }
+        if (friendship.getSecondUser().getId().equals(userId)) {
+            return friendship.getFirstUser();
+        }
+        throw new IllegalStateException("The authenticated user must be a friendship participant.");
     }
 }
