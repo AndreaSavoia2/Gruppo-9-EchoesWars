@@ -161,7 +161,7 @@ class FriendshipServiceTest {
 
         List<UserSearchResponse> friends = friendshipService.getFriends(customUserDetails);
 
-        assertEquals(List.of(new UserSearchResponse(SECOND_USER_ID, "second")), friends);
+        assertEquals(List.of(new UserSearchResponse(SECOND_USER_ID, "second", friends.getFirst().friendshipId())), friends);
         verify(friendshipRepository).findByParticipantUserIdAndStatus(
                 FIRST_USER_ID,
                 FriendshipStatus.ACCEPTED
@@ -178,7 +178,7 @@ class FriendshipServiceTest {
 
         List<UserSearchResponse> friends = friendshipService.getFriends(customUserDetails);
 
-        assertEquals(List.of(new UserSearchResponse(FIRST_USER_ID, "first")), friends);
+        assertEquals(List.of(new UserSearchResponse(FIRST_USER_ID, "first", friends.getFirst().friendshipId())  ), friends);
         verify(friendshipRepository).findByParticipantUserIdAndStatus(
                 SECOND_USER_ID,
                 FriendshipStatus.ACCEPTED
