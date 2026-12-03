@@ -1,0 +1,243 @@
+// =============================================================
+// Pagina Echi e Scuole (/echi-e-scuole/ e /en/echoes-and-schools/)
+// Si usano gli id delle sezioni e delle schede, che esistono solo
+// in questa pagina:
+//   #echoes (#dominion, #knowledge, #deception, #oblivion)
+//   #schools (#warriors, #mages, #rogues)
+// Riquadri, titoli, indice e link utili sono in _page-sections.scss.
+// =============================================================
+
+@use "sass:color";
+@use "../../../shared/styles/colors" as c;
+@use "../../../shared/styles/spacing" as s;
+@use "../../../shared/styles/breakpoints" as bp;
+@use "../../../shared/styles/typography" as t;
+@use "page-sections";
+
+// Cerchio dell'icona (dal Figma: 128px). Le Scuole usano l'oro, gli Echi il loro colore
+$badge-size: 8rem; // 128px
+$badge-center: color.mix(c.$color-bg-decorative, c.$color-bg-primary, 60%);
+
+// Colore di ogni Eco (da _colors.scss): il nome resta sempre scritto nella scheda
+$echo-colors: (
+  dominion: c.$color-dominion,
+  knowledge: c.$color-wisdom,
+  deception: c.$color-deception,
+  oblivion: c.$color-oblivion
+);
+
+// "In battaglia": stella davanti a ogni frase (file in public/images/decorations)
+// e ornamento del titoletto (le stesse linee e gli stessi rombi dei titoli,
+// in _page-sections.scss)
+$star-size: 1.25rem; // 20px
+$icon-star: url("/images/decorations/decoration-star.webp");
+$icon-diamonds: page-sections.$icon-diamonds;
+$ornament-height: page-sections.$ornament-height;
+$ornament-line: page-sections.$ornament-line;
+
+// ---------------------------------------------------------------
+// Indice: due gruppi (Echi e Scuole), affiancati su desktop
+// ---------------------------------------------------------------
+main > nav#index {
+  // Etichetta del gruppo
+  > p {
+    margin-top: s.$space-xs;
+    color: c.$color-text-secondary;
+    font-family: t.$font-title;
+    font-size: t.$font-size-h3;
+  }
+
+  @media (min-width: bp.$bp-desktop) {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    column-gap: s.$space-lg;
+
+    // Il titolo occupa tutta la riga; sotto, etichetta (riga 2) ed elenco (riga 3)
+    > h2 {
+      grid-column: 1 / -1;
+    }
+
+    > p {
+      grid-row: 2;
+      margin-top: 0;
+    }
+
+    > ol {
+      grid-row: 3;
+    }
+
+    > #index-echoes,
+    > ol[aria-labelledby="index-echoes"] {
+      grid-column: 1;
+    }
+
+    > #index-schools,
+    > ol[aria-labelledby="index-schools"] {
+      grid-column: 2;
+    }
+  }
+}
+
+// ---------------------------------------------------------------
+// Sezione Echi: sottotitolo centrato e schede 2×2 da tablet in su
+// ---------------------------------------------------------------
+#echoes {
+  > h2 + p {
+    text-align: center;
+  }
+
+  @media (min-width: bp.$bp-tablet) {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    @include s.grid-gap;
+
+    // Titolo e testi introduttivi occupano tutta la riga
+    > :not(article) {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
+// ---------------------------------------------------------------
+// Sezione Scuole: schede su 3 colonne da desktop
+// ---------------------------------------------------------------
+#schools {
+  @media (min-width: bp.$bp-desktop) {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    @include s.grid-gap;
+
+    > h2 {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
+// ---------------------------------------------------------------
+// Scheda (Eco o Scuola): icona, titolo, testi
+// ---------------------------------------------------------------
+#echoes > article,
+#schools > article {
+  @extend %info-card;
+  @include s.stack(sm);
+  // Dal Figma: bordo di 2px sui lati e sotto, sfumatura dal trasparente all'oro chiaro.
+  // Il bordo in alto manca: lì c'è il cerchio dell'icona, che sporge a metà
+  padding-top: 0;
+  margin-top: $badge-size * 0.5;
+  border-width: 2px;
+  border-top-width: 0;
+  background-image: linear-gradient(to bottom, transparent, page-sections.$button-light);
+
+  // Icona dentro un cerchio con anello dorato, a cavallo del bordo superiore
+  > img {
+    align-self: center;
+    width: $badge-size;
+    height: auto;
+    margin-top: $badge-size * -0.5;
+    padding: s.$space-md;
+    border: 2px solid c.$color-border;
+    border-radius: s.$radius-pill;
+    background: radial-gradient(circle at 50% 40%, $badge-center, c.$color-bg-decorative);
+  }
+
+  // Titolo in Cinzel nero (come nel Figma), testo breve centrato
+  > h3 {
+    font-weight: 900;
+    text-align: center;
+  }
+}
+
+// Scuole: testi brevi, centrati sotto il titolo e bordo dorato
+#schools > article {
+  border-color: c.$color-border;
+
+  > p {
+    text-align: center;
+  }
+}
+
+// ---------------------------------------------------------------
+// Echi: colore dell'Eco su bordo e cerchio, frase breve e "In battaglia"
+// ---------------------------------------------------------------
+#echoes > article {
+  // Frase breve sotto il titolo
+  > h3 + p {
+    font-size: t.$font-size-subtitle-mobile;
+    text-align: center;
+  }
+
+  // "In battaglia": titoletto in Cinzel con una linea dorata e i rombi ai lati
+  // (stesso ornamento dei titoli h2)
+  > p:has(+ ul) {
+    @include s.inline-gap;
+    display: flex;
+    align-items: center;
+    margin-top: s.$space-xs;
+    color: c.$color-text-secondary;
+    font-family: t.$font-title;
+    font-size: t.$font-size-subtitle-mobile;
+
+    // Linea che si allunga, con i rombi dalla parte del testo
+    &::before,
+    &::after {
+      content: "";
+      flex: 1;
+      height: $ornament-height;
+      background:
+        $icon-diamonds right center / 1rem $ornament-height no-repeat,
+        $ornament-line left center / calc(100% - 1.25rem) 1px no-repeat;
+    }
+
+    // Il lato destro è lo specchio del sinistro
+    &::after {
+      transform: scaleX(-1);
+    }
+  }
+
+  // Frasi: una per riga, separate da una linea dorata sottile
+  > ul {
+    padding: 0;
+    list-style: none;
+  }
+
+  > ul > li {
+    @include s.inline-gap;
+    display: flex;
+    align-items: flex-start;
+    padding-block: s.$space-2xs;
+    border-bottom: 1px solid c.$color-border;
+
+    &:last-child {
+      border-bottom: 0;
+    }
+
+    // Stella decorativa davanti alla frase
+    &::before {
+      content: "";
+      flex-shrink: 0;
+      width: $star-size;
+      height: $star-size;
+      // allineata alla prima riga di testo (interlinea 24px)
+      margin-top: 0.125rem; // 2px
+      background: $icon-star center / contain no-repeat;
+    }
+  }
+}
+
+// Bordo e cerchio nel colore pieno dell'Eco (come nel Figma): il colore della
+// variabile al centro, un tono più scuro sul bordo per dare profondità
+@each $id, $color in $echo-colors {
+  // "#echoes >" serve per battere in specificità le regole generali delle schede
+  #echoes > ##{$id} {
+    border-color: $color;
+
+    > img {
+      background: radial-gradient(
+        circle at 50% 40%,
+        color.mix(c.$color-bg-primary, $color, 12%),
+        $color 55%,
+        color.scale($color, $lightness: -40%)
+      );
+    }
+  }
+}
