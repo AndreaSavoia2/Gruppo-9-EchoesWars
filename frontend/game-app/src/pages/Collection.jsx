@@ -97,8 +97,8 @@ export default function Collection() {
         <div className="collection__column-3">
           <CollectionTabs active="cards" />
 
-          {/* Filters. "z-30" keeps them above the dark veil when a menu is open */}
-          <div className="collection__row">
+          {/* Filters: above the dark veil only while a menu is open */}
+          <div className={`collection__row ${openFilter ? 'collection__row--open' : ''}`}>
             {FILTERS.map(({ key, label }) => (
               <Filter
                 key={key}

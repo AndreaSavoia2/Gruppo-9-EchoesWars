@@ -81,7 +81,7 @@ export default function Decks() {
           )}
 
           {!noDeck && (
-            <div className="decks__row">
+            <div className={`decks__row ${openFilter ? 'decks__row--open' : ''}`}>
               {FILTERS.map(({ key, label, title, single }) => (
                 <Filter
                   key={key}

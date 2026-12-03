@@ -4,7 +4,7 @@ import './FieldCard.scss'
 
 /**
  * Dashed space where the played card sits. The DEF is the one printed on the card frame.
- * Animations ("battle-" classes in battle.css):
+ * Animations ("battle-" classes in battle.scss):
  *   entering    → the card flies from the deck and flips (just drawn)
  *   previousDef → the DEF on the card counts down from this number to the current one
  *   destroyed   → the card just destroyed: it goes dark and flies to the discards

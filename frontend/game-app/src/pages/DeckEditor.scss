@@ -493,6 +493,34 @@
   background-color: rgba(c.$color-bg-primary, 0.6);
 }
 
+// The card + the magnifying glass on top of it
+.deck-editor__deck-card-box {
+  position: relative;
+}
+
+// Magnifying glass: right side of the picture, under the name of the card
+// (it does not cover the cost, the copies badge or the stats)
+.deck-editor__deck-card-zoom {
+  position: absolute;
+  top: 20%;
+  right: 0.25rem; // 4px
+  display: flex;
+  width: 1.75rem; // 28px
+  height: 1.75rem; // 28px
+  align-items: center;
+  justify-content: center;
+  border: 1px solid c.$color-text-primary;
+  border-radius: sp.$radius-pill;
+  background-color: rgba(c.$color-bg-primary, 0.9);
+  cursor: zoom-in;
+
+  @media (hover: hover) {
+    &:hover {
+      background-color: c.$color-bg-decorative;
+    }
+  }
+}
+
 .deck-editor__deck-card {
   display: flex;
   width: 100%;

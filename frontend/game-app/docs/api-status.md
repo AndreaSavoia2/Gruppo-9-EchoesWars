@@ -27,7 +27,7 @@ Everything below was tested against the real backend running locally (2 users, m
 | Match history | `GET /matches/completed` |
 | Profile statistics (matches, wins, cards) | counted in the app from `GET /matches/completed`, `GET /private/collections` and the starter deck |
 | Echo Trials | `GET /private/missions` (the credits are given automatically: no "claim") |
-| Challenge a friend | `GET /private/users?username=`, `POST /challenges`, `GET /challenges/{id}`, `POST /challenges/{id}/cancel` |
+| Challenge a friend | `GET /private/friendships`, `POST /challenges`, `GET /challenges/{id}`, `POST /challenges/{id}/cancel` |
 | Received challenges | `GET /challenges/received`, `POST /challenges/{id}/accept` (`{ deckId }`), `POST /challenges/{id}/reject` |
 | Collection, card detail | `GET /private/collections` (all the pages) |
 | Decks, Choose the deck | `GET /private/decks?status=READY`, `GET /private/decks/{id}` |

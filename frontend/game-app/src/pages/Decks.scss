@@ -39,10 +39,14 @@
 
 .decks__row {
   position: relative;
-  z-index: 30;
   display: flex;
   flex-wrap: wrap;
   gap: sp.$space-2xs;
+
+  // Only while a filter is open: above the dark veil (z-index 20)
+  &--open {
+    z-index: 30;
+  }
 }
 
 .decks__button {

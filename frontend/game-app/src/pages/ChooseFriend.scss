@@ -41,30 +41,10 @@
   }
 }
 
-.choose-friend__label {
-  line-height: 1.4;
-  font-weight: t.$font-weight-semibold;
-}
 
-.choose-friend__input {
-  min-height: 3rem; // 48px
-  border-radius: 14px;
-  border-style: solid;
-  border-width: 1.5px;
-  border-color: c.$color-text-primary;
-  background-color: c.$color-bg-primary;
-  padding-inline: 0.875rem; // 14px
 
-  &::placeholder {
-    color: v.$color-neutral;
-  }
-}
 
-.choose-friend__list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.625rem; // 10px
-}
+
 
 .choose-friend__button {
   width: 100%;

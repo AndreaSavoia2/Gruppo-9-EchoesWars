@@ -6,7 +6,7 @@
 .top-bar {
   position: sticky;
   top: 0;
-  z-index: 10;
+  z-index: 35; // above the page filters (30), below the windows (40)
   display: flex;
   height: 4.5rem; // 72px
   align-items: center;

@@ -28,17 +28,6 @@ export function addFriend(name) {
 }
 
 /**
- * Searches users by name (for suggestions while typing).
- * CONNECTED: GET /private/users?username=... → [{ id, username }]
- * @param {string} text
- * @returns {Promise<{ id: string, name: string }[]>}
- */
-export async function searchUsers(text) {
-  const users = await apiGet(`/private/users?username=${encodeURIComponent(text.replace(/^@/, ''))}`)
-  return (users ?? []).map((u) => ({ id: u.id, name: `@${u.username}` }))
-}
-
-/**
  * Removes a friend.
  * DELETE /private/friendships/{friendshipId} (not usable yet: see CAN_REMOVE_FRIEND)
  * @param {string|number} id - id of the friendship

@@ -4,13 +4,12 @@ import AppLayout from '../components/AppLayout'
 import PageHeader from '../components/PageHeader'
 import Notice from '../components/Notice'
 import Button, { LinkButton } from '../components/Button'
-import SelectableRow from '../components/SelectableRow'
 import Skeleton from '../components/Skeleton'
 import ErrorMessage from '../components/ErrorMessage'
 import CardPair from '../components/trades/CardPair'
 import SelectableCard from '../components/trades/SelectableCard'
 import { getCardsToAsk, getMyTradeCards, sendProposal } from '../api/trades'
-import { searchUsers } from '../api/friends'
+import FriendPicker from '../components/friends/FriendPicker'
 import { useLanguage } from '../i18n/LanguageContext'
 import { TRADE_RULES } from '../data/rules'
 import './NewProposal.scss'
@@ -156,8 +155,7 @@ function Progress({ step }) {
 }
 
 /**
- * Step 1 of the trade proposal: choose the friend.
- * The backend has no friend list yet: you search the friend by username.
+ * Step 1 of the trade proposal: choose the friend (from the list of your friends).
  *
  * @param {object} props - the component props
  * @param {object|null} props.selected
@@ -167,57 +165,9 @@ function Progress({ step }) {
  */
 function FriendStep({ selected, onChoose, onNext }) {
   const { t } = useLanguage()
-  const [text, setText] = useState('')
-  const [users, setUsers] = useState(null)
-  const [error, setError] = useState(null)
-
-  /** Searches the users whose name contains the text */
-  async function search(value) {
-    try {
-      setUsers(await searchUsers(value))
-      setError(null)
-    } catch (err) {
-      setError(err)
-    }
-  }
-
-  // [text] = again every time the text changes, but only after a short pause (400 ms)
-  useEffect(() => {
-    const value = text.trim().replace(/^@/, '')
-    if (value.length < 2) {
-      setUsers(null)
-      return
-    }
-    const timer = setTimeout(() => search(value), 400)
-    return () => clearTimeout(timer)
-  }, [text])
-
   return (
     <>
-      <label htmlFor="trade-friend" className="new-proposal__friend-step">{t('newProposal.yourFriendSUsername')}</label>
-      <input
-        id="trade-friend"
-        type="text"
-        value={text}
-        onChange={(event) => setText(event.target.value)}
-        placeholder={t('newProposal.eGKael')}
-        autoComplete="off"
-        className="new-proposal__friend-step-input"
-      />
-      {error && <ErrorMessage />}
-      {users?.length === 0 && <p>{t('newProposal.noPlayerWithThis')}</p>}
-      <ul className="new-proposal__friend-step-list">
-        {users?.map((friend) => (
-          <li key={friend.id}>
-            <SelectableRow
-              title={friend.name}
-              detail={t('newProposal.youCanTradeOnly')}
-              selected={friend.id === selected?.id}
-              onChoose={() => onChoose(friend)}
-            />
-          </li>
-        ))}
-      </ul>
+      <FriendPicker id="trade-friend" selected={selected} onChoose={onChoose} />
       <Button onClick={onNext} disabled={!selected} className="new-proposal__friend-step-button">{t('newProposal.next')}</Button>
     </>
   )

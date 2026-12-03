@@ -9,7 +9,7 @@
   position: fixed;
   inset-inline: 0;
   bottom: 0;
-  z-index: 10;
+  z-index: 35; // above the page filters (30), below the windows (40)
   border-top-style: solid;
   border-top-width: 1px;
   border-color: c.$color-bg-decorative;

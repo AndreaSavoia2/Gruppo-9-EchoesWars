@@ -7,7 +7,7 @@ import CardImage from '../components/card/CardImage'
 import { useUser } from '../context/UserContext'
 import { useLanguage } from '../i18n/LanguageContext'
 import { getReplay } from '../api/matches'
-import '../components/replay/battle.css'
+import '../components/replay/battle.scss'
 import './Replay.scss'
 
 // Style of the Pause / x2 / Skip buttons (like the Exit button)

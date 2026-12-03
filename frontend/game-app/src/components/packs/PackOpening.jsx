@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLanguage } from '../../i18n/LanguageContext'
 import CardImage from '../card/CardImage'
-import './pack-opening.css'
+import './pack-opening.scss'
 import './PackOpening.scss'
 
 // How long the opening phases last (milliseconds)
@@ -22,7 +22,7 @@ const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce
  *   3. the cards come out in a fan, face down: the back glows if it is Rare (blue) or Legendary (gold)
  *   4. one card is flipped at a time (or "Gira tutte"); the legendary one has sparkles and an announcement
  *   5. when they are all flipped: summary and "Vedi le carte"
- * The style is in pack-opening.css (plain CSS, "opening-" classes).
+ * The style is in pack-opening.scss ("opening-" classes).
  *
  * @param {object} props - the component props
  * @param {object[]} props.cardList - the cards found (rarity: "Comune" | "Rara" | "Leggendaria"; isNew: true if you did not have it)

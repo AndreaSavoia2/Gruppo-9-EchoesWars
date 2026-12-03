@@ -161,39 +161,8 @@
   }
 }
 
-.new-proposal__friend-step {
-  margin-top: sp.$space-2xs;
-  font-weight: t.$font-weight-semibold;
-}
 
-.new-proposal__friend-step-input {
-  min-height: 3rem; // 48px
-  border-radius: 14px;
-  border-style: solid;
-  border-width: 1.5px;
-  border-color: c.$color-text-primary;
-  background-color: c.$color-bg-primary;
-  padding-inline: 0.875rem; // 14px
 
-  &::placeholder {
-    color: v.$color-neutral;
-  }
-
-  @media (min-width: bp.$bp-desktop) {
-    max-width: 28rem; // 448px
-  }
-}
-
-.new-proposal__friend-step-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.625rem; // 10px
-
-  @media (min-width: bp.$bp-desktop) {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
 
 .new-proposal__friend-step-button {
   width: 100%;

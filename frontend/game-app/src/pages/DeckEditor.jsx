@@ -153,6 +153,7 @@ function Editor({ id, echoes, initialName = '', initialCards = [] }) {
   const [filters, setFilters] = useState(NO_FILTERS)
   const [filtersOpen, setFiltersOpen] = useState(false)
   const [nameOpen, setNameOpen] = useState(false)
+  const [enlarged, setEnlarged] = useState(null) // card shown big, to read its effect
   const [name, setName] = useState(initialName)
   const [saving, setSaving] = useState({ inProgress: false, error: null })
   const [deleteOpen, setDeleteOpen] = useState(false)
@@ -264,7 +265,7 @@ function Editor({ id, echoes, initialName = '', initialCards = [] }) {
                 <h2 className="deck-editor__editor-heading">{t('deckEditor.yourCollection')}</h2>
                 <p className="deck-editor__editor-caption">{t('deckEditor.only', { value: echoes.map(label).join(' + ') })}</p>
               </div>
-              <Button variant="secondary" onClick={() => setFiltersOpen(true)} className="deck-editor__editor-button-2">{t('deckEditor.filters', { value: filterCount > 0 && ` (${filterCount})` })}
+              <Button variant="secondary" onClick={() => setFiltersOpen(true)} className="deck-editor__editor-button-2">{t('deckEditor.filters', { value: filterCount > 0 ? ` (${filterCount})` : '' })}
               </Button>
             </div>
 
@@ -290,6 +291,7 @@ function Editor({ id, echoes, initialName = '', initialCards = [] }) {
                         limit={copyLimit(card)}
                         deckFull={totalCards >= DECK_RULES.cards}
                         onAdd={() => addCard(card)}
+                        onZoom={() => setEnlarged(card)}
                       />
                     </li>
                   )
@@ -359,6 +361,8 @@ function Editor({ id, echoes, initialName = '', initialCards = [] }) {
       )}
 
       {/* Give the deck a name */}
+      {enlarged && <EnlargedCard card={enlarged} onClose={() => setEnlarged(null)} />}
+
       {nameOpen && (
         <Modal title={t('deckEditor.giveTheDeckA')} onClose={closeName}>
           <p className="deck-editor__editor-text">{t('deckEditor.theDeckIsComplete', { totalCards, totalPoints, points: DECK_RULES.points, value: echoes.map(label).join(' + ') })}</p>
@@ -458,7 +462,8 @@ function Tray({ cardList, onRemove }) {
 }
 
 /**
- * A collection card: tap it to add it to the deck
+ * A collection card: tap it to add it to the deck,
+ * or tap the magnifying glass to see it big (and read its effect)
  *
  * @param {object} props - the component props
  * @param {object} props.card
@@ -466,9 +471,10 @@ function Tray({ cardList, onRemove }) {
  * @param {number} props.limit - copies you can still add
  * @param {boolean} props.deckFull
  * @param {Function} props.onAdd
+ * @param {Function} props.onZoom - opens the enlarged card
  * @returns {JSX.Element}
  */
-function DeckCard({ card, copies, limit, deckFull, onAdd }) {
+function DeckCard({ card, copies, limit, deckFull, onAdd, onZoom }) {
   const { t, label } = useLanguage()
   const soldOut = copies >= limit
   const echo = findEcho(card.echo)
@@ -476,29 +482,40 @@ function DeckCard({ card, copies, limit, deckFull, onAdd }) {
   if (copies > 0) desktopStatus = copies >= card.amount ? t('deckEditor.inDeckAll', { copies }) : t('deckEditor.inDeckOf', { copies, limit })
 
   return (
-    <button
-      type="button"
-      onClick={onAdd}
-      disabled={soldOut || deckFull}
-      aria-label={t('deckEditor.add', { name: card.name })}
-      className="deck-editor__deck-card"
-    >
-      <span className={`deck-editor__deck-card-label ${soldOut ? 'deck-editor__deck-card-label--sold-out' : ''}`}>
-        <CardImage card={card} className="deck-editor__deck-card-card-image" />
-        <span className="deck-editor__deck-card-label-2">
-          ×{card.amount}
-        </span>
-        {copies > 0 && (
-          <span className="deck-editor__deck-card-label-3">{t('deckEditor.inTheDeck', { copies })}
+    <div className="deck-editor__deck-card-box">
+      <button
+        type="button"
+        onClick={onAdd}
+        disabled={soldOut || deckFull}
+        aria-label={t('deckEditor.add', { name: card.name })}
+        className="deck-editor__deck-card"
+      >
+        <span className={`deck-editor__deck-card-label ${soldOut ? 'deck-editor__deck-card-label--sold-out' : ''}`}>
+          <CardImage card={card} className="deck-editor__deck-card-card-image" />
+          <span className="deck-editor__deck-card-label-2">
+            ×{card.amount}
           </span>
-        )}
-      </span>
-      <span className="deck-editor__deck-card-label-4">{card.name}</span>
-      <span className={`${echo?.text} deck-editor__deck-card-label-5`}>
-        {card.points === 1 ? t('deckEditor.onePoint') : t('deckEditor.points', { points: card.points })} · {label(card.echo)}
-      </span>
-      <span className="deck-editor__deck-card-label-6">{desktopStatus}</span>
-    </button>
+          {copies > 0 && (
+            <span className="deck-editor__deck-card-label-3">{t('deckEditor.inTheDeck', { copies })}
+            </span>
+          )}
+        </span>
+        <span className="deck-editor__deck-card-label-4">{card.name}</span>
+        <span className={`${echo?.text} deck-editor__deck-card-label-5`}>
+          {card.points === 1 ? t('deckEditor.onePoint') : t('deckEditor.points', { points: card.points })} · {label(card.echo)}
+        </span>
+        <span className="deck-editor__deck-card-label-6">{desktopStatus}</span>
+      </button>
+      {/* Outside the "add" button: it works also when the card cannot be added */}
+      <button
+        type="button"
+        onClick={onZoom}
+        aria-label={t('deckEditor.zoom', { name: card.name })}
+        className="deck-editor__deck-card-zoom"
+      >
+        <img src="/icons/zoom.svg" alt="" width="18" height="18" />
+      </button>
+    </div>
   )
 }
 
