@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <load
+    src="_partials/head.html"
+    title="Carte collezionabili e combattenti fantasy - Echoes' War"
+    description="Esplora le carte Echoes' War e guarda i combattenti del gioco di carte collezionabili fantasy. Scopri illustrazioni, Echi e Scuole delle carte digitali."
+    path="/carte/"
+    pathIt="/carte/"
+    pathEn="/en/cards/"
+    imageAlt="Emblema dorato con stella blu centrale e vortice di quattro colori."
+  />
+  <!-- dati strutturati: percorso di navigazione della pagina -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://echoeswar.it/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Carte",
+          "item": "https://echoeswar.it/carte/"
+        }
+      ]
+    }
+  </script>
+</head>
+<body>
+  <!-- page content -->
+  <load src="_partials/header-it.html"/>
+  <main id="content">
+
+    <!-- intestazione della pagina: breadcrumb e titolo (nessun testo introduttivo) -->
+    <header>
+      <nav aria-label="Breadcrumb">
+        <ol>
+          <li><a href="/">Home</a></li>
+          <li><span aria-current="page">Carte</span></li>
+        </ol>
+      </nav>
+      <h1>Carte</h1>
+    </header>
+
+    <!-- filtri: ogni bottone apre un menu (fieldset) con le opzioni; il JS gestisce apertura, "Applica" e "Azzera" -->
+    <form id="filters" aria-labelledby="filters-title">
+      <h2 id="filters-title">Filtra le carte</h2>
+      <ul>
+        <li>
+          <button type="button" aria-expanded="false" aria-controls="filter-school">Scuola</button>
+          <fieldset id="filter-school" hidden>
+            <legend>Scuola</legend>
+            <ul>
+              <li><label><input type="checkbox" name="school" value="warriors"> Guerrieri</label></li>
+              <li><label><input type="checkbox" name="school" value="rogues"> Furfanti</label></li>
+              <li><label><input type="checkbox" name="school" value="mages"> Maghi</label></li>
+            </ul>
+            <div>
+              <button type="submit">Applica</button>
+              <button type="reset">Azzera</button>
+            </div>
+          </fieldset>
+        </li>
+        <li>
+          <button type="button" aria-expanded="false" aria-controls="filter-echo">Eco</button>
+          <fieldset id="filter-echo" hidden>
+            <legend>Eco</legend>
+            <ul>
+              <li><label><input type="checkbox" name="echo" value="dominion"> Dominio</label></li>
+              <li><label><input type="checkbox" name="echo" value="knowledge"> Sapienza</label></li>
+              <li><label><input type="checkbox" name="echo" value="deception"> Inganno</label></li>
+              <li><label><input type="checkbox" name="echo" value="oblivion"> Oblio</label></li>
+            </ul>
+            <div>
+              <button type="submit">Applica</button>
+              <button type="reset">Azzera</button>
+            </div>
+          </fieldset>
+        </li>
+        <li>
+          <button type="button" aria-expanded="false" aria-controls="filter-rarity">Rarità</button>
+          <fieldset id="filter-rarity" hidden>
+            <legend>Rarità</legend>
+            <ul>
+              <li><label><input type="checkbox" name="rarity" value="common"> Comune</label></li>
+              <li><label><input type="checkbox" name="rarity" value="rare"> Rara</label></li>
+              <li><label><input type="checkbox" name="rarity" value="legendary"> Leggendaria</label></li>
+            </ul>
+            <div>
+              <button type="submit">Applica</button>
+              <button type="reset">Azzera</button>
+            </div>
+          </fieldset>
+        </li>
+        <li>
+          <button type="button" aria-expanded="false" aria-controls="filter-ability">Abilità</button>
+          <fieldset id="filter-ability" hidden>
+            <legend>Abilità</legend>
+            <ul>
+              <li><label><input type="checkbox" name="ability" value="assault"> Assalto</label></li>
+              <li><label><input type="checkbox" name="ability" value="fury"> Furia</label></li>
+              <li><label><input type="checkbox" name="ability" value="piercing"> Perforante</label></li>
+              <li><label><input type="checkbox" name="ability" value="berserker"> Berserker</label></li>
+              <li><label><input type="checkbox" name="ability" value="resistance"> Resistenza</label></li>
+              <li><label><input type="checkbox" name="ability" value="reflect"> Riflesso</label></li>
+              <li><label><input type="checkbox" name="ability" value="sacrifice"> Sacrificio</label></li>
+              <li><label><input type="checkbox" name="ability" value="guardian"> Guardiano</label></li>
+              <li><label><input type="checkbox" name="ability" value="healing"> Guarigione</label></li>
+              <li><label><input type="checkbox" name="ability" value="drain"> Drenaggio</label></li>
+              <li><label><input type="checkbox" name="ability" value="sabotage"> Sabotaggio</label></li>
+              <li><label><input type="checkbox" name="ability" value="curse"> Maledizione</label></li>
+              <li><label><input type="checkbox" name="ability" value="memory"> Memoria</label></li>
+              <li><label><input type="checkbox" name="ability" value="doom"> Condanna</label></li>
+            </ul>
+            <div>
+              <button type="submit">Applica</button>
+              <button type="reset">Azzera</button>
+            </div>
+          </fieldset>
+        </li>
+      </ul>
+    </form>
+
+    <!-- galleria: le carte arrivano tutte dal catalogo (fetch), il JS riempie la lista con un <li><img> per carta (alt = nome della carta) -->
+    <section aria-labelledby="gallery-title">
+      <h2 id="gallery-title" class="visually-hidden">Galleria delle Carte</h2>
+      <ul id="card-list"></ul>
+      <p id="no-results" role="status" hidden>[TESTO DA INSERIRE]</p>
+    </section>
+
+  </main>
+  <load src="_partials/footer-it.html"/>
+  <!--end of the body-->
+  <!-- link to the JavaScript file -->
+  <!-- <script src="/_js/main.js" type="module"></script> -->
+</body>
+</html>
