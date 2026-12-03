@@ -182,7 +182,7 @@ public class FriendshipService {
                         FriendshipStatus.ACCEPTED
                 )
                 .stream()
-                .map(friendship -> UserSearchResponse.from(friendOf(friendship, authenticatedUserId)))
+                .map(friendship -> UserSearchResponse.from(friendOf(friendship, authenticatedUserId), friendship.getId()))
                 .toList();
     }
 

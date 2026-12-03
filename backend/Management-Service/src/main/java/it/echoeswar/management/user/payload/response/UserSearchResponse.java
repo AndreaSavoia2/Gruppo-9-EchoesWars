@@ -1,5 +1,6 @@
 package it.echoeswar.management.user.payload.response;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import io.swagger.v3.oas.annotations.media.Schema;
 import it.echoeswar.management.user.entity.User;
 
@@ -29,10 +30,17 @@ public record UserSearchResponse(
                 accessMode = Schema.AccessMode.READ_ONLY,
                 requiredMode = Schema.RequiredMode.REQUIRED
         )
-        String username
+        String username,
+
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        Long friendshipId
 ) {
 
         public static UserSearchResponse from(User user) {
-                return new UserSearchResponse(user.getId(), user.getUsername());
+                return new UserSearchResponse(user.getId(), user.getUsername(), null);
+        }
+
+        public static UserSearchResponse from(User user, Long friendshipId) {
+                return new UserSearchResponse(user.getId(), user.getUsername(),friendshipId);
         }
 }
