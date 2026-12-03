@@ -1,7 +1,6 @@
 package it.echoeswar.management.user.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import it.echoeswar.management.catalog.entity.Avatar;
 import it.echoeswar.management.common.persistence.AuditableEntity;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -71,10 +70,6 @@ public class User extends AuditableEntity {
      */
     @Column(name = "last_trade_completed_at")
     private Instant lastTradeCompletedAt;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "selected_avatar_id")
-    private Avatar selectedAvatar;
 
     @JoinColumn(name = "role_id", nullable = false)
     @ManyToOne(fetch = FetchType.LAZY, optional = false)

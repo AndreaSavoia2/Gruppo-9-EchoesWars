@@ -116,7 +116,7 @@ public class BackofficeService {
                 .defense(request.defense())
                 .playCost(request.playCost())
                 .maxCopyDeck(request.maxCopyDeck())
-                .imageUrl(FormatterString.normalizeLowerCase(request.artUrl()))
+                .imageUrl(request.artUrl())
                 .faction(faction)
                 .school(school)
                 .tier(tier)

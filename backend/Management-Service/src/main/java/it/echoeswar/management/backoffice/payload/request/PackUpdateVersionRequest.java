@@ -4,6 +4,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.PositiveOrZero;
 
 public record PackUpdateVersionRequest(
         @Schema(description = "unique package id",
@@ -18,12 +19,12 @@ public record PackUpdateVersionRequest(
 
         @Schema(description = "garanted number of common cards",
                 example = "5", nullable = true)
-        @Positive
+        @PositiveOrZero
         int guaranteCommonCards,
 
         @Schema(description = "garanted number of rare cards",
                 example = "3", nullable = true)
-        @Positive
+        @PositiveOrZero
         int guaranteRareCards,
 
         @Schema(description = "number of cycle before have a legendary card in the package",
@@ -33,7 +34,7 @@ public record PackUpdateVersionRequest(
 
         @Schema(description = "percentage of random to have a common card",
                 example = "5", nullable = true)
-        @Positive
+        @PositiveOrZero
         int  randomCommonThreshold,
 
         @Schema(description = "percentage of random to have a rare card",

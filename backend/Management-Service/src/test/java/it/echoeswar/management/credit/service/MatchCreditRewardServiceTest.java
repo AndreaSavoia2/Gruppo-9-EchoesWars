@@ -17,6 +17,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.List;
 import java.util.Optional;
@@ -53,6 +54,9 @@ class MatchCreditRewardServiceTest {
                 creditWalletRepository,
                 creditTransactionRepository
         );
+        ReflectionTestUtils.setField(matchCreditRewardService, "winReward", 10L);
+        ReflectionTestUtils.setField(matchCreditRewardService, "drawReward", 5L);
+        ReflectionTestUtils.setField(matchCreditRewardService, "lossReward", 2L);
 
         User playerOne = User.builder().id(PLAYER_ONE_ID).username("player-one").build();
         User playerTwo = User.builder().id(PLAYER_TWO_ID).username("player-two").build();

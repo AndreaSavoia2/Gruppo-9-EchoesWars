@@ -18,7 +18,7 @@ import java.util.List;
 public class CorsConfig {
 
     private static final List<String> ALLOWED_METHODS = List.of(
-            "GET", "POST"
+            "GET", "POST", "PUT"
     );
 
     private static final List<String> ALLOWED_HEADERS = List.of(

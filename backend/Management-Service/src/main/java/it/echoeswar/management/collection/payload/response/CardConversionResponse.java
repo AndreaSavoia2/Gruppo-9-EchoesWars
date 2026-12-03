@@ -1,6 +1,7 @@
 package it.echoeswar.management.collection.payload.response;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Builder;
 
 /**
  * Outcome of converting one fixed batch of duplicate card copies into credits.
@@ -9,6 +10,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
         name = "CardConversionResponse",
         description = "Result of converting ten identical duplicate cards into credits."
 )
+@Builder
 public record CardConversionResponse(
 
         @Schema(description = "Identifier of the converted card.", example = "42")

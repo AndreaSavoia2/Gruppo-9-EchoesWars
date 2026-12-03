@@ -105,4 +105,30 @@ public interface FriendshipRepository extends JpaRepository<Friendship, Long> {
             @Param("recipientUserId") UUID recipientUserId,
             @Param("status") FriendshipStatus status
     );
+
+    /**
+     * Finds accepted friendships involving a user, regardless of the user's position in the
+     * canonical friendship pair. Both participants are fetched so callers can safely expose the
+     * other user while Open Session in View is disabled.
+     *
+     * @param userId identifier of the friendship participant
+     * @param status status required for the returned relationships
+     * @return accepted friendships ordered from most recently accepted to oldest
+     */
+    @Query("""
+            select friendship
+            from Friendship friendship
+            join fetch friendship.firstUser firstUser
+            join fetch friendship.secondUser secondUser
+            where friendship.status = :status
+              and (
+                  firstUser.id = :userId
+                  or secondUser.id = :userId
+              )
+            order by friendship.acceptedAt desc, friendship.id desc
+            """)
+    List<Friendship> findByParticipantUserIdAndStatus(
+            @Param("userId") UUID userId,
+            @Param("status") FriendshipStatus status
+    );
 }

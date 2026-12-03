@@ -3,16 +3,20 @@ package it.echoeswar.management.security.auth.controller;
 import it.echoeswar.management.common.api.ResponseApi;
 import it.echoeswar.management.security.auth.dto.request.LoginRequest;
 import it.echoeswar.management.security.auth.dto.request.RegisterRequest;
+import it.echoeswar.management.security.auth.dto.request.ResendVerificationRequest;
 import it.echoeswar.management.security.auth.dto.request.ChangePasswordRequest;
-import it.echoeswar.management.security.auth.dto.request.SelectAvatarRequest;
+import it.echoeswar.management.security.auth.dto.request.ConfirmPasswordResetRequest;
+import it.echoeswar.management.security.auth.dto.request.PasswordResetEmailRequest;
 import it.echoeswar.management.security.auth.dto.response.AccessTokenResponse;
 import it.echoeswar.management.security.auth.dto.response.UserResponse;
 import it.echoeswar.management.security.auth.service.AuthenticationResult;
 import it.echoeswar.management.security.auth.service.AuthenticationService;
+import it.echoeswar.management.security.auth.password.service.PasswordResetService;
 import it.echoeswar.management.security.session.cookie.RefreshTokenCookieFactory;
 import it.echoeswar.management.security.session.dto.response.ActiveSessionResponse;
 import it.echoeswar.management.security.session.service.AuthenticationSessionService;
 import it.echoeswar.management.user.service.UserService;
+import it.echoeswar.management.user.service.EmailVerificationService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Parameters;
@@ -52,7 +56,9 @@ import java.util.List;
 public class AuthenticationController {
 
     private final UserService userService;
+    private final EmailVerificationService emailVerificationService;
     private final AuthenticationService authenticationService;
+    private final PasswordResetService passwordResetService;
     private final RefreshTokenCookieFactory refreshTokenCookieFactory;
     private final AuthenticationSessionService authenticationSessionService;
 
@@ -105,12 +111,12 @@ public class AuthenticationController {
 
     @Operation(
             summary = "Register a user",
-            description = "Creates an active user account after validating the submitted credentials."
+            description = "Creates a pending account and emails a verification link. The user can sign in only after confirmation."
     )
     @ApiResponses({
             @ApiResponse(
                     responseCode = "201",
-                    description = "User registered successfully",
+                    description = "Pending account created; verification email queued",
                     content = @Content(
                             mediaType = "application/json",
                             schema = @Schema(implementation = ResponseApi.class)
@@ -142,8 +148,112 @@ public class AuthenticationController {
         return ResponseApi.buildResponse(
                 HttpStatus.CREATED,
                 userResponse,
-                "User registered successfully."
+                "User registered. Check your email to activate the account."
         );
+    }
+
+    /**
+     * Activates a pending account by consuming its email verification token.
+     *
+     * @param token raw token from the email link
+     * @return a success response after the account becomes active
+     */
+    @Operation(
+            summary = "Verify an email address",
+            description = "Consumes the single-use link sent after registration and activates the account."
+    )
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Email verified; account activated"),
+            @ApiResponse(responseCode = "400", description = "Verification link is invalid or expired")
+    })
+    @GetMapping("/verify-email")
+    public ResponseEntity<ResponseApi<Void>> verifyEmail(@RequestParam String token) {
+        emailVerificationService.confirm(token);
+        return ResponseApi.buildResponse(
+                HttpStatus.OK,
+                null,
+                "Email verified. You can now sign in."
+        );
+    }
+
+    /**
+     * Requests a replacement link for a pending account, subject to the resend cooldown.
+     *
+     * <p>The response is identical for unknown, active, and pending email addresses.</p>
+     *
+     * @param request validated email address
+     * @return a generic acceptance response
+     */
+    @Operation(
+            summary = "Resend an email verification link",
+            description = "Queues a new link for a pending account, subject to a short cooldown. The response is the same for every email address."
+    )
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Request accepted"),
+            @ApiResponse(responseCode = "400", description = "Invalid email address")
+    })
+    @PostMapping("/resend-verification")
+    public ResponseEntity<ResponseApi<Void>> resendVerification(
+            @Valid @RequestBody ResendVerificationRequest request
+    ) {
+        emailVerificationService.resend(request.email());
+        return ResponseApi.buildResponse(
+                HttpStatus.OK,
+                null,
+                "If the account is awaiting verification, an email will be sent."
+        );
+    }
+
+    /**
+     * Accepts an email address without disclosing whether an eligible account exists.
+     *
+     * @param request validated account email address
+     * @return the same acceptance response for every address
+     */
+    @Operation(
+            summary = "Request a password reset email",
+            description = "Sends a reset link to an eligible account after a short cooldown. The response never reveals account existence."
+    )
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Request accepted"),
+            @ApiResponse(responseCode = "400", description = "Invalid email address")
+    })
+    @PostMapping("/password-reset/request")
+    public ResponseEntity<ResponseApi<Void>> requestPasswordReset(
+            @Valid @RequestBody PasswordResetEmailRequest request
+    ) {
+        passwordResetService.requestReset(request.email());
+        return ResponseApi.buildResponse(
+                HttpStatus.OK,
+                null,
+                "If the account is eligible, a password reset email will be sent."
+        );
+    }
+
+    /**
+     * Changes the password using a single-use token and clears this browser's refresh cookie.
+     *
+     * @param request token and replacement password submitted by the frontend form
+     * @return a success response with a refresh-cookie deletion header
+     */
+    @Operation(
+            summary = "Confirm a password reset",
+            description = "Consumes the email token, changes the password, and revokes every existing login session."
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Password reset; sign-in required",
+                    headers = @Header(name = "Set-Cookie", description = "Deletion refresh-token cookie")
+            ),
+            @ApiResponse(responseCode = "400", description = "Invalid or expired link, or invalid new password")
+    })
+    @PostMapping("/password-reset/confirm")
+    public ResponseEntity<ResponseApi<Void>> confirmPasswordReset(
+            @Valid @RequestBody ConfirmPasswordResetRequest request
+    ) {
+        passwordResetService.confirmReset(request.token(), request.newPassword());
+        return buildLogoutResponse("Password reset successfully. Please sign in again.");
     }
 
     @Operation(
@@ -480,71 +590,6 @@ public class AuthenticationController {
                 HttpStatus.OK,
                 userResponse,
                 "Current user retrieved successfully."
-        );
-    }
-
-    @Operation(
-            summary = "Select an unlocked avatar",
-            description = "Sets the authenticated user's selected avatar. The avatar must already be unlocked by that user."
-    )
-    @SecurityRequirement(name = "bearerAuth")
-    @ApiResponses({
-            @ApiResponse(
-                    responseCode = "200",
-                    description = "Selected avatar updated successfully",
-                    content = @Content(
-                            mediaType = "application/json",
-                            schema = @Schema(implementation = ResponseApi.class)
-                    )
-            ),
-            @ApiResponse(
-                    responseCode = "400",
-                    description = "Avatar ID is invalid or the avatar is not unlocked by the user",
-                    content = @Content(
-                            mediaType = "application/json",
-                            schema = @Schema(implementation = ResponseApi.class)
-                    )
-            ),
-            @ApiResponse(
-                    responseCode = "401",
-                    description = "Bearer token is missing, invalid, expired, or revoked",
-                    content = @Content(
-                            mediaType = "application/json",
-                            schema = @Schema(implementation = ResponseApi.class)
-                    )
-            ),
-            @ApiResponse(
-                    responseCode = "403",
-                    description = "Authenticated user is not allowed to update the selected avatar",
-                    content = @Content(
-                            mediaType = "application/json",
-                            schema = @Schema(implementation = ResponseApi.class)
-                    )
-            ),
-            @ApiResponse(
-                    responseCode = "404",
-                    description = "Authenticated user no longer exists",
-                    content = @Content(
-                            mediaType = "application/json",
-                            schema = @Schema(implementation = ResponseApi.class)
-                    )
-            )
-    })
-    @PutMapping("/me/selected-avatar")
-    public ResponseEntity<ResponseApi<UserResponse>> selectAvatar(
-            @Parameter(hidden = true)
-            @AuthenticationPrincipal CustomUserDetails user,
-            @Valid @RequestBody SelectAvatarRequest request
-    ) {
-        UserResponse userResponse = userService.selectAvatar(
-                user.getId(),
-                request.avatarId()
-        );
-
-        return ResponseApi.buildResponse(
-                HttpStatus.OK,
-                userResponse,
-                "Selected avatar updated successfully."
         );
     }
 

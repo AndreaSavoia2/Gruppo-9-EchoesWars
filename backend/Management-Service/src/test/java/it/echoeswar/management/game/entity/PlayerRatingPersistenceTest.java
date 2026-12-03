@@ -1,6 +1,5 @@
 package it.echoeswar.management.game.entity;
 
-import it.echoeswar.management.catalog.entity.Avatar;
 import it.echoeswar.management.user.entity.Role;
 import it.echoeswar.management.user.entity.User;
 import it.echoeswar.management.user.enumerated.RoleName;
@@ -30,7 +29,6 @@ class PlayerRatingPersistenceTest {
                 .build();
         try {
             EntityManagerFactory factory = new MetadataSources(registry)
-                    .addAnnotatedClass(Avatar.class)
                     .addAnnotatedClass(Role.class)
                     .addAnnotatedClass(User.class)
                     .addAnnotatedClass(PlayerRating.class)

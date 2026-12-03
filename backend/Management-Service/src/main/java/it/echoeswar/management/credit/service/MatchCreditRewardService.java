@@ -11,6 +11,7 @@ import it.echoeswar.management.game.entity.Match;
 import it.echoeswar.management.game.enumerated.MatchResult;
 import it.echoeswar.management.game.enumerated.MatchStatus;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,9 +30,12 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class MatchCreditRewardService {
 
-    private static final long WIN_REWARD = 10L;
-    private static final long DRAW_REWARD = 5L;
-    private static final long LOSS_REWARD = 2L;
+    @Value("${app.match.rewards.win}")
+    private long winReward;
+    @Value("${app.match.rewards.draw}")
+    private long drawReward;
+    @Value("${app.match.rewards.loss}")
+    private long lossReward;
 
     private final CreditWalletRepository creditWalletRepository;
     private final CreditTransactionRepository creditTransactionRepository;
@@ -115,9 +119,9 @@ public class MatchCreditRewardService {
 
     private MatchRewards rewardsFor(MatchResult result) {
         return switch (result) {
-            case PLAYER_ONE_WIN -> new MatchRewards(WIN_REWARD, LOSS_REWARD);
-            case PLAYER_TWO_WIN -> new MatchRewards(LOSS_REWARD, WIN_REWARD);
-            case DRAW -> new MatchRewards(DRAW_REWARD, DRAW_REWARD);
+            case PLAYER_ONE_WIN -> new MatchRewards(winReward, lossReward);
+            case PLAYER_TWO_WIN -> new MatchRewards(lossReward, winReward);
+            case DRAW -> new MatchRewards(drawReward, drawReward);
         };
     }
 

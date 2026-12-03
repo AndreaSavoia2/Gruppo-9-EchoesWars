@@ -16,6 +16,7 @@ import it.echoeswar.management.common.api.ResponseApi;
 import it.echoeswar.management.security.userdetails.CustomUserDetails;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -202,7 +203,7 @@ public class CollectionController {
                     example = "42",
                     required = true
             )
-            @PathVariable @Positive Long cardId
+            @PathVariable @Positive @NotNull Long cardId
     ) {
         CardConversionResponse conversion = cardConversionService.convertDuplicates(
                 customUserDetails.getId(),
