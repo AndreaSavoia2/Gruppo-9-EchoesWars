@@ -1,0 +1,252 @@
+// =============================================================
+// Pagina Chi siamo (/chi-siamo/ e /en/about-us/)
+// Si usano gli id delle sezioni, che esistono solo in questa pagina:
+//   #game, #team (con tre gruppi dentro), #contacts
+// Riquadri, titoli con ornamento e intestazione sono in _page-sections.scss.
+// =============================================================
+
+@use "../../../shared/styles/colors" as c;
+@use "../../../shared/styles/spacing" as s;
+@use "../../../shared/styles/breakpoints" as bp;
+@use "../../../shared/styles/typography" as t;
+@use "page-layout" as l;
+@use "page-sections";
+
+// Foto dei membri (dal Figma: cerchio da 112px con anello dorato)
+$photo-size: 7rem; // 112px
+
+// ---------------------------------------------------------------
+// Introduzione nell'intestazione: i due paragrafi stanno in un riquadro come
+// gli altri capitoli (solo in questa pagina, riconosciuta dal #team; le altre
+// intestazioni restano com'erano)
+// ---------------------------------------------------------------
+main:has(> #team) > header > div {
+  @include s.card-padding;
+  @include s.stack(sm);
+  @include page-sections.panel;
+  text-align: center;
+
+  // Titolo "Nexus9": come i titoli dei capitoli (marrone, con l'ornamento sotto)
+  > h2 {
+    color: c.$color-text-secondary;
+
+    &::after {
+      content: "";
+      display: block;
+      width: page-sections.$ornament-width;
+      height: page-sections.$ornament-height;
+      margin: s.$space-xs auto 0;
+      background:
+        page-sections.$icon-diamonds center / 1rem page-sections.$ornament-height no-repeat,
+        page-sections.$ornament-line left center / calc(50% - 1.25rem) 1px no-repeat,
+        page-sections.$ornament-line right center / calc(50% - 1.25rem) 1px no-repeat;
+    }
+  }
+
+  // Testo in un blocco di righe non troppo lunghe, centrato nel riquadro
+  > p {
+    width: 100%;
+    max-width: l.$text-width;
+    margin-inline: auto;
+  }
+}
+
+// ---------------------------------------------------------------
+// Il nostro gioco: il ventaglio di carte non c'è ancora (punto aperto),
+// finché l'<img> è vuoto non deve occupare spazio
+// ---------------------------------------------------------------
+#game > img:not([src]) {
+  display: none;
+}
+
+// Pulsante "Gioca ora" in fondo al riquadro: link con lo stesso stile dei
+// "Link utili", centrato
+#game > p:last-child {
+  text-align: center;
+
+  > a {
+    @include page-sections.gold-button;
+  }
+}
+
+// Decorazioni fantasy (file in public/images/decorations): una stella sopra
+// il titolo e due spirali ad acquerello, rossa e blu, dietro agli angoli del
+// riquadro. Le spirali stanno sotto al testo e sono molto chiare, quindi il
+// contrasto del testo non cambia.
+$game-star: url("/images/decorations/decoration-star.webp");
+$game-swirl-size: 9rem; // 144px
+$game-swirl-opacity: 0.35;
+
+#game {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+
+  // Stella centrata sopra il titolo
+  > h2::before {
+    content: "";
+    display: block;
+    width: s.$space-xl; // 48px
+    height: s.$space-xl;
+    margin: 0 auto s.$space-2xs;
+    background: $game-star center / contain no-repeat;
+  }
+
+  // Spirali: rossa in basso a sinistra, blu in alto a destra
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    width: $game-swirl-size;
+    aspect-ratio: 1;
+    background: center / contain no-repeat;
+    opacity: $game-swirl-opacity;
+
+    @media (min-width: bp.$bp-desktop) {
+      width: $game-swirl-size * 1.75;
+    }
+  }
+
+  &::before {
+    bottom: -2rem;
+    left: -2rem;
+    background-image: url("/images/decorations/decoration-red-mobile.webp");
+
+    @media (min-width: bp.$bp-desktop) {
+      background-image: url("/images/decorations/decoration-red-desktop.webp");
+    }
+  }
+
+  &::after {
+    top: -2rem;
+    right: -2rem;
+    background-image: url("/images/decorations/decoration-blue-mobile.webp");
+
+    @media (min-width: bp.$bp-desktop) {
+      background-image: url("/images/decorations/decoration-blue-desktop.webp");
+    }
+  }
+}
+
+// ---------------------------------------------------------------
+// Il team: tre gruppi, ognuno con il suo titolo e tre persone
+// ---------------------------------------------------------------
+#team > section {
+  @include s.stack(sm);
+
+  // Titolo del gruppo in Cinzel marrone, centrato, con una linea dorata
+  // a sinistra e una a destra
+  > h3 {
+    display: flex;
+    align-items: center;
+    gap: s.$space-sm;
+    color: c.$color-text-secondary;
+    text-align: center;
+
+    &::before,
+    &::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background-color: c.$color-border;
+    }
+  }
+
+  // Griglia su 4 colonne: ogni scheda ne occupa 2, così la terza persona
+  // sta al centro della riga sotto. Da tablet 3 colonne, una riga per gruppo.
+  > ul {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    @include s.grid-gap;
+    padding: 0;
+    list-style: none;
+
+    @media (min-width: bp.$bp-tablet) {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  > ul > li {
+    grid-column: span 2;
+
+    @media (min-width: bp.$bp-tablet) {
+      grid-column: auto;
+    }
+
+    &:nth-child(3):last-child {
+      grid-column: 2 / span 2;
+
+      @media (min-width: bp.$bp-tablet) {
+        grid-column: auto;
+      }
+    }
+  }
+}
+
+// Membro: foto circolare e nome, senza riquadro (il ruolo è nel titolo del gruppo)
+#team li {
+  @include s.stack(sm);
+  align-items: center;
+  text-align: center;
+
+  > img {
+    // Mai più larga della colonna: su schermi piccoli si rimpicciolisce
+    width: 100%;
+    max-width: $photo-size;
+    height: auto;
+    aspect-ratio: 1;
+    border: 2px solid c.$color-border;
+    border-radius: s.$radius-pill;
+    background-color: c.$color-bg-decorative;
+    object-fit: cover;
+  }
+
+  > p {
+    font-weight: t.$font-weight-semibold;
+  }
+}
+
+// ---------------------------------------------------------------
+// Contatti: etichetta in grassetto, indirizzo in marrone sottolineato
+// ---------------------------------------------------------------
+#contacts > dl {
+  width: 100%;
+  max-width: l.$text-width;
+  margin-inline: auto;
+
+  // Da desktop le due coppie stanno una accanto all'altra: due colonne, con
+  // etichetta sopra e indirizzo sotto (le celle si riempiono per colonna)
+  @media (min-width: bp.$bp-desktop) {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: auto auto;
+    grid-auto-flow: column;
+    column-gap: s.$space-lg;
+  }
+
+  dt {
+    font-weight: t.$font-weight-semibold;
+
+    // Spazio tra una coppia e l'altra (su mobile sono una sotto l'altra)
+    &:not(:first-child) {
+      margin-top: s.$space-sm;
+
+      @media (min-width: bp.$bp-desktop) {
+        margin-top: 0;
+      }
+    }
+  }
+
+  dd a {
+    color: c.$color-text-secondary;
+    font-weight: t.$font-weight-semibold;
+    text-decoration: underline;
+    // Area cliccabile di almeno 44px
+    @include s.touch-target;
+    display: inline-flex;
+    align-items: center;
+    // overflow-wrap per gli indirizzi lunghi su schermi stretti
+    overflow-wrap: anywhere;
+  }
+}
