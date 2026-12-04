@@ -9,6 +9,7 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import it.echoeswar.management.backoffice.payload.request.CardRequest;
 import it.echoeswar.management.backoffice.payload.request.PackUpdateVersionRequest;
+import it.echoeswar.management.backoffice.payload.response.EffectResponse;
 import it.echoeswar.management.backoffice.payload.response.FactionResponse;
 import it.echoeswar.management.backoffice.payload.response.SchoolResponse;
 import it.echoeswar.management.backoffice.payload.response.TierResponse;
@@ -189,6 +190,30 @@ public class BackofficeController {
     public ResponseEntity<?> getAllTiers(){
         List<TierResponse> tiers = backofficeService.getAllTiers();
         return ResponseApi.buildResponse(HttpStatus.OK, tiers, "Tiers retrieved successfully");
+    }
+
+    @Operation(
+            summary = "Get all effects",
+            description = "Returns the full list of effects. Restricted to authorized users."
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Effects retrieved successfully",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = ResponseApi.class)
+                    )
+            ),
+            @ApiResponse(responseCode = "401", description = "Authentication required", content = @Content),
+            @ApiResponse(responseCode = "403", description = "Not authorized to view effects", content = @Content)
+    })
+    @SecurityRequirement(name = "bearerAuth")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @GetMapping("v1/private/effects")
+    public ResponseEntity<?> getAllEffects(){
+        List<EffectResponse> effects = backofficeService.getAllEffects();
+        return ResponseApi.buildResponse(HttpStatus.OK, effects, "Effects retrieved successfully");
     }
 
     @Operation(

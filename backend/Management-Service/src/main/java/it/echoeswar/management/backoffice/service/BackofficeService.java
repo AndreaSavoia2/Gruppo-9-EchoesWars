@@ -3,19 +3,14 @@ package it.echoeswar.management.backoffice.service;
 import it.echoeswar.management.backoffice.payload.request.CardRequest;
 import it.echoeswar.management.backoffice.payload.request.PackRequest;
 import it.echoeswar.management.backoffice.payload.request.PackUpdateVersionRequest;
+import it.echoeswar.management.backoffice.payload.response.EffectResponse;
 import it.echoeswar.management.backoffice.payload.response.FactionResponse;
 import it.echoeswar.management.backoffice.payload.response.PackResponse;
 import it.echoeswar.management.backoffice.payload.response.SchoolResponse;
 import it.echoeswar.management.backoffice.payload.response.TierResponse;
-import it.echoeswar.management.catalog.entity.Card;
-import it.echoeswar.management.catalog.entity.Faction;
-import it.echoeswar.management.catalog.entity.School;
-import it.echoeswar.management.catalog.entity.Tier;
+import it.echoeswar.management.catalog.entity.*;
 import it.echoeswar.management.catalog.payload.response.CardResponse;
-import it.echoeswar.management.catalog.repository.CardRepository;
-import it.echoeswar.management.catalog.repository.FactionRepository;
-import it.echoeswar.management.catalog.repository.SchoolRepository;
-import it.echoeswar.management.catalog.repository.TierRepository;
+import it.echoeswar.management.catalog.repository.*;
 import it.echoeswar.management.common.exception.ResourceConflictException;
 import it.echoeswar.management.common.exception.ResourceNotFoundException;
 import it.echoeswar.management.common.utils.FormatterString;
@@ -45,6 +40,8 @@ public class BackofficeService {
 
     /** Repository used to persist and query cards. */
     private final CardRepository cardRepository;
+
+    private final EffectRepository effectRepository;
 
     /** Repository used to look up the factions a card can belong to. */
     private final FactionRepository factionRepository;
@@ -105,6 +102,8 @@ public class BackofficeService {
                 .orElseThrow(() -> new ResourceNotFoundException("School", "id", request.schoolId()));
         Tier tier = tierRepository.findById(request.tierId())
                 .orElseThrow(() -> new ResourceNotFoundException("Tier", "id", request.tierId()));
+        Effect effect = effectRepository.findById(request.effectId())
+                .orElseThrow(() -> new ResourceNotFoundException("Tier", "id", request.effectId()));
 
         Card card = Card.builder()
                 .code(generateCardCode(faction))
@@ -114,9 +113,9 @@ public class BackofficeService {
                 .descriptionEn(FormatterString.normalizeLowerCase(request.descriptionEn()))
                 .attack(request.attack())
                 .defense(request.defense())
+                .effect(effect)
                 .playCost(request.playCost())
                 .maxCopyDeck(request.maxCopyDeck())
-                .imageUrl(request.artUrl())
                 .faction(faction)
                 .school(school)
                 .tier(tier)
@@ -231,6 +230,18 @@ public class BackofficeService {
     public List<TierResponse> getAllTiers() {
         return tierRepository.findAll().stream()
                 .map(TierResponse::from)
+                .toList();
+    }
+
+    /**
+     * Retrieves all effects.
+     *
+     * @return the list of all effects as {@link EffectResponse} objects, or an empty list if none exist
+     */
+    @Transactional(readOnly = true)
+    public List<EffectResponse> getAllEffects() {
+        return effectRepository.findAll().stream()
+                .map(EffectResponse::from)
                 .toList();
     }
 

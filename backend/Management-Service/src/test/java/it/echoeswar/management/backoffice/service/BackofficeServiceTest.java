@@ -1,11 +1,15 @@
 package it.echoeswar.management.backoffice.service;
 
+import it.echoeswar.management.backoffice.payload.response.EffectResponse;
 import it.echoeswar.management.catalog.entity.Card;
+import it.echoeswar.management.catalog.entity.Effect;
 import it.echoeswar.management.catalog.entity.Faction;
 import it.echoeswar.management.catalog.entity.School;
 import it.echoeswar.management.catalog.entity.Tier;
+import it.echoeswar.management.catalog.enumerated.EffectCode;
 import it.echoeswar.management.catalog.payload.response.CardResponse;
 import it.echoeswar.management.catalog.repository.CardRepository;
+import it.echoeswar.management.catalog.repository.EffectRepository;
 import it.echoeswar.management.catalog.repository.FactionRepository;
 import it.echoeswar.management.catalog.repository.SchoolRepository;
 import it.echoeswar.management.catalog.repository.TierRepository;
@@ -22,6 +26,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -41,6 +46,8 @@ class BackofficeServiceTest {
 
     @Mock
     private CardRepository cardRepository;
+    @Mock
+    private EffectRepository effectRepository;
     @Mock
     private FactionRepository factionRepository;
     @Mock
@@ -66,6 +73,7 @@ class BackofficeServiceTest {
     void setUp() {
         backofficeService = new BackofficeService(
                 cardRepository,
+                effectRepository,
                 factionRepository,
                 schoolRepository,
                 tierRepository,
@@ -75,6 +83,27 @@ class BackofficeServiceTest {
                 packageVersionRepository,
                 cardImageStorageService
         );
+    }
+
+    @Test
+    void getAllEffectsReturnsMappedEffects() {
+        Effect effect = Effect.builder()
+                .id(7)
+                .code(EffectCode.ASSAULT)
+                .nameIt("assalto")
+                .nameEn("assault")
+                .descriptionIt("aumenta l'attacco")
+                .descriptionEn("increases attack")
+                .active(false)
+                .build();
+        when(effectRepository.findAll()).thenReturn(List.of(effect));
+
+        List<EffectResponse> effects = backofficeService.getAllEffects();
+
+        assertEquals(List.of(new EffectResponse(
+                7, EffectCode.ASSAULT, "Assalto", "Assault",
+                "Aumenta l'attacco", "Increases attack"
+        )), effects);
     }
 
     @Test

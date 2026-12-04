@@ -18,7 +18,6 @@ import org.hibernate.validator.constraints.URL;
  * @param attack         attack value of the card
  * @param defense        defense value of the card
  * @param playCost       cost required to play the card
- * @param artUrl         URL of the card artwork (optional)
  * @param echoesId       identifier of the faction the card belongs to
  * @param schoolId       identifier of the school the card belongs to
  * @param tierId         identifier of the tier associated with the card
@@ -84,14 +83,6 @@ public record CardRequest(
         @Max(3)
         Byte maxCopyDeck,
 
-        @Schema(description = "URL of the card artwork, when available",
-                example = "https://cdn.echoeswar.it/cards/dominion-001.png",
-                format = "uri",
-                nullable = true)
-        @URL
-        @Size(max = 500)
-        String artUrl,
-
         @Schema(description = "Identifier of the faction to which the card belong", example = "2",
                 format = "int32", minimum = "0", maximum = "127",
                 requiredMode = Schema.RequiredMode.REQUIRED)
@@ -114,6 +105,10 @@ public record CardRequest(
         @NotNull
         @Min(0)
         @Max(127)
-        Byte tierId
+        Byte tierId,
+
+        @Min(0)
+        @Max(127)
+        Integer effectId
 ) {
 }
