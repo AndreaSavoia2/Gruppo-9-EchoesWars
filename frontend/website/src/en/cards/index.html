@@ -127,7 +127,7 @@
       </ul>
     </form>
 
-    <!-- gallery: all cards come from the catalogue (fetch), the JS fills the list with one <li><img> per card (alt = card name) -->
+    <!-- gallery: all cards come from the catalogue (fetch); the JS fills the list with one <li> per card, and each card is built in layers (images + HTML text, accessible label on the card). The JS also handles the loading message, the error and #no-results when there are no cards -->
     <section aria-labelledby="gallery-title">
       <h2 id="gallery-title" class="visually-hidden">[TESTO DA INSERIRE]</h2>
       <ul id="card-list"></ul>
@@ -137,7 +137,7 @@
   </main>
   <load src="_partials/footer-en.html"/>
   <!--end of the body-->
-  <!-- link to the JavaScript file -->
-  <!-- <script src="/_js/main.js" type="module"></script> -->
+  <!-- link to the JavaScript file for card list-->
+  <script src="/_js/cards.js" type="module"></script>
 </body>
 </html>
