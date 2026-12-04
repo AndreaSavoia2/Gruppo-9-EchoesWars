@@ -1,0 +1,221 @@
+// =============================================================
+// Carta (componente .card, costruito da _js/card.js)
+// Strati dal basso: illustrazione, cornice, strato colore, icone, testi.
+// Riferimento: carta di 750 x 1050. Posizioni in % (rispetto alla carta);
+// testi in em: la dimensione della carta si cambia solo con il font-size
+// del .card (1em = 16 unità del riferimento, quindi la carta è larga 46.875em).
+// =============================================================
+
+@use "sass:color";
+@use "../../../shared/styles/colors" as c;
+@use "../../../shared/styles/breakpoints" as bp;
+@use "../../../shared/styles/typography" as t;
+
+// Misure di riferimento della carta
+$ref-width: 750;
+$ref-height: 1050;
+
+// Ombra dei numeri: nero del gruppo con trasparenza
+$number-shadow: color.change(c.$color-oblivion, $alpha: 0.6);
+
+// ---------------------------------------------------------------
+// Funzione e mixin
+// ---------------------------------------------------------------
+
+// Da misura di riferimento (px su 750 x 1050) a em: 16 unità = 1em
+@function ref-em($units) {
+  @return $units * 0.0625em;
+}
+
+// Posiziona un elemento con gli angoli (sinistra, alto, destra, basso)
+// presi dal riferimento 750 x 1050; il calc() lo trasforma in % della carta
+@mixin place($left, $top, $right, $bottom) {
+  left: calc(#{$left} / #{$ref-width} * 100%);
+  top: calc(#{$top} / #{$ref-height} * 100%);
+  width: calc((#{$right} - #{$left}) / #{$ref-width} * 100%);
+  height: calc((#{$bottom} - #{$top}) / #{$ref-height} * 100%);
+}
+
+// ---------------------------------------------------------------
+// Placeholder (stili in comune)
+// ---------------------------------------------------------------
+
+// ogni strato è posizionato sopra la carta; l'ordine nell'HTML è l'ordine di sovrapposizione
+%layer {
+  position: absolute;
+}
+
+// strato grande come tutta la carta
+%layer-full {
+  @extend %layer;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+// testo centrato nel suo riquadro
+%centered-text {
+  @extend %layer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  line-height: 1.05;
+}
+
+// numeri grandi (costo, ATK, DEF)
+%big-number {
+  @extend %centered-text;
+  font-family: t.$font-title;
+  font-size: ref-em(88);
+  font-weight: t.$font-weight-bold;
+  color: c.$color-bg-primary;
+  text-shadow: 0 1px 3px $number-shadow;
+}
+
+// scritte "Scuola: ..." ed "Eco: ..." sulla fascia della carta
+%strip-text {
+  @extend %layer;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  font-size: ref-em(26);
+  font-weight: t.$font-weight-bold;
+  line-height: 1;
+  white-space: nowrap;
+  color: c.$color-bg-primary;
+}
+
+// ---------------------------------------------------------------
+// Carta
+// ---------------------------------------------------------------
+
+.card {
+  // il font-size decide la dimensione della carta (mobile first)
+  font-size: 0.35rem; // 5.6px: carta larga 262px
+  position: relative;
+  // la carta crea un suo "gruppo": il multiply dello strato colore agisce solo sulle sue immagini
+  isolation: isolate;
+  width: ref-em($ref-width);
+  aspect-ratio: #{$ref-width} / #{$ref-height};
+  font-family: t.$font-body;
+  color: c.$color-text-primary;
+
+  @media (min-width: bp.$bp-tablet) {
+    font-size: 0.5rem; // 8px: carta larga 375px
+  }
+
+  // strato 1: illustrazione (riempie la finestra della cornice, che copre i bordi)
+  &__illustration {
+    @extend %layer;
+    @include place(20, 90, 730, 600);
+    object-fit: cover;
+    object-position: 50% 30%;
+  }
+
+  // strato 2: cornice della rarità
+  &__frame {
+    @extend %layer-full;
+    pointer-events: none;
+  }
+
+  // strato 3: colore dell'Eco, applicato solo dove la maschera (maskImage, impostata dal JS) è visibile;
+  // multiply = il colore si mescola a texture e ombre della cornice
+  &__tint {
+    @extend %layer-full;
+    background-color: var(--card-color);
+    mix-blend-mode: multiply;
+    mask-size: 100% 100%;
+    mask-repeat: no-repeat;
+    pointer-events: none;
+  }
+
+  // strato 4: icone di scuola ed Eco, a sinistra delle scritte sulla fascia
+  &__icon {
+    @extend %layer;
+    object-fit: contain;
+
+    &--school {
+      @include place(78, 586, 140, 646);
+    }
+
+    &--echo {
+      @include place(405, 586, 467, 646);
+    }
+  }
+
+  // strato 5: testi
+  &__cost {
+    @include place(56, 50, 136, 130);
+    @extend %big-number;
+  }
+
+  &__attack {
+    @include place(135, 895, 235, 985);
+    @extend %big-number;
+  }
+
+  &__defense {
+    @include place(515, 895, 615, 985);
+    @extend %big-number;
+  }
+
+  // nome nella targhetta in alto: una riga sola, se è troppo lungo viene tagliato con "..."
+  &__name {
+    @include place(160, 26, 675, 105);
+    @extend %centered-text;
+    font-family: t.$font-title;
+    font-size: ref-em(40);
+    font-weight: t.$font-weight-bold;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__school {
+    @include place(168, 589, 366, 639);
+    @extend %strip-text;
+  }
+
+  &__echo {
+    @include place(482, 589, 695, 639);
+    @extend %strip-text;
+  }
+
+  // zona della pergamena: descrizione oppure effetto
+  &__body {
+    @include place(59, 683, 691, 868);
+    @extend %layer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    font-size: ref-em(29);
+
+    &--effect {
+      font-size: ref-em(25);
+    }
+  }
+
+  &__body-inner {
+    width: 100%;
+    text-align: center;
+    line-height: 1.18;
+  }
+
+  &__description {
+    margin: 0;
+    font-style: italic;
+    font-weight: t.$font-weight-medium;
+  }
+
+  &__effect-name {
+    display: block;
+    margin-bottom: 0.25em;
+    font-weight: t.$font-weight-bold;
+  }
+
+  &__effect-text {
+    margin: 0;
+  }
+}
