@@ -10,13 +10,17 @@ import it.echoeswar.management.social.payload.response.FriendshipRequestResponse
 import it.echoeswar.management.social.repository.FriendshipRepository;
 import it.echoeswar.management.social.repository.TradeRepository;
 import it.echoeswar.management.user.entity.User;
+import it.echoeswar.management.user.enumerated.AccountStatus;
 import it.echoeswar.management.user.payload.response.UserSearchResponse;
 import it.echoeswar.management.user.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.access.AccessDeniedException;
 
 import java.time.LocalDateTime;
@@ -27,7 +31,12 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -56,6 +65,93 @@ class FriendshipServiceTest {
     void setUp() {
         friendshipService = new FriendshipService(friendshipRepository, tradeRepository, userRepository);
         friendship = acceptedFriendship();
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = FriendshipStatus.class, names = {"REJECTED", "REMOVED"})
+    void sendFriendRequestAllowsANewRequestAfterAnInactiveRelationship(FriendshipStatus previousStatus) {
+        arrangeSecondUserRequestingFirstUser();
+        when(friendshipRepository.existsByFirstUser_IdAndSecondUser_IdAndStatusIn(
+                eq(FIRST_USER_ID), eq(SECOND_USER_ID), anyList()
+        )).thenAnswer(invocation -> {
+            List<FriendshipStatus> statuses = invocation.getArgument(2);
+            return statuses.contains(previousStatus);
+        });
+        when(friendshipRepository.saveAndFlush(any(Friendship.class))).thenAnswer(invocation -> {
+            Friendship newRequest = invocation.getArgument(0);
+            newRequest.setId(FRIENDSHIP_ID + 1);
+            newRequest.setRequestedAt(LocalDateTime.of(2026, 11, 28, 10, 0));
+            return newRequest;
+        });
+
+        FriendshipRequestResponse response = friendshipService.sendFriendRequest(customUserDetails, "first");
+
+        assertEquals(Long.valueOf(FRIENDSHIP_ID + 1), response.id());
+        assertEquals(FriendshipStatus.PENDING, response.status());
+        assertEquals(SECOND_USER_ID, response.requesterUserId());
+        verify(friendshipRepository).existsByFirstUser_IdAndSecondUser_IdAndStatusIn(
+                eq(FIRST_USER_ID),
+                eq(SECOND_USER_ID),
+                argThat(statuses -> statuses.size() == 2
+                        && statuses.contains(FriendshipStatus.PENDING)
+                        && statuses.contains(FriendshipStatus.ACCEPTED))
+        );
+        verify(friendshipRepository).saveAndFlush(argThat(newRequest ->
+                newRequest.getFirstUser().getId().equals(FIRST_USER_ID)
+                        && newRequest.getSecondUser().getId().equals(SECOND_USER_ID)
+                        && newRequest.getRequestedByUser().getId().equals(SECOND_USER_ID)
+                        && newRequest.getStatus() == FriendshipStatus.PENDING
+        ));
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = FriendshipStatus.class, names = {"PENDING", "ACCEPTED"})
+    void sendFriendRequestRejectsAnExistingActiveRelationship(FriendshipStatus previousStatus) {
+        arrangeSecondUserRequestingFirstUser();
+        when(friendshipRepository.existsByFirstUser_IdAndSecondUser_IdAndStatusIn(
+                eq(FIRST_USER_ID), eq(SECOND_USER_ID), anyList()
+        )).thenAnswer(invocation -> {
+            List<FriendshipStatus> statuses = invocation.getArgument(2);
+            return statuses.contains(previousStatus);
+        });
+
+        assertThrows(
+                ResourceConflictException.class,
+                () -> friendshipService.sendFriendRequest(customUserDetails, "first")
+        );
+
+        verify(friendshipRepository).existsByFirstUser_IdAndSecondUser_IdAndStatusIn(
+                eq(FIRST_USER_ID),
+                eq(SECOND_USER_ID),
+                argThat(statuses -> statuses.size() == 2
+                        && statuses.contains(FriendshipStatus.PENDING)
+                        && statuses.contains(FriendshipStatus.ACCEPTED))
+        );
+        verify(friendshipRepository, never()).saveAndFlush(any(Friendship.class));
+    }
+
+    @Test
+    void sendFriendRequestReportsAConflictWhenTheActivePairIndexRejectsAnInsert() {
+        arrangeSecondUserRequestingFirstUser();
+        when(friendshipRepository.saveAndFlush(any(Friendship.class)))
+                .thenThrow(new DataIntegrityViolationException("ux_friendships_active_pair"));
+
+        assertThrows(
+                ResourceConflictException.class,
+                () -> friendshipService.sendFriendRequest(customUserDetails, "first")
+        );
+    }
+
+    @Test
+    void sendFriendRequestPropagatesUnrelatedIntegrityViolations() {
+        arrangeSecondUserRequestingFirstUser();
+        DataIntegrityViolationException failure = new DataIntegrityViolationException("unrelated constraint");
+        when(friendshipRepository.saveAndFlush(any(Friendship.class))).thenThrow(failure);
+
+        assertSame(failure, assertThrows(
+                DataIntegrityViolationException.class,
+                () -> friendshipService.sendFriendRequest(customUserDetails, "first")
+        ));
     }
 
     @Test
@@ -220,5 +316,15 @@ class FriendshipServiceTest {
                 .requestedAt(LocalDateTime.of(2026, 11, 27, 10, 0))
                 .acceptedAt(LocalDateTime.of(2026, 11, 27, 10, 1))
                 .build();
+    }
+
+    private void arrangeSecondUserRequestingFirstUser() {
+        User firstUser = friendship.getFirstUser();
+        User secondUser = friendship.getSecondUser();
+        when(customUserDetails.getId()).thenReturn(SECOND_USER_ID);
+        when(userRepository.findByUsernameAndAccountStatus("first", AccountStatus.ACTIVE))
+                .thenReturn(Optional.of(firstUser));
+        when(userRepository.findByIdForUpdate(FIRST_USER_ID)).thenReturn(Optional.of(firstUser));
+        when(userRepository.findByIdForUpdate(SECOND_USER_ID)).thenReturn(Optional.of(secondUser));
     }
 }
