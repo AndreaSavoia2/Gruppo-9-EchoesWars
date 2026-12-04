@@ -53,7 +53,6 @@ public class UserCardService {
      * @throws org.springframework.data.core.PropertyReferenceException if {@code sortBy} cannot
      *         be resolved by Spring Data
      */
-    // TODO: Potrebbe mostrare nella collezione carte con quantità 0
     @Transactional(readOnly = true)
     public Map<String, Object> getUserCollection(CustomUserDetails customUserDetails,
                                                  int pageNumber,

@@ -14,7 +14,7 @@ public record ChangePasswordRequest(
 
         @Schema(
                 description = "Current account password.",
-                example = "CorrectHorseBatteryStaple",
+                example = "CorrectHorseBattery1!",
                 format = "password",
                 accessMode = Schema.AccessMode.WRITE_ONLY,
                 requiredMode = Schema.RequiredMode.REQUIRED
@@ -23,8 +23,8 @@ public record ChangePasswordRequest(
         String currentPassword,
 
         @Schema(
-                description = "Replacement password. It must differ from the current password, contain at least 12 characters, and use no more than 72 UTF-8 bytes.",
-                example = "ASecondCorrectHorseBattery",
+                description = "Replacement password. It must differ from the current password and contain at least 12 characters, including an uppercase letter, a lowercase letter, a number, and a special character. Whitespace is not allowed. Maximum 72 UTF-8 bytes.",
+                example = "ASecondCorrectHorse1!",
                 format = "password",
                 minLength = 12,
                 maxLength = 72,

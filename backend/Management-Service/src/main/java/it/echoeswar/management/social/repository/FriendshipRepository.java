@@ -18,16 +18,18 @@ import java.util.UUID;
 public interface FriendshipRepository extends JpaRepository<Friendship, Long> {
 
     /**
-     * Checks whether a relationship already exists for the user pair in the canonical order
-     * required by the {@code friendships} table.
+     * Checks whether a relationship in one of the specified statuses already exists for the
+     * user pair in the canonical order required by the {@code friendships} table.
      *
      * @param canonicalFirstUserId identifier of the first user in canonical order
      * @param canonicalSecondUserId identifier of the second user in canonical order
-     * @return {@code true} when a friendship record already exists for the pair
+     * @param statuses statuses that prevent a new request
+     * @return {@code true} when a matching friendship record exists for the pair
      */
-    boolean existsByFirstUser_IdAndSecondUser_Id(
+    boolean existsByFirstUser_IdAndSecondUser_IdAndStatusIn(
             UUID canonicalFirstUserId,
-            UUID canonicalSecondUserId
+            UUID canonicalSecondUserId,
+            List<FriendshipStatus> statuses
     );
 
     /**

@@ -14,6 +14,7 @@ import it.echoeswar.management.user.enumerated.AccountStatus;
 import it.echoeswar.management.user.payload.response.UserSearchResponse;
 import it.echoeswar.management.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
@@ -29,6 +30,12 @@ import java.util.UUID;
 @Service
 @RequiredArgsConstructor
 public class FriendshipService {
+
+    private static final String ACTIVE_FRIENDSHIP_PAIR_INDEX = "ux_friendships_active_pair";
+    private static final List<FriendshipStatus> ACTIVE_FRIENDSHIP_STATUSES = List.of(
+            FriendshipStatus.PENDING,
+            FriendshipStatus.ACCEPTED
+    );
 
     private final FriendshipRepository friendshipRepository;
     private final TradeRepository tradeRepository;
@@ -94,12 +101,14 @@ public class FriendshipService {
             throw new ResourceNotFoundException("User", "id", recipientUserId);
         }
 
-        // The ordered pair also detects an already existing request in the opposite direction.
-        if (friendshipRepository.existsByFirstUser_IdAndSecondUser_Id(
+        // Only a pending request or accepted friendship prevents a new request in either direction.
+        // Rejected and removed rows are retained as history for earlier relationship cycles.
+        if (friendshipRepository.existsByFirstUser_IdAndSecondUser_IdAndStatusIn(
                 canonicalFirstUserId,
-                canonicalSecondUserId
+                canonicalSecondUserId,
+                ACTIVE_FRIENDSHIP_STATUSES
         )) {
-            throw new ResourceConflictException("A friendship relationship already exists between these users.");
+            throw new ResourceConflictException("A pending request or accepted friendship already exists between these users.");
         }
 
         Friendship friendship = Friendship.builder()
@@ -114,8 +123,8 @@ public class FriendshipService {
         try {
             /*
              * Flushing assigns the identifier and requestedAt timestamp before the response is
-             * created. The database UNIQUE constraint remains an additional safeguard against
-             * concurrent or external writes.
+             * created. The database's partial unique index on active relationships remains an
+             * additional safeguard against concurrent or external writes.
              */
             Friendship savedFriendship = friendshipRepository.saveAndFlush(friendship);
 
@@ -129,9 +138,27 @@ public class FriendshipService {
                     savedFriendship.getRequestedAt()
             );
         } catch (DataIntegrityViolationException exception) {
-            // Converts a uniqueness-constraint violation into the API's HTTP 409 response.
-            throw new ResourceConflictException("A friendship relationship already exists between these users.");
+            if (isActiveFriendshipPairConstraintViolation(exception)) {
+                throw new ResourceConflictException("A pending request or accepted friendship already exists between these users.");
+            }
+            throw exception;
         }
+    }
+
+    private boolean isActiveFriendshipPairConstraintViolation(DataIntegrityViolationException exception) {
+        Throwable current = exception;
+        while (current != null) {
+            if (current instanceof ConstraintViolationException constraintViolationException
+                    && ACTIVE_FRIENDSHIP_PAIR_INDEX.equals(constraintViolationException.getConstraintName())) {
+                return true;
+            }
+            String message = current.getMessage();
+            if (message != null && message.contains(ACTIVE_FRIENDSHIP_PAIR_INDEX)) {
+                return true;
+            }
+            current = current.getCause();
+        }
+        return false;
     }
 
     /**

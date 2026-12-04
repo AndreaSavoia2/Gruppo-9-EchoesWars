@@ -40,7 +40,7 @@ import static org.mockito.Mockito.when;
 class PasswordResetTransactionTest {
 
     private static final String RAW_TOKEN = "A".repeat(43);
-    private static final String SAME_PASSWORD = "same-password-for-test";
+    private static final String SAME_PASSWORD = "Same-password-for-test1!";
 
     @Test
     void unchangedPasswordRollsBackTokenConsumption() throws Exception {

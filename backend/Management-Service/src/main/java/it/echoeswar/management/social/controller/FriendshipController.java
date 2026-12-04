@@ -93,7 +93,7 @@ public class FriendshipController {
             ),
             @ApiResponse(
                     responseCode = "409",
-                    description = "A friendship relationship already exists for this pair of users",
+                    description = "A pending request or accepted friendship already exists for this pair of users",
                     content = @Content(
                             mediaType = "application/json",
                             schema = @Schema(implementation = ResponseApi.class)

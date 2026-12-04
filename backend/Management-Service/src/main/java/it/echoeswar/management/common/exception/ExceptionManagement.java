@@ -6,6 +6,7 @@ import it.echoeswar.management.deck.exception.NotActiveDeckRuleFoundException;
 import it.echoeswar.management.pack.exception.InsufficientCreditsException;
 import it.echoeswar.management.security.session.exception.InvalidRefreshTokenException;
 import it.echoeswar.management.user.exception.AccountConflictException;
+import it.echoeswar.management.user.exception.InvalidConfigurationException;
 import it.echoeswar.management.user.exception.InvalidLinkException;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
@@ -97,6 +98,22 @@ public class ExceptionManagement {
     @ExceptionHandler(InvalidLinkException.class)
     public ResponseEntity<?> invalidLinkExceptionManagement(
             InvalidLinkException ex
+    ) {
+        HttpStatus status = HttpStatus.BAD_REQUEST;
+
+        ResponseApi<?> response = ResponseApi.builder()
+                .timestamp(LocalDateTime.now())
+                .httpStatus(status)
+                .error(status.getReasonPhrase())
+                .message(ex.getMessage())
+                .build();
+
+        return new ResponseEntity<>(response, status);
+    }
+
+    @ExceptionHandler(InvalidConfigurationException.class)
+    public ResponseEntity<?> invalidConfigurationExceptionManagement(
+            InvalidConfigurationException ex
     ) {
         HttpStatus status = HttpStatus.BAD_REQUEST;
 

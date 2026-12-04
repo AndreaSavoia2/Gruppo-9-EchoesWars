@@ -247,7 +247,8 @@ public class PackagePurchaseService {
 
     /**
      * Draws guaranteed cards and all remaining slots defined by the historical rule.
-     * Remaining slots are random during ordinary openings and legendary at the end of the cycle.
+     * At the end of the cycle, one variable slot is guaranteed legendary; any
+     * other variable slots follow the normal rarity probabilities.
      */
     private List<Card> drawCards(
             PackagePullRule pullRule,
@@ -266,9 +267,8 @@ public class PackagePurchaseService {
         int variableSlots = pullRule.getCardsPerPackage()
                 - pullRule.getGuaranteedCommonCards()
                 - pullRule.getGuaranteedRareCards();
-        // todo: errore brutto tuttel e carte estratte casualmente diventano leggendarie se ne ho più di una
         for (int index = 0; index < variableSlots; index++) {
-            TierCode tierCode = legendaryGuaranteed
+            TierCode tierCode = legendaryGuaranteed && index == 0
                     ? TierCode.LEGENDARY
                     : resolveRandomSlotTier(pullRule, random);
             drawnCards.add(drawCard(tierCode, cardsByTier, random));
@@ -286,16 +286,20 @@ public class PackagePurchaseService {
     ) {
         Map<TierCode, List<Card>> cardsByTier = new EnumMap<>(TierCode.class);
         EnumSet<TierCode> requiredTiers = EnumSet.noneOf(TierCode.class);
+        int variableSlots = pullRule.getCardsPerPackage()
+                - pullRule.getGuaranteedCommonCards()
+                - pullRule.getGuaranteedRareCards();
+        boolean hasRandomSlots = variableSlots > (legendaryGuaranteed ? 1 : 0);
 
         if (pullRule.getGuaranteedCommonCards() > 0 ||
-                (!legendaryGuaranteed && pullRule.getRandomCommonThreshold() > 0))
+                (hasRandomSlots && pullRule.getRandomCommonThreshold() > 0))
             requiredTiers.add(TierCode.COMMON);
 
         if (pullRule.getGuaranteedRareCards() > 0 ||
-                (!legendaryGuaranteed && pullRule.getRandomRareThreshold() > pullRule.getRandomCommonThreshold())) {
+                (hasRandomSlots && pullRule.getRandomRareThreshold() > pullRule.getRandomCommonThreshold())) {
             requiredTiers.add(TierCode.RARE);
         }
-        if (legendaryGuaranteed || (!legendaryGuaranteed && pullRule.getRandomRareThreshold() < 100))
+        if (legendaryGuaranteed || (hasRandomSlots && pullRule.getRandomRareThreshold() < 100))
             requiredTiers.add(TierCode.LEGENDARY);
 
 

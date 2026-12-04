@@ -32,7 +32,7 @@ public record PackageOpeningResponse(
         int cyclePosition,
 
         @Schema(
-                description = "Whether the variable slots contain end-of-cycle guaranteed legendaries.",
+                description = "Whether one variable slot has an end-of-cycle guaranteed legendary.",
                 example = "true"
         )
         boolean legendaryGuaranteed,
