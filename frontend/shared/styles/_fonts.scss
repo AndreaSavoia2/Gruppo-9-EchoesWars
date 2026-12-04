@@ -2,6 +2,7 @@
 // FONT
 // Cinzel (titoli) e Inter (testo), caricati dai file in shared/assets/fonts.
 // Sono font "variabili": un solo file contiene tutti i pesi.
+// Più in basso, i font delle carte (Cormorant Garamond, EB Garamond, Playfair Display).
 // Licenza: SIL Open Font License (vedi LICENSE-*.txt nella cartella dei font).
 // ==========================================================================
 
@@ -19,4 +20,46 @@
   font-weight: 100 900;
   font-display: swap;
   src: url("../assets/fonts/inter-latin-wght-normal.woff2") format("woff2");
+}
+
+// --------------------------------------------------------------------------
+// Font delle carte: si usano solo dentro la carta (sito e game-app).
+// Cormorant Garamond e Playfair Display hanno un solo peso (un file per peso),
+// EB Garamond ha un file variabile per il normale e uno solo per il corsivo.
+// --------------------------------------------------------------------------
+
+// Nome della carta e scritta "ILLUSTRAZIONE"
+@font-face {
+  font-family: "Cormorant Garamond";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../assets/fonts/cormorant-garamond-latin-700-normal.woff2") format("woff2");
+}
+
+// Effetto, scuola ed Eco (normale; il peso 700 serve per il nome dell'effetto e la fascia)
+@font-face {
+  font-family: "EB Garamond";
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url("../assets/fonts/eb-garamond-latin-wght-normal.woff2") format("woff2");
+}
+
+// Descrizione delle carte senza effetto (solo corsivo, peso 500)
+@font-face {
+  font-family: "EB Garamond";
+  font-style: italic;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../assets/fonts/eb-garamond-latin-500-italic.woff2") format("woff2");
+}
+
+// Costo, attacco e difesa
+@font-face {
+  font-family: "Playfair Display";
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  src: url("../assets/fonts/playfair-display-latin-900-normal.woff2") format("woff2");
 }
