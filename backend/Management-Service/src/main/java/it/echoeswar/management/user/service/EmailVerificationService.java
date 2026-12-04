@@ -6,6 +6,7 @@ import it.echoeswar.management.mail.MailToSend;
 import it.echoeswar.management.user.entity.EmailVerificationToken;
 import it.echoeswar.management.user.entity.User;
 import it.echoeswar.management.user.enumerated.AccountStatus;
+import it.echoeswar.management.user.exception.InvalidConfigurationException;
 import it.echoeswar.management.user.exception.InvalidLinkException;
 import it.echoeswar.management.user.repository.EmailVerificationTokenRepository;
 import it.echoeswar.management.user.repository.UserRepository;
@@ -68,10 +69,11 @@ public class EmailVerificationService {
             @Value("${app.mail.verification-token-ttl}") Duration tokenTtl
     ) {
         if (verificationUrl == null || verificationUrl.isBlank()) {
-            throw new IllegalArgumentException("Email verification URL must be configured.");
+            throw new InvalidConfigurationException("Email verification URL must be configured.");
         }
+
         if (tokenTtl == null || tokenTtl.isZero() || tokenTtl.isNegative()) {
-            throw new IllegalArgumentException("Email verification token TTL must be positive.");
+            throw new InvalidConfigurationException("Email verification token TTL must be positive.");
         }
         this.tokenRepository = tokenRepository;
         this.userRepository = userRepository;

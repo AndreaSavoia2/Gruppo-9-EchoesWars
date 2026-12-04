@@ -37,8 +37,8 @@ public record RegisterRequest(
         String email,
 
         @Schema(
-                description = "Password for the new account. It must contain 12 to 72 characters and no more than 72 UTF-8 bytes.",
-                example = "CorrectHorseBatteryStaple",
+                description = "Password for the new account. It must contain at least 12 characters, including an uppercase letter, a lowercase letter, a number, and a special character. Whitespace is not allowed. Maximum 72 UTF-8 bytes.",
+                example = "CorrectHorseBattery1!",
                 format = "password",
                 minLength = 12,
                 maxLength = 72,

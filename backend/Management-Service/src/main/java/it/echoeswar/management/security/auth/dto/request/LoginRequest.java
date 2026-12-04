@@ -26,7 +26,7 @@ public record LoginRequest(
 
         @Schema(
                 description = "Password associated with the email address.",
-                example = "CorrectHorseBatteryStaple",
+                example = "CorrectHorseBattery1!",
                 format = "password",
                 accessMode = Schema.AccessMode.WRITE_ONLY,
                 requiredMode = Schema.RequiredMode.REQUIRED

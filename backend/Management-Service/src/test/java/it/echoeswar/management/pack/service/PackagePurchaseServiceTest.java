@@ -1,5 +1,10 @@
 package it.echoeswar.management.pack.service;
 
+import it.echoeswar.management.catalog.entity.Card;
+import it.echoeswar.management.catalog.entity.Faction;
+import it.echoeswar.management.catalog.entity.School;
+import it.echoeswar.management.catalog.entity.Tier;
+import it.echoeswar.management.catalog.enumerated.TierCode;
 import it.echoeswar.management.catalog.repository.CardRepository;
 import it.echoeswar.management.collection.service.UserCardService;
 import it.echoeswar.management.common.exception.ResourceConflictException;
@@ -9,11 +14,13 @@ import it.echoeswar.management.credit.entity.CreditWallet;
 import it.echoeswar.management.credit.repository.CreditTransactionRepository;
 import it.echoeswar.management.credit.repository.CreditWalletRepository;
 import it.echoeswar.management.pack.entity.GamePackage;
+import it.echoeswar.management.pack.entity.PackageOpening;
 import it.echoeswar.management.pack.entity.PackagePullRule;
 import it.echoeswar.management.pack.entity.PackagePurchase;
 import it.echoeswar.management.pack.entity.PackageVersion;
 import it.echoeswar.management.pack.exception.InsufficientCreditsException;
 import it.echoeswar.management.pack.payload.response.PackageLegendaryProgressResponse;
+import it.echoeswar.management.pack.payload.response.PackageOpeningResponse;
 import it.echoeswar.management.pack.payload.response.PackagePurchaseResponse;
 import it.echoeswar.management.pack.payload.response.UnopenedPackagePurchaseResponse;
 import it.echoeswar.management.pack.repository.PackageOpeningRepository;
@@ -208,6 +215,58 @@ class PackagePurchaseServiceTest {
                 () -> service.openPackage(USER_ID, 21L));
 
         verifyNoInteractions(cardRepository, userCardService);
+    }
+
+    @Test
+    void openPackageGuaranteesOnlyOneVariableLegendaryAtEndOfCycle() {
+        PackagePurchase purchase = packagePurchase();
+        PackagePullRule rule = PackagePullRule.builder()
+                .packageVersion(purchase.getPackageVersion())
+                .cardsPerPackage(5)
+                .guaranteedCommonCards(0)
+                .guaranteedRareCards(0)
+                .cycleLength(10)
+                .randomCommonThreshold(100)
+                .randomRareThreshold(100)
+                .build();
+        Faction faction = Faction.builder().build();
+        School school = School.builder().build();
+        Card common = Card.builder()
+                .id(1L)
+                .faction(faction)
+                .school(school)
+                .tier(Tier.builder().code(TierCode.COMMON).build())
+                .build();
+        Card legendary = Card.builder()
+                .id(2L)
+                .faction(faction)
+                .school(school)
+                .tier(Tier.builder().code(TierCode.LEGENDARY).build())
+                .build();
+
+        when(userRepository.findByIdForUpdate(USER_ID))
+                .thenReturn(Optional.of(User.builder().id(USER_ID).build()));
+        when(packagePurchaseRepository.findByIdAndUserIdForUpdate(21L, USER_ID))
+                .thenReturn(Optional.of(purchase));
+        when(packagePullRuleRepository.findByPackageVersionId(7L)).thenReturn(Optional.of(rule));
+        when(packageOpeningRepository.countByUserId(USER_ID)).thenReturn(9L);
+        when(cardRepository.findActiveByTierCode(TierCode.COMMON)).thenReturn(List.of(common));
+        when(cardRepository.findActiveByTierCode(TierCode.LEGENDARY)).thenReturn(List.of(legendary));
+        when(packageOpeningRepository.saveAndFlush(any(PackageOpening.class))).thenAnswer(invocation -> {
+            PackageOpening opening = invocation.getArgument(0);
+            opening.setId(88L);
+            return opening;
+        });
+
+        PackageOpeningResponse response = service.openPackage(USER_ID, 21L);
+
+        assertTrue(response.legendaryGuaranteed());
+        assertEquals(10, response.cyclePosition());
+        assertEquals(5, response.cards().size());
+        assertEquals(1, response.cards().stream()
+                .filter(card -> "LEGENDARY".equals(card.tierCode())).count());
+        assertEquals(4, response.cards().stream()
+                .filter(card -> "COMMON".equals(card.tierCode())).count());
     }
 
     private PackageVersion availableVersion(long price) {

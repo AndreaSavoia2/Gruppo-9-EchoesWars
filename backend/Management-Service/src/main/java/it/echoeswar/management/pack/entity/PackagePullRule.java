@@ -77,7 +77,7 @@ public class PackagePullRule {
 
     /**
      * Guaranteed cards must leave at least one variable slot. Variable slots use
-     * the random thresholds or the end-of-cycle legendary guarantee.
+     * the random thresholds, except for one legendary slot at the end of the cycle.
      */
     @AssertTrue(message = "The pull rule must leave at least one variable card slot.")
     public boolean isCardDistributionValid() {
