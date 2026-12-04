@@ -127,7 +127,7 @@
       </ul>
     </form>
 
-    <!-- galleria: le carte arrivano tutte dal catalogo (fetch), il JS riempie la lista con un <li><img> per carta (alt = nome della carta) -->
+    <!-- galleria: le carte arrivano tutte dal catalogo (fetch); il JS riempie la lista con un <li> per carta, e la carta è composta a strati (immagini + testi in HTML, etichetta accessibile sulla carta). Il JS gestisce anche il messaggio di caricamento, l'errore e #no-results quando non ci sono carte -->
     <section aria-labelledby="gallery-title">
       <h2 id="gallery-title" class="visually-hidden">Galleria delle Carte</h2>
       <ul id="card-list"></ul>
@@ -137,7 +137,7 @@
   </main>
   <load src="_partials/footer-it.html"/>
   <!--end of the body-->
-  <!-- link to the JavaScript file -->
-  <!-- <script src="/_js/main.js" type="module"></script> -->
+  <!-- link to the JavaScript file for card list-->
+  <script src="/_js/cards.js" type="module"></script>
 </body>
 </html>
