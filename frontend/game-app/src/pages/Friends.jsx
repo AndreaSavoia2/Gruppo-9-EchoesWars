@@ -104,9 +104,7 @@ export default function Friends() {
     setRemoving(true)
     setRemoveError(null)
     try {
-      // Until the friend list gives the friendshipId, the user id is sent:
-      // if the backend refuses it, the error below shows its answer
-      await removeFriend(toDelete.friendshipId ?? toDelete.id)
+      await removeFriend(toDelete.friendshipId)
       setToDelete(null)
       loadFriends()
     } catch (err) {

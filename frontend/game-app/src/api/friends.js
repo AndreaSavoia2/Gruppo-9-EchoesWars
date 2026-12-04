@@ -2,13 +2,14 @@ import { apiDelete, apiGet, apiPost } from './client'
 
 /**
  * The list of your friends (accepted friendships), the newest first.
- * CONNECTED: GET /private/friendships → [{ id, username }]
- * The backend does not send the id of the friendship yet: friendshipId is null until it does.
- * @returns {Promise<{ id: string, name: string, friendshipId: number|null }[]>}
+ * CONNECTED: GET /private/friendships → [{ id, username, friendshipId }]
+ * id is the id of the friend (used by challenges and trades),
+ * friendshipId is the id of the friendship (used to remove the friend).
+ * @returns {Promise<{ id: string, name: string, friendshipId: number }[]>}
  */
 export async function getFriendList() {
   const friends = (await apiGet('/private/friendships')) ?? []
-  return friends.map((f) => ({ id: f.id, name: `@${f.username}`, friendshipId: f.friendshipId ?? null }))
+  return friends.map((f) => ({ id: f.id, name: `@${f.username}`, friendshipId: f.friendshipId }))
 }
 
 /**
@@ -25,8 +26,7 @@ export function addFriend(name) {
 
 /**
  * Removes a friend.
- * DELETE /private/friendships/{friendshipId}
- * The friend list does not give the friendshipId yet: the page sends the user id instead.
+ * CONNECTED: DELETE /private/friendships/{friendshipId}
  * @param {string|number} id - id of the friendship
  * @returns {Promise<object>}
  */

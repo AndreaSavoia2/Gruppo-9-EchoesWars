@@ -41,7 +41,8 @@ Everything below was tested against the real backend running locally (2 users, m
 | Friends: add | `POST /private/friendships/requests/{username}` |
 | Received friend requests | `GET /private/friendships/requests/received` |
 | Accept / decline a friend request | `POST /private/friendships/requests/{id}/accept`, `.../reject` |
-| Friend list | `GET /private/friendships` → `[{ id, username }]` |
+| Friend list | `GET /private/friendships` → `[{ id, username, friendshipId }]` |
+| Remove a friend | `DELETE /private/friendships/{friendshipId}` (409 if there is an open trade between the two players) |
 | Trades | `GET /private/trades/eligibility`, `.../incoming`, `.../outgoing`, `GET /private/trades`, `GET /private/trades/{id}`, `POST /private/trades`, `POST .../{id}/accept`, `.../reject`, `.../cancel` |
 | Card data in trades | `GET /public/catalogs` (the trades have only the card ids) |
 | Convert duplicates (10 copies → credits) | `POST /private/collections/cards/{id}/convert` |
@@ -71,6 +72,5 @@ The expected request/response shapes are written in the JSDoc of each function.
 
 | Feature | What is missing | File |
 | --- | --- | --- |
-| **Remove a friend** | `DELETE /private/friendships/{friendshipId}` needs the friendship id, but `GET /private/friendships` gives only `{ id, username }` of the user. The button is active: without `friendshipId` the page sends the user id, and the error from the backend is shown in the confirmation window | `friends.js` |
 | Match history | opponent name in `/matches/completed` (today the list shows the deck used) | `progress.js` |
 | Trades | the friend's collection: you can ask any card, the backend refuses it if the friend does not own it | `trades.js` |
