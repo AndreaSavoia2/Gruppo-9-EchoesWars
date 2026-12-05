@@ -11,7 +11,9 @@
   position: fixed;
   inset: 0;
   z-index: 50;
-  overflow-y: auto;
+  overflow-x: hidden; /* the light rays are wider than a phone: no sideways scroll */
+  overflow-y: auto; /* only if the content really does not fit (e.g. summary of many cards) */
+  overscroll-behavior: contain; /* the scroll never goes on to the page underneath */
   color: c.$color-bg-primary;
   /* Sky and magic circle: the circle on the ground ends up under the pack.
      Only a light shadow on the edges, because the image is already bright. */
@@ -31,6 +33,7 @@
   gap: 18px;
   padding: 24px 16px 40px;
   isolation: isolate;
+  overflow: hidden; /* the light rays stay inside: they do not make the screen scroll */
 }
 
 /* Texts on a dark pill: readable on the bright sky too */
@@ -52,7 +55,7 @@
 .opening-pack {
   position: relative;
   width: 200px;
-  max-width: 60vw;
+  max-width: min(60vw, 38dvh); /* fits in the height too (phone turned sideways) */
   aspect-ratio: 400 / 533;
   padding: 0;
   border: 0;
@@ -121,7 +124,7 @@
   padding-top: 12px;
 }
 /* Up to 5 cards: in a fan, slightly overlapping and rotated */
-.opening-hand.opening-fan { flex-wrap: nowrap; gap: 0; }
+.opening-hand.opening-fan { flex-wrap: nowrap; gap: 0; padding-bottom: 24px; } /* room for the edge cards, that drop lower */
 .opening-hand.opening-fan .opening-card { margin-inline: -8px; }
 .opening-hand.opening-fan .opening-card {
   /* --opening-pos = position in the fan (-2 … 2), --opening-y = how far it drops (edges lower) */
@@ -275,9 +278,13 @@
 }
 
 /* Mobile: ONE big card at a time (it wins over the small sizes above) */
-.opening-card.opening-single { --opening-width: min(78vw, 22rem); }
+.opening-card.opening-single {
+  /* As big as possible, but the card (height = width × 1.4) and the texts around it
+     must fit in the screen without scrolling: 16rem = pills, buttons and spaces */
+  --opening-width: min(78vw, 22rem, calc((100dvh - 16rem) * 0.714));
+}
 
-/* Mobile summary: all the cards found, small, 2 per row */
+/* Mobile summary: all the cards found, small, 3 per row */
 .opening-summary { justify-content: flex-start; padding-top: 32px; }
 .opening-summary-title {
   font-family: t.$font-title;
@@ -287,8 +294,8 @@
 }
 .opening-summary-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
   width: min(100%, 22rem);
   padding: 0;
   list-style: none;
@@ -301,6 +308,13 @@
 /* Desktop (after more packs): 5 cards per row */
 @media (min-width: 1024px) {
   .opening-summary-grid { grid-template-columns: repeat(5, 1fr); width: min(100%, 50rem); }
+}
+
+/* Short screens (small phones, phone turned sideways): less space, smaller cards */
+@media (max-height: 40em) {
+  .opening-stage { gap: 8px; padding: 12px 16px 16px; }
+  .opening-announcement { min-height: 0; }
+  .opening-card { --opening-width: 84px; }
 }
 
 /* Whoever asked for "reduce motion": no flying and shaking, only fades */

@@ -80,6 +80,13 @@ export default function PackOpening({ packs, summary, onDone, onBack }) {
   const allFlipped = flippedSet.size === cardList.length
   const fan = cardList.length <= 5
 
+  // While the opening is on screen the page underneath does not scroll
+  useEffect(() => {
+    const before = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => { document.body.style.overflow = before }
+  }, [])
+
   // At the start the keyboard focus goes on the pack; when the cards come out, on the first card
   // (on mobile also when the next card arrives; in the summary, on the first button)
   useEffect(() => {
