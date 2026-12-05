@@ -261,6 +261,13 @@ export default {
   'packOpening.tapACardTo': 'Tap a card to flip it',
   'packOpening.flipAll': 'Flip all',
   'packOpening.seeTheCards': 'See the cards',
+  'packOpening.tapTheCard': 'Tap the card to flip it',
+  'packOpening.cardOf': 'Card {value} of {total}',
+  'packOpening.nextCard': 'Next card',
+  'packOpening.seeSummary': 'See the summary',
+  'packOpening.skip': 'Skip to the summary',
+  'packOpening.summaryTitle': 'You found {count} cards',
+  'packOpening.backToPacks': 'Back to the packs',
 
   // fieldCard
 
@@ -589,7 +596,11 @@ export default {
   'packs.packs': 'packs',
   'packs.opening': 'Opening…',
   'packs.openPack': 'Open pack',
-  'packs.openAll': 'Open all ({availableItems})',
+  'packs.openPacks': 'Open {value} packs',
+  'packs.chooseAll': 'Choose all ({availableItems})',
+  'packs.howMany': 'How many packs to open',
+  'packs.fewer': 'One pack less',
+  'packs.more': 'One pack more',
 
   // profile
   'profile.profile': 'Profile',

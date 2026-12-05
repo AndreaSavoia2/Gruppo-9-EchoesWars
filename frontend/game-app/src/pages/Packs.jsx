@@ -42,6 +42,7 @@ export default function Packs() {
   }, [])
   const [opening, setOpening] = useState(null) // the result to show in the animation
   const [sending, setSending] = useState({ inProgress: false, error: null })
+  const [amount, setAmount] = useState(1) // how many packs to open together
 
   /** Opens the packs and shows the animation. */
   async function openPack(amount) {
@@ -57,6 +58,8 @@ export default function Packs() {
   }
 
   const availableItems = data?.availableItems ?? 0
+  // Never more than the packs owned (e.g. after opening some), never less than 1
+  const chosen = Math.min(Math.max(amount, 1), Math.max(availableItems, 1))
 
   return (
     <AppLayout activePage="collection" mobileBackground="/images/packs-background.png" desktopBackground="/images/collection-background.png">
@@ -96,11 +99,19 @@ export default function Packs() {
               <LegendaryProgress packs={data.legendary.packs} total={data.legendary.total} />
             </div>
 
-            <Button onClick={() => openPack(1)} disabled={availableItems === 0 || sending.inProgress}>
-              {sending.inProgress ? t('packs.opening') : t('packs.openPack')}
-            </Button>
+            {/* How many packs to open: − 3 + (only if there is more than one) */}
             {availableItems > 1 && (
-              <Button variant="secondary" onClick={() => openPack(availableItems)} disabled={sending.inProgress}>{t('packs.openAll', { availableItems })}</Button>
+              <div className="packs__amount" role="group" aria-label={t('packs.howMany')}>
+                <button type="button" className="packs__amount-button" onClick={() => setAmount(chosen - 1)} disabled={chosen <= 1 || sending.inProgress} aria-label={t('packs.fewer')}>−</button>
+                <output className="packs__amount-value" aria-live="polite">{chosen}</output>
+                <button type="button" className="packs__amount-button" onClick={() => setAmount(chosen + 1)} disabled={chosen >= availableItems || sending.inProgress} aria-label={t('packs.more')}>+</button>
+              </div>
+            )}
+            <Button onClick={() => openPack(chosen)} disabled={availableItems === 0 || sending.inProgress}>
+              {sending.inProgress ? t('packs.opening') : chosen === 1 ? t('packs.openPack') : t('packs.openPacks', { value: chosen })}
+            </Button>
+            {availableItems > 1 && chosen < availableItems && (
+              <Button variant="secondary" onClick={() => setAmount(availableItems)} disabled={sending.inProgress}>{t('packs.chooseAll', { availableItems })}</Button>
             )}
             {sending.error && <ErrorMessage text={sending.error} />}
           </div>
@@ -112,6 +123,7 @@ export default function Packs() {
           cardList={opening.cardList}
           summary={opening.summary}
           onDone={() => navigate('/collection')}
+          onBack={() => { setOpening(null); setAmount(1) }}
         />
       )}
     </AppLayout>

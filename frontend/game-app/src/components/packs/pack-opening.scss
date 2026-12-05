@@ -274,6 +274,30 @@
   .opening-new { font-size: 10px; padding: 0 6px; }
 }
 
+/* Mobile: ONE big card at a time (it wins over the small sizes above) */
+.opening-card.opening-single { --opening-width: min(78vw, 22rem); }
+
+/* Mobile summary: all the cards found, small, 2 per row */
+.opening-summary { justify-content: flex-start; padding-top: 32px; }
+.opening-summary-title {
+  font-family: t.$font-title;
+  font-size: 26px;
+  text-align: center;
+  text-shadow: 0 2px 6px rgb(0 0 0 / 0.6);
+}
+.opening-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  width: min(100%, 22rem);
+  padding: 0;
+  list-style: none;
+}
+.opening-summary-card {
+  position: relative;
+  aspect-ratio: 750 / 1050;
+}
+
 /* Whoever asked for "reduce motion": no flying and shaking, only fades */
 @media (prefers-reduced-motion: reduce) {
   .opening-pack,

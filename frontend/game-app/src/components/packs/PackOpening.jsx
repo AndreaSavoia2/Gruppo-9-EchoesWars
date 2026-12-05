@@ -8,11 +8,30 @@ import './PackOpening.scss'
 const SHAKE_MS = 420 // the pack shakes
 const TEAR_MS = 600 // the strip at the top flies away
 
+// Below the tablet breakpoint (48em) the cards are shown one at a time, big
+const MOBILE_QUERY = '(max-width: 47.99em)'
+
 /**
  * true if the user asked the system to reduce animations
  * @returns {boolean}
  */
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
+
+/**
+ * true on a phone screen; it updates when the screen changes size (e.g. rotation)
+ * @returns {boolean}
+ */
+function useIsMobile() {
+  const [mobile, setMobile] = useState(() => window.matchMedia?.(MOBILE_QUERY).matches ?? false)
+  useEffect(() => {
+    const query = window.matchMedia?.(MOBILE_QUERY)
+    if (!query) return
+    const update = () => setMobile(query.matches)
+    query.addEventListener('change', update)
+    return () => query.removeEventListener('change', update)
+  }, [])
+  return mobile
+}
 
 /**
  * Pack opening, full screen.
@@ -21,18 +40,21 @@ const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce
  *   2. the pack shakes, the strip flies away, rays of light come out
  *   3. the cards come out in a fan, face down: the back glows if it is Rare (blue) or Legendary (gold)
  *   4. one card is flipped at a time (or "Gira tutte"); the legendary one has sparkles and an announcement
- *   5. when they are all flipped: summary and "Vedi le carte"
+ *      On mobile: ONE big card at a time, with "Carta successiva" after flipping it
+ *   5. when they are all flipped: summary, "Vedi le carte" and "Torna alle buste"
+ *      On mobile the summary is a page of its own, with all the cards found
  * The style is in pack-opening.scss ("opening-" classes).
  *
  * @param {object} props - the component props
  * @param {object[]} props.cardList - the cards found (rarity: "Comune" | "Rara" | "Leggendaria"; isNew: true if you did not have it)
  * @param {string} props.summary - sentence like "3 comuni, 1 rara e 1 leggendaria."
  * @param {Function} props.onDone - called by the "Vedi le carte" button
+ * @param {Function} props.onBack - called by the "Torna alle buste" button
  * @returns {JSX.Element}
  */
-export default function PackOpening({ cardList, summary, onDone }) {
+export default function PackOpening({ cardList, summary, onDone, onBack }) {
   const { t, label } = useLanguage()
-  const [phase, setPhase] = useState('closed') // 'closed' → 'opening' → 'cards'
+  const [phase, setPhase] = useState('closed') // 'closed' → 'opening' → 'cards' → 'summary' (mobile only)
   const [open, setOpen] = useState(false) // the strip at the top is flying away
   const [flippedSet, setFlippedSet] = useState(() => new Set())
   const [announcement, setAnnouncement] = useState('')
@@ -43,14 +65,17 @@ export default function PackOpening({ cardList, summary, onDone }) {
   const packRef = useRef(null)
   const handRef = useRef(null)
 
+  const mobile = useIsMobile()
+  const [current, setCurrent] = useState(0) // mobile: the card shown
   const allFlipped = flippedSet.size === cardList.length
   const fan = cardList.length <= 5
 
   // At the start the keyboard focus goes on the pack; when the cards come out, on the first card
+  // (on mobile also when the next card arrives; in the summary, on the first button)
   useEffect(() => {
     if (phase === 'closed') packRef.current?.focus()
-    if (phase === 'cards') handRef.current?.querySelector('button')?.focus()
-  }, [phase])
+    if (phase === 'cards' || phase === 'summary') handRef.current?.querySelector('button')?.focus()
+  }, [phase, current])
 
   /** Opens the pack: shake → strip flying away + light → cards. */
   function openPack() {
@@ -122,6 +147,84 @@ export default function PackOpening({ cardList, summary, onDone }) {
     })
   }
 
+  /** Mobile: from the current card to the next one, or to the summary after the last. */
+  function next() {
+    setAnnouncement('')
+    if (current < cardList.length - 1) setCurrent(current + 1)
+    else setPhase('summary')
+  }
+
+  /** Mobile: skips the remaining cards and goes straight to the summary. */
+  function skipToSummary() {
+    setFlippedSet(new Set(cardList.map((_, i) => i)))
+    setAnnouncement('')
+    setPhase('summary')
+  }
+
+  /**
+   * One card of the opening (face down, it turns when tapped).
+   * @param {object} card
+   * @param {number} i - position of the card
+   * @param {boolean} [single=false] - mobile: the big card alone
+   * @returns {JSX.Element}
+   */
+  function renderCard(card, i, single = false) {
+    const pos = i - (cardList.length - 1) / 2 // -2 … 2 with 5 cards
+    const flipped = flippedSet.has(i)
+    const rarity = card.rarity === 'Rara' ? 'opening-rare' : card.rarity === 'Leggendaria' ? 'opening-legendary' : ''
+    return (
+      <li key={`${card.id ?? 'c'}-${i}`} className="pack-opening__item">
+        <button
+          type="button"
+          onClick={() => flip(i)}
+          aria-label={flipped ? t(card.isNew ? 'packOpening.cardNew' : 'packOpening.card', { name: card.name, rarity: label(card.rarity) }) : t('packOpening.cardFaceDownFlip', { value: i + 1 })}
+          className={`opening-card ${rarity} ${flipped ? 'opening-flipped' : ''} ${single ? 'opening-single' : ''}`}
+          style={{ '--opening-i': single ? 0 : i, '--opening-pos': pos, '--opening-y': `${Math.abs(pos) * 10}px` }}
+        >
+          <span className="opening-faces">
+            <span className="opening-face opening-back">
+              <img src="/icons/star.png" alt="" />
+            </span>
+            <span className="opening-face opening-front">
+              <CardImage card={card} className="pack-opening__card-image" />
+              {card.isNew && <span className="opening-new">{t('packOpening.new')}</span>}
+              {flipped && card.rarity === 'Leggendaria' && <Sparkles />}
+            </span>
+          </span>
+        </button>
+      </li>
+    )
+  }
+
+  // Buttons at the end of the opening (desktop: under the cards; mobile: in the summary)
+  const endButtons = (
+    <>
+      <button type="button" className="opening-button opening-primary" onClick={onDone}>{t('packOpening.seeTheCards')}</button>
+      <button type="button" className="opening-button" onClick={onBack}>{t('packOpening.backToPacks')}</button>
+    </>
+  )
+
+  // Mobile summary: all the cards found, small, with the sentence and the buttons
+  if (phase === 'summary') {
+    return (
+      <div className="opening-screen" role="dialog" aria-modal="true" aria-label={t('packOpening.packOpening')}>
+        <div className="opening-stage opening-summary">
+          <h2 className="opening-summary-title">{t('packOpening.summaryTitle', { count: cardList.length })}</h2>
+          {summary && <p className="opening-pill">{summary}</p>}
+          <ul className="opening-summary-grid" aria-label={t('packOpening.cardsFound')}>
+            {cardList.map((card, i) => (
+              <li key={`${card.id ?? 'c'}-${i}`} className="opening-summary-card">
+                <CardImage card={card} className="pack-opening__card-image" />
+                {card.isNew && <span className="opening-new">{t('packOpening.new')}</span>}
+              </li>
+            ))}
+          </ul>
+          <div ref={handRef} className="opening-controls">{endButtons}</div>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="opening-screen" role="dialog" aria-modal="true" aria-label={t('packOpening.packOpening')}>
       <div className={`opening-stage ${shaking ? 'opening-tremble' : ''}`}>
@@ -157,50 +260,47 @@ export default function PackOpening({ cardList, summary, onDone }) {
             )}
           </button>
         ) : (
-          <ul ref={handRef} className={`opening-hand ${fan ? 'opening-fan' : ''}`} aria-label={t('packOpening.cardsFound')}>
-            {cardList.map((card, i) => {
-              const pos = i - (cardList.length - 1) / 2 // -2 … 2 with 5 cards
-              const flipped = flippedSet.has(i)
-              const rarity = card.rarity === 'Rara' ? 'opening-rare' : card.rarity === 'Leggendaria' ? 'opening-legendary' : ''
-              return (
-                <li key={`${card.id ?? 'c'}-${i}`} className="pack-opening__item">
-                  <button
-                    type="button"
-                    onClick={() => flip(i)}
-                    aria-label={flipped ? t(card.isNew ? 'packOpening.cardNew' : 'packOpening.card', { name: card.name, rarity: label(card.rarity) }) : t('packOpening.cardFaceDownFlip', { value: i + 1 })}
-                    className={`opening-card ${rarity} ${flipped ? 'opening-flipped' : ''}`}
-                    style={{ '--opening-i': i, '--opening-pos': pos, '--opening-y': `${Math.abs(pos) * 10}px` }}
-                  >
-                    <span className="opening-faces">
-                      <span className="opening-face opening-back">
-                        <img src="/icons/star.png" alt="" />
-                      </span>
-                      <span className="opening-face opening-front">
-                        <CardImage card={card} className="pack-opening__card-image" />
-                        {card.isNew && <span className="opening-new">{t('packOpening.new')}</span>}
-                        {flipped && card.rarity === 'Leggendaria' && <Sparkles />}
-                      </span>
-                    </span>
-                  </button>
-                </li>
-              )
-            })}
-          </ul>
+          mobile ? (
+            <>
+              {/* Mobile: one big card at a time. key = the card: every card comes in with its animation */}
+              <p className="opening-pill" aria-live="polite">{t('packOpening.cardOf', { value: current + 1, total: cardList.length })}</p>
+              <ul ref={handRef} key={current} className="opening-hand" aria-label={t('packOpening.cardsFound')}>
+                {renderCard(cardList[current], current, true)}
+              </ul>
+            </>
+          ) : (
+            <ul ref={handRef} className={`opening-hand ${fan ? 'opening-fan' : ''}`} aria-label={t('packOpening.cardsFound')}>
+              {cardList.map((card, i) => renderCard(card, i))}
+            </ul>
+          )
         )}
 
         {/* Hints and controls at the bottom */}
         <div className="opening-controls" aria-live="polite">
           {phase === 'closed' && hint && <p className="opening-pill">{t(hint)}</p>}
-          {phase === 'cards' && !allFlipped && (
+          {/* Mobile: flip the card, then the next one; "Salta" goes straight to the summary */}
+          {phase === 'cards' && mobile && !flippedSet.has(current) && (
+            <>
+              <p className="opening-pill">{t('packOpening.tapTheCard')}</p>
+              <button type="button" className="opening-button" onClick={skipToSummary}>{t('packOpening.skip')}</button>
+            </>
+          )}
+          {phase === 'cards' && mobile && flippedSet.has(current) && (
+            <button type="button" className="opening-button opening-primary" onClick={next}>
+              {current < cardList.length - 1 ? t('packOpening.nextCard') : t('packOpening.seeSummary')}
+            </button>
+          )}
+          {/* Desktop: all the cards together */}
+          {phase === 'cards' && !mobile && !allFlipped && (
             <>
               <p className="opening-pill">{t('packOpening.tapACardTo')}</p>
               <button type="button" className="opening-button" onClick={flipAll}>{t('packOpening.flipAll')}</button>
             </>
           )}
-          {phase === 'cards' && allFlipped && (
+          {phase === 'cards' && !mobile && allFlipped && (
             <>
               {summary && <p className="opening-pill">{summary}</p>}
-              <button type="button" className="opening-button opening-primary" onClick={onDone}>{t('packOpening.seeTheCards')}</button>
+              {endButtons}
             </>
           )}
         </div>

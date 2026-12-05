@@ -79,3 +79,36 @@
 .packs__box-4 {
   width: 100%;
 }
+
+// How many packs to open: − N +
+.packs__amount {
+  display: flex;
+  align-items: center;
+  gap: sp.$space-xs;
+}
+
+.packs__amount-button {
+  display: grid;
+  place-items: center;
+  width: 2.75rem; // 44px, touch target
+  height: 2.75rem;
+  border: 1px solid c.$color-border;
+  border-radius: sp.$radius-pill;
+  background-color: c.$color-bg-primary;
+  font-size: t.$font-size-h3;
+  line-height: 1;
+  color: c.$color-text-primary;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}
+
+.packs__amount-value {
+  min-width: 2.5rem;
+  text-align: center;
+  font-family: t.$font-title;
+  font-size: t.$font-size-h3;
+}
