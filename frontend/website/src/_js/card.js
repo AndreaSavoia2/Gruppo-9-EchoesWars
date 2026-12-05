@@ -9,11 +9,9 @@
 const CARD_WIDTH = 750;
 const CARD_HEIGHT = 1050;
 
-// Dimensione dichiarata delle icone (il CSS poi le adatta alla carta)
-const ICON_SIZE = 128;
-
-// Sopra questa larghezza dello schermo si usano le icone "Desk" (stesso breakpoint del tablet nel CSS)
-const DESK_ICON_MEDIA = '(min-width: 48em)';
+// Dimensione dichiarata delle icone: nella griglia si usano sempre quelle "Mobile" (100x100),
+// perché sulla carta sono piccole (la versione "Desk" 400x400 servirà alla vista di dettaglio)
+const ICON_SIZE = 100;
 
 // Etichette fisse scritte sulla carta e nell'etichetta accessibile.
 const LABELS = {
@@ -24,7 +22,8 @@ const LABELS = {
     effect: 'Effetto',
     cost: 'Costo',
     attack: 'Attacco',
-    defense: 'Difesa'
+    defense: 'Difesa',
+    illustration: 'ILLUSTRAZIONE'
   },
   en: {
     school: 'School',
@@ -33,7 +32,8 @@ const LABELS = {
     effect: 'Effect',
     cost: 'Cost',
     attack: 'Attack',
-    defense: 'Defense'
+    defense: 'Defense',
+    illustration: 'ILLUSTRATION'
   }
 };
 
@@ -109,27 +109,6 @@ function createImage(url, className, width, height) {
 }
 
 /**
- * Crea un'icona con due versioni: Desk (schermi larghi) e Mobile (schermi stretti).
- * @param {string} deskUrl - icona per desktop e tablet
- * @param {string} mobileUrl - icona per mobile
- * @param {string} className - la classe CSS dell'immagine
- * @returns {HTMLPictureElement} l'elemento <picture>
- */
-function createIcon(deskUrl, mobileUrl, className) {
-  const picture = document.createElement('picture');
-
-  // il browser usa questa versione solo se la media query è vera
-  const source = document.createElement('source');
-  source.media = DESK_ICON_MEDIA;
-  source.srcset = deskUrl;
-  picture.append(source);
-
-  // altrimenti usa l'immagine di base (versione Mobile)
-  picture.append(createImage(mobileUrl, className, ICON_SIZE, ICON_SIZE));
-  return picture;
-}
-
-/**
  * Crea la zona di testo centrale: la descrizione OPPURE l'effetto (nome + testo).
  * @param {Card} card - la carta
  * @param {'it'|'en'} lang - la lingua della pagina
@@ -196,23 +175,45 @@ export function createCard(card) {
   element.setAttribute('role', 'img');
   element.setAttribute('aria-label', createLabel(card, lang));
 
-  // UNA sola variabile CSS: il colore dell'Eco (la usa lo strato colore nel CSS)
-  element.style.setProperty('--card-color', card.echoesColor);
+  // UNA sola variabile CSS: il colore dell'Eco (la usa lo strato colore nel CSS).
+  // Per Oblio non si imposta: il backend manda il nero #000000, che sulla carta coprirebbe
+  // la texture della cornice, quindi il colore lo decide il CSS (.card--echo-oblivion)
+  if (card.echoesColor && card.echoesCode !== 'OBLIVION') {
+    element.style.setProperty('--card-color', card.echoesColor);
+  }
 
-  // strato 1: illustrazione
-  element.append(createImage(card.illustrationUrl, 'card__illustration', CARD_WIDTH, CARD_HEIGHT));
+  // senza cornice dal backend: riquadro scuro con bordo dorato (strato 0), testi chiari
+  if (!card.frameUrl) {
+    element.classList.add('card--no-frame');
+    element.append(createElement('span', 'card__box'));
+  }
+
+  // strato 1: illustrazione (se manca, un riquadro vuoto)
+  if (card.illustrationUrl) {
+    element.append(createImage(card.illustrationUrl, 'card__illustration', CARD_WIDTH, CARD_HEIGHT));
+  } else {
+    element.append(createElement('span', 'card__illustration card__illustration--empty', labels.illustration));
+  }
 
   // strato 2: cornice della rarità
-  element.append(createImage(card.frameUrl, 'card__frame', CARD_WIDTH, CARD_HEIGHT));
+  if (card.frameUrl) {
+    element.append(createImage(card.frameUrl, 'card__frame', CARD_WIDTH, CARD_HEIGHT));
+  }
 
   // strato 3: colore dell'Eco, visibile solo dove la maschera (webp con trasparenza) lo permette
-  const tint = createElement('span', 'card__tint');
-  tint.style.maskImage = 'url("' + card.frameMaskUrl + '")';
-  element.append(tint);
+  if (card.frameUrl && card.frameMaskUrl) {
+    const tint = createElement('span', 'card__tint');
+    tint.style.maskImage = 'url("' + card.frameMaskUrl + '")';
+    element.append(tint);
+  }
 
-  // strato 4: icone di scuola ed Eco
-  element.append(createIcon(card.schoolIconDeskUrl, card.schoolIconMobileUrl, 'card__icon card__icon--school'));
-  element.append(createIcon(card.echoesIconDeskUrl, card.echoesIconMobileUrl, 'card__icon card__icon--echo'));
+  // strato 4: icone di scuola ed Eco (versione Mobile)
+  if (card.schoolIconMobileUrl) {
+    element.append(createImage(card.schoolIconMobileUrl, 'card__icon card__icon--school', ICON_SIZE, ICON_SIZE));
+  }
+  if (card.echoesIconMobileUrl) {
+    element.append(createImage(card.echoesIconMobileUrl, 'card__icon card__icon--echo', ICON_SIZE, ICON_SIZE));
+  }
 
   // strato 5: testi
   element.append(createElement('span', 'card__cost', card.cost));

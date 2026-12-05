@@ -6,6 +6,7 @@ import { fetchAllCards } from './api.js';
 import { createCard } from './card.js';
 import { setupFilters } from './filters.js';
 import { setupPagination } from './pagination.js';
+import { watchCardTexts } from './fit-text.js';
 
 // Messaggi di stato (caricamento, errore e bottone per riprovare) nelle due lingue.
 const MESSAGES = {
@@ -70,8 +71,11 @@ function showCards(cards, list) {
   const items = [];
   for (const card of cards) {
     const element = document.createElement('li');
-    element.append(createCard(card));
+    const cardElement = createCard(card);
+    element.append(cardElement);
     list.append(element);
+    // i testi lunghi si riducono per entrare nei loro riquadri (serve la carta già nella pagina)
+    watchCardTexts(cardElement);
     items.push({ card, element });
   }
   return items;

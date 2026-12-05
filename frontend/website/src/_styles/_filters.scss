@@ -24,7 +24,7 @@ $options-max-height: 50vh; // oltre questa altezza le opzioni scorrono
 // Riquadro: titolo, riga dei chip e (da aperto) il menu
 // ---------------------------------------------------------------
 main > form#filters:not([hidden]) {
-  @include l.content-width(l.$column-width);
+  @include l.content-width;
   @include s.stack(md);
   // Il menu aperto si posiziona rispetto al form
   position: relative;
