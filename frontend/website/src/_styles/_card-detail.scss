@@ -1,0 +1,155 @@
+// =============================================================
+// Dettaglio di una carta (dialog#card-detail, riempito da _js/card-detail.js)
+// Dentro: bottone "Chiudi", la carta grande e un pannello con tutti i dati in testo.
+// Mobile: tutto in colonna (bottone, carta, pannello) e il dialog scorre.
+// Da tablet: carta a sinistra e pannello a destra.
+// Il dialog si apre con showModal(): sfondo scuro (::backdrop), Esc e focus li gestisce il browser.
+// =============================================================
+
+@use "sass:color";
+@use "../../../shared/styles/colors" as c;
+@use "../../../shared/styles/breakpoints" as bp;
+@use "../../../shared/styles/spacing" as s;
+@use "../../../shared/styles/typography" as t;
+
+$close-size: 2.75rem; // 44px: area cliccabile minima
+$close-bar-length: 1.25rem; // 20px: lunghezza dei due trattini della "x"
+$card-max-width: 26rem; // 416px
+// Carta alta al massimo quanto lo schermo (meno i margini): il rapporto è 5:7 (750 x 1050)
+$card-width-by-height: calc((100dvh - 7rem) * 5 / 7);
+
+// La pagina dietro non scorre mentre il dialog è aperto
+body:has(dialog#card-detail[open]) {
+  overflow: hidden;
+}
+
+main > dialog#card-detail {
+  // il reset azzera i margini: senza "auto" il dialog resterebbe in alto a sinistra invece che al centro
+  margin: auto;
+  width: calc(100% - #{2 * s.$space-2xs});
+  max-width: $card-max-width + 2 * s.$space-md + 2rem;
+  max-height: calc(100dvh - #{2 * s.$space-2xs});
+  padding: s.$space-md;
+  overflow: auto;
+  border: 1px solid c.$color-border;
+  border-radius: s.$radius-lg;
+  background-color: c.$color-bg-primary;
+  color: c.$color-text-primary;
+
+  // il display va dato solo da aperto: con display sempre attivo il dialog chiuso resterebbe visibile
+  &[open] {
+    @include s.stack(md);
+    display: grid;
+  }
+
+  &::backdrop {
+    background-color: color.change(c.$color-text-primary, $alpha: 0.7);
+  }
+
+  // Bottone "Chiudi": cerchio con una "x" disegnata con due trattini (il testo è visually-hidden)
+  > button {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    justify-self: end;
+    width: $close-size;
+    height: $close-size;
+    padding: 0;
+    border: 1px solid c.$color-text-primary;
+    border-radius: s.$radius-pill;
+    background-color: c.$color-bg-primary;
+    color: c.$color-text-primary;
+    cursor: pointer;
+
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: $close-bar-length;
+      height: 2px;
+      background-color: currentColor;
+      transform: translate(-50%, -50%) rotate(45deg);
+    }
+
+    &::after {
+      transform: translate(-50%, -50%) rotate(-45deg);
+    }
+
+    &:hover {
+      background-color: c.$color-bg-secondary;
+    }
+  }
+
+  // Carta grande: il contenitore dà la larghezza, la carta prende il font-size dalla sua larghezza
+  > div {
+    container-type: inline-size;
+    width: min(100%, #{$card-max-width});
+    aspect-ratio: 5 / 7;
+    margin-inline: auto;
+
+    .card {
+      font-size: calc(100cqw / 46.875);
+    }
+  }
+
+  // Pannello con i dati
+  > article {
+    @include s.stack(sm);
+
+    > h2 {
+      margin: 0;
+    }
+
+    > h3,
+    > p {
+      margin: 0;
+    }
+
+    > dl {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: s.$space-3xs s.$space-sm;
+      margin: 0;
+
+      > dt {
+        font-weight: t.$font-weight-semibold;
+      }
+
+      > dd {
+        margin: 0;
+      }
+    }
+
+    // descrizione delle carte senza effetto: corsivo, come sulla carta
+    > p.description {
+      font-style: italic;
+    }
+  }
+
+  // Da tablet: carta a sinistra, pannello a destra, bottone in alto a destra
+  @media (min-width: bp.$bp-tablet) {
+    max-width: 60rem;
+
+    &[open] {
+      grid-template-columns: auto 1fr;
+      align-items: start;
+    }
+
+    > button {
+      position: absolute;
+      top: s.$space-sm;
+      right: s.$space-sm;
+    }
+
+    > div {
+      width: min(#{$card-max-width}, #{$card-width-by-height});
+    }
+
+    // il titolo non passa sotto il bottone
+    > article > h2 {
+      padding-right: $close-size;
+    }
+  }
+}
