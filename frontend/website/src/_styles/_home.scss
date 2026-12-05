@@ -225,6 +225,42 @@ main:has(> section > h1) {
       text-align: center;
     }
 
+    // Ventaglio di carte (sezione Carte): immagine decorativa centrata sotto il testo; da desktop
+    // sta a destra, come nel Figma, e il testo e il pulsante restano nella colonna di sinistra
+    > img {
+      display: block;
+      width: min(100%, 18rem); // 288px
+      height: auto;
+      margin-inline: auto;
+    }
+
+    @media (min-width: bp.$bp-desktop) {
+      &:has(> img) {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        // le righe vuote sopra e sotto (1fr) tengono titolo, testo e pulsante al centro
+        // dell'altezza dell'immagine, che occupa tutte le righe
+        grid-template-rows: 1fr auto auto auto 1fr;
+        column-gap: s.$space-xl;
+
+        > h3 {
+          grid-area: 2 / 1;
+        }
+
+        > p:first-of-type {
+          grid-area: 3 / 1;
+        }
+
+        > p:last-child {
+          grid-area: 4 / 1;
+        }
+
+        > img {
+          grid-area: 1 / 2 / -1;
+        }
+      }
+    }
+
     // Pulsante dentro il riquadro (stesso dorato di "Gioca")
     > p:last-child {
       > a {
