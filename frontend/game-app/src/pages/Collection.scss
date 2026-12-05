@@ -124,11 +124,16 @@
 
 .collection__grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: sp.$space-xs;
+  // Cards per row: 2 on mobile, 3 on tablet, 5 on desktop
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: sp.$space-sm;
+
+  @media (min-width: bp.$bp-tablet) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 
   @media (min-width: bp.$bp-desktop) {
-    grid-template-columns: repeat(auto-fill,128px);
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 1.25rem; // 20px
   }
 }
@@ -140,11 +145,16 @@
 
 .collection__list {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: sp.$space-xs;
+  // Cards per row: 2 on mobile, 3 on tablet, 5 on desktop
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: sp.$space-sm;
+
+  @media (min-width: bp.$bp-tablet) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 
   @media (min-width: bp.$bp-desktop) {
-    grid-template-columns: repeat(auto-fill,128px);
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 1.25rem; // 20px
   }
 }

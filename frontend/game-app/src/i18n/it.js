@@ -302,7 +302,6 @@ export default {
   'cardDetail.collection': '‹ Collezione',
   'cardDetail.cannotLoadTheCard': 'Impossibile caricare la carta. Riprova più tardi.',
   'cardDetail.enlargeTheCard': 'Ingrandisci la carta {name}',
-  'cardDetail.copies': 'copie',
   'cardDetail.theCardToSee': 'la carta per vederla in grande',
   'cardDetail.tap': 'Tocca',
   'cardDetail.click': 'Clicca',

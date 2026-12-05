@@ -84,23 +84,6 @@
   }
 }
 
-.card-detail__label {
-  position: absolute;
-  top: -0.375rem; // -6px
-  right: 0.25rem; // 4px
-  border-radius: sp.$radius-pill;
-  border-style: solid;
-  border-width: 1.5px;
-  border-color: c.$color-bg-primary;
-  background-color: c.$color-text-primary;
-  padding-inline: sp.$space-2xs;
-  padding-block: 0.125rem; // 2px
-  font-size: t.$font-size-caption;
-  line-height: 1.4;
-  font-weight: t.$font-weight-medium;
-  color: c.$color-bg-primary;
-}
-
 .card-detail__caption {
   font-size: t.$font-size-caption;
   line-height: 1.4;
@@ -154,7 +137,7 @@
 }
 
 .card-detail__section {
-  display: none;
+  display: flex;
   width: 100%;
   flex-direction: column;
   gap: 0.375rem; // 6px
@@ -164,10 +147,6 @@
   border-color: c.$color-bg-decorative;
   background-color: c.$color-bg-primary;
   padding: sp.$space-md;
-
-  @media (min-width: bp.$bp-desktop) {
-    display: flex;
-  }
 }
 
 .card-detail__heading {

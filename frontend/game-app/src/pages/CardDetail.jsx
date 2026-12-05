@@ -85,7 +85,7 @@ export default function CardDetail() {
 
         {card && (
           <div className="card-detail__column-2">
-            {/* Big card with the copies: it is a button, tapping it opens the enlarged version (6e) */}
+            {/* Big card: it is a button, tapping it opens the enlarged version (6e) */}
             <div className="card-detail__column-3">
               <button
                 type="button"
@@ -94,10 +94,6 @@ export default function CardDetail() {
                 className="card-detail__button"
               >
                 <CardImage card={card} className="card-detail__card-image" />
-                <span className="card-detail__label">
-                  ×{card.amount}
-                  <span className="visually-hidden">{t('cardDetail.copies')}</span>
-                </span>
               </button>
               {/* aria-hidden: for the screen reader the button label is enough */}
               <p aria-hidden="true" className="card-detail__caption">
@@ -117,7 +113,7 @@ export default function CardDetail() {
 
               <Stats card={card} />
 
-              {/* Desktop: abilities and copies */}
+              {/* Abilities and copies (mobile and desktop) */}
               <section className="card-detail__section">
                 <h2 className="card-detail__heading">{t('cardDetail.ability', { value: card.effect?.name ?? (card.ability ? label(card.ability) : t('cardDetail.none')) })}</h2>
                 <p>{t('cardDetail.youOwnCopiesAre', { amount: card.amount, copiesInDecks: card.copiesInDecks })}</p>

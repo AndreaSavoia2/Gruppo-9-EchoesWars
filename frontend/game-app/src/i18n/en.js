@@ -302,7 +302,6 @@ export default {
   'cardDetail.collection': '‹ Collection',
   'cardDetail.cannotLoadTheCard': 'Cannot load the card. Try again later.',
   'cardDetail.enlargeTheCard': 'Enlarge the card {name}',
-  'cardDetail.copies': 'copies',
   'cardDetail.theCardToSee': 'the card to see it in big',
   'cardDetail.tap': 'Tap',
   'cardDetail.click': 'Click',
