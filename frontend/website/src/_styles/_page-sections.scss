@@ -276,7 +276,8 @@ main > section {
 // Dal Figma: sfondo sfumato dorato (qui più chiaro), bordo dorato, ombra, titolo in
 // Cinzel grassetto con due rombi decorativi ai lati.
 // ---------------------------------------------------------------
-main > nav[aria-label="Link utili"] {
+main > nav[aria-label="Link utili"],
+main > nav[aria-label="Useful links"] {
   @include l.content-width(l.$column-width);
 
   ul {
