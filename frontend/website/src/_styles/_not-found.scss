@@ -1,0 +1,73 @@
+// =============================================================
+// Pagina 404 (404.html e en/404.html)
+// Dal Figma (mobile 2075:2921, desktop 2098:2518): sfondo crema pieno, grande "404" in Cinzel
+// marrone, titolo, frase e bottone dorato "Torna alla home", tutto centrato.
+// Si riconosce dalla classe "not-found" su <main>. Il frame mobile del Figma è a metà scala
+// (402px = 201px): 404 da 120px, titolo da 28px, testo da 16px.
+// =============================================================
+
+@use "../../../shared/styles/colors" as c;
+@use "../../../shared/styles/spacing" as s;
+@use "../../../shared/styles/breakpoints" as bp;
+@use "../../../shared/styles/typography" as t;
+@use "../../../shared/styles/buttons" as b;
+
+$number-size-mobile: 7.5rem; // 120px
+$number-size-desktop: 10rem; // 160px
+$title-size-mobile: 1.75rem; // 28px
+$text-width: 35rem; // 560px
+
+main.not-found {
+  // Sfondo crema pieno e niente spirali ai lati (come le pagine legali)
+  background: c.$color-bg-primary;
+
+  &::before,
+  &::after {
+    content: none;
+  }
+
+  // Contenuto centrato nello schermo, sopra il footer
+  align-items: center;
+  justify-content: center;
+  min-height: 70vh;
+  padding: s.$space-xl s.$space-sm;
+  text-align: center;
+
+  // Titolo: "404" enorme su una riga, poi "Pagina non trovata"
+  > h1 {
+    font-size: $title-size-mobile;
+
+    @media (min-width: bp.$bp-desktop) {
+      font-size: t.$font-size-h1-desktop;
+    }
+
+    > span {
+      display: block;
+      margin-bottom: s.$space-2xs;
+      color: c.$color-text-secondary;
+      font-size: $number-size-mobile;
+      line-height: 1.1;
+
+      @media (min-width: bp.$bp-desktop) {
+        font-size: $number-size-desktop;
+      }
+    }
+  }
+
+  // Frase: marrone, come il sottotitolo delle altre pagine
+  > p {
+    max-width: $text-width;
+    margin: 0;
+    color: c.$color-text-secondary;
+    font-size: t.$font-size-subtitle-mobile;
+    font-weight: t.$font-weight-medium;
+
+    @media (min-width: bp.$bp-desktop) {
+      font-size: t.$font-size-subtitle-desktop;
+    }
+  }
+
+  > a {
+    @include b.gold-button;
+  }
+}
