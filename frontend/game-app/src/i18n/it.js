@@ -203,7 +203,7 @@ export default {
   'modeCard.howItWorks': 'Come funziona',
 
   // playButton
-  'playButton.play': 'GIOCA',
+  'playButton.play': 'Gioca',
   'playButton.chooseTheOpponentAnd': 'Scegli lo sfidante e il mazzo',
 
   // gameCard

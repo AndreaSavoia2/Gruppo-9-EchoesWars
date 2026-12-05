@@ -203,7 +203,7 @@ export default {
   'modeCard.howItWorks': 'How it works',
 
   // playButton
-  'playButton.play': 'PLAY',
+  'playButton.play': 'Play',
   'playButton.chooseTheOpponentAnd': 'Choose the opponent and the deck',
 
   // gameCard

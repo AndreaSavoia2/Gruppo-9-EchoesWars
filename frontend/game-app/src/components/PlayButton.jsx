@@ -3,8 +3,10 @@ import { Link } from 'react-router'
 import './PlayButton.scss'
 
 /**
- * The big PLAY button: goes to the game mode choice (/play).
- * On desktop it has a very light decorative image behind.
+ * The PLAY button of the Home: goes to the game mode choice (/play).
+ * A big box with the look of the gold button of the website: the .gold-button class
+ * (styles/main.scss) uses the gold-button mixin of shared; PlayButton.scss makes it big
+ * and puts the explanation under "Gioca".
  *
  * @param {object} props - the component props
  * @param {string} [props.className='']
@@ -13,18 +15,10 @@ import './PlayButton.scss'
 export default function PlayButton({ className = '' }) {
   const { t } = useLanguage()
   return (
-    <Link
-      to="/play"
-      className={`play-button ${className}`}
-    >
-      <img
-        src="/images/play-card.png"
-        alt=""
-        className="play-button__image"
-      />
-      {/* "relative" puts the texts ABOVE the image */}
+    // The explanation is inside the link: the screen reader reads "Gioca, Scegli lo sfidante e il mazzo"
+    <Link to="/play" className={`gold-button play-button ${className}`}>
       <span className="play-button__label">{t('playButton.play')}</span>
-      <span className="play-button__label-2">{t('playButton.chooseTheOpponentAnd')}</span>
+      <span className="play-button__hint">{t('playButton.chooseTheOpponentAnd')}</span>
     </Link>
   )
 }
