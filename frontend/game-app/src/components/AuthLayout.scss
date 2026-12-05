@@ -1,0 +1,134 @@
+// Styles of AuthLayout.jsx (Login and Register pages, mobile and desktop)
+@use "../../../shared/styles/colors" as c;
+@use "../../../shared/styles/spacing" as sp;
+@use "../../../shared/styles/breakpoints" as bp;
+@use "../styles/text" as t;
+
+.auth-layout {
+  min-height: 100vh;
+  background-color: c.$color-bg-primary;
+}
+
+// --- Stage: on desktop the background image with the veil ------------------
+.auth-layout__stage {
+  @media (min-width: bp.$bp-desktop) {
+    position: relative;
+    display: flex;
+    min-height: 100vh; // no navbar: the background fills the whole screen
+    align-items: center;
+    justify-content: center;
+    padding-block: 4.5rem; // 72px
+    background: linear-gradient(rgba(c.$color-bg-primary, 0.45), rgba(c.$color-bg-primary, 0.9)),
+      url("/images/auth-background.png") center / cover no-repeat;
+  }
+}
+
+// --- Card with the form -----------------------------------------------------
+.auth-layout__card {
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+  gap: 1.25rem; // 20px
+
+  &--login {
+    padding: sp.$space-sm sp.$space-sm sp.$space-lg; // 16px 16px 32px
+    background-color: c.$color-bg-primary;
+  }
+
+  &--register {
+    padding: 0 sp.$space-sm 2.5rem; // 0 16px 40px
+    background: linear-gradient(c.$color-bg-secondary, c.$color-bg-secondary 30%, c.$color-bg-primary);
+  }
+
+  @media (min-width: bp.$bp-desktop) {
+    width: 30rem; // 480px
+    min-height: 0;
+    border: 1px solid c.$color-border;
+    border-radius: sp.$radius-lg;
+    box-shadow: 0 12px 32px rgba(c.$color-text-primary, 0.18);
+  }
+}
+
+// --- Header: symbol + kicker + title + subtitle ---------------------------------
+.auth-layout__header {
+  display: flex;
+  flex-direction: column;
+  gap: sp.$space-xs;
+  padding: 5rem sp.$space-2xs 0; // 80px 8px 0
+}
+
+.auth-layout__heading {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem; // 14px
+}
+
+.auth-layout__symbol {
+  display: flex;
+  width: 2.625rem; // 42px
+  height: 2.625rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid c.$color-text-primary;
+  border-radius: sp.$radius-sm;
+  background-color: c.$color-bg-decorative;
+}
+
+.auth-layout__titles {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.3125rem; // 5px
+  line-height: normal;
+}
+
+.auth-layout__subtitle {
+  color: c.$color-text-secondary;
+  font-size: t.$font-size-subtitle-mobile;
+}
+
+// Login: titles in Cinzel
+.auth-layout__header--login {
+  .auth-layout__kicker {
+    font-family: t.$font-title;
+    font-size: t.$font-size-h3;
+    text-transform: uppercase;
+  }
+
+  .auth-layout__title {
+    font-family: t.$font-title;
+    font-size: t.$font-size-h2;
+  }
+
+  .auth-layout__subtitle {
+    font-weight: t.$font-weight-medium;
+  }
+}
+
+// Register: titles in Inter bold
+.auth-layout__header--register {
+  .auth-layout__kicker {
+    font-weight: t.$font-weight-bold;
+    letter-spacing: 1.3px;
+    text-transform: uppercase;
+  }
+
+  .auth-layout__title {
+    font-size: t.$font-size-h1-mobile;
+    font-weight: t.$font-weight-bold;
+    letter-spacing: -0.5px;
+
+    @media (min-width: bp.$bp-desktop) {
+      font-size: t.$font-size-h1-desktop;
+    }
+  }
+
+  .auth-layout__subtitle {
+    line-height: 1.6;
+
+    @media (min-width: bp.$bp-desktop) {
+      font-size: t.$font-size-subtitle-desktop;
+    }
+  }
+}
