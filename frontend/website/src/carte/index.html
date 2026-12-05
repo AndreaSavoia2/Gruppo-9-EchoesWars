@@ -107,6 +107,12 @@
       <h2 id="gallery-title" class="visually-hidden">Galleria delle Carte</h2>
       <ul id="card-list"></ul>
       <p id="no-results" role="status" hidden>Nessuna carta da mostrare.</p>
+      <!-- paginazione: 12 carte per pagina; il JS mostra il nav solo se le pagine sono più di una e scrive lo stato ("Pagina 1 di 5") nel <p> -->
+      <nav id="pagination" aria-label="Paginazione" hidden>
+        <button type="button"><span class="visually-hidden">Precedente</span></button>
+        <p role="status"></p>
+        <button type="button"><span class="visually-hidden">Successiva</span></button>
+      </nav>
     </section>
 
   </main>
