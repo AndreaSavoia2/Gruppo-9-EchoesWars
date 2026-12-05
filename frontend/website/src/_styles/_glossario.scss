@@ -11,7 +11,6 @@
 @use "../../../shared/styles/breakpoints" as bp;
 @use "../../../shared/styles/typography" as t;
 @use "page-layout" as l;
-@use "../../../shared/styles/buttons" as b;
 @use "page-sections";
 
 // Icone (file in public/images/icons)
@@ -58,8 +57,8 @@ main > form#index {
     padding-inline: s.$space-md;
     border: 1px solid c.$color-border;
     border-radius: s.$radius-sm;
-    background: linear-gradient(to bottom, b.$button-light, c.$color-bg-decorative);
-    box-shadow: b.$pill-shadow;
+    background: linear-gradient(to bottom, page-sections.$button-light, c.$color-bg-decorative);
+    box-shadow: page-sections.$pill-shadow;
     color: c.$color-text-primary;
     font-weight: t.$font-weight-medium;
     cursor: pointer;

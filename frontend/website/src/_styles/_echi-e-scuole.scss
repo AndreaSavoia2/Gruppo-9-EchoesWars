@@ -12,7 +12,6 @@
 @use "../../../shared/styles/spacing" as s;
 @use "../../../shared/styles/breakpoints" as bp;
 @use "../../../shared/styles/typography" as t;
-@use "../../../shared/styles/buttons" as b;
 @use "page-sections";
 
 // Cerchio dell'icona (dal Figma: 128px). Le Scuole usano l'oro, gli Echi il loro colore
@@ -127,7 +126,7 @@ main > nav#index {
   margin-top: $badge-size * 0.5;
   border-width: 2px;
   border-top-width: 0;
-  background-image: linear-gradient(to bottom, transparent, b.$button-light);
+  background-image: linear-gradient(to bottom, transparent, page-sections.$button-light);
 
   // Icona dentro un cerchio con anello dorato, a cavallo del bordo superiore
   > img {

@@ -10,7 +10,6 @@
 @use "../../../shared/styles/breakpoints" as bp;
 @use "../../../shared/styles/typography" as t;
 @use "page-layout" as l;
-@use "../../../shared/styles/buttons" as b;
 @use "page-sections";
 
 // Foto dei membri (dal Figma: cerchio da 112px con anello dorato)
@@ -66,7 +65,7 @@ main:has(> #team) > header > div {
   text-align: center;
 
   > a {
-    @include b.gold-button;
+    @include page-sections.gold-button;
   }
 }
 

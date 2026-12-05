@@ -12,7 +12,6 @@
 @use "../../../shared/styles/breakpoints" as bp;
 @use "../../../shared/styles/typography" as t;
 @use "page-layout" as l;
-@use "../../../shared/styles/buttons" as b;
 @use "page-sections";
 @use "page-header" as h;
 @use "echi-e-scuole" as e;
@@ -140,7 +139,7 @@ main:has(> section > h1) {
       background:
         $icon-scroll center / 1.5rem no-repeat,
         c.$color-bg-primary;
-      box-shadow: b.$pill-shadow;
+      box-shadow: page-sections.$pill-shadow;
       animation: scroll-hint 2s ease-in-out infinite;
 
       &:hover {
@@ -158,7 +157,7 @@ main:has(> section > h1) {
     }
 
     > p > a {
-      @include b.gold-button;
+      @include page-sections.gold-button;
     }
   }
 
@@ -228,7 +227,7 @@ main:has(> section > h1) {
     // Pulsante dentro il riquadro (stesso dorato di "Gioca")
     > p:last-child {
       > a {
-        @include b.gold-button;
+        @include page-sections.gold-button;
       }
     }
 
@@ -263,7 +262,7 @@ main:has(> section > h1) {
         padding-inline: s.$space-xs;
         border-width: 2px;
         border-top-width: 0;
-        background-image: linear-gradient(to bottom, transparent, b.$button-light);
+        background-image: linear-gradient(to bottom, transparent, page-sections.$button-light);
         font-family: t.$font-title;
         font-size: t.$font-size-h3;
         font-weight: 900;
