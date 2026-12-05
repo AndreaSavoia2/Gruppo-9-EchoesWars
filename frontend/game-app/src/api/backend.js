@@ -1,67 +1,77 @@
 import { apiGet } from './client'
+import { chosenLanguage } from '../utils/language'
 
-// 🔁 "Traduttori" dal formato del backend Spring al formato che usano le pagine.
-// Così, se il backend cambia un nome di campo, si corregge SOLO qui.
+// "Translators" from the Spring backend format to the format used by the pages.
+// This way, if the backend renames a field, it only needs fixing HERE.
 
-/** Rarità per livello (tabella "tiers" del backend: 1 Comune, 2 Rara, 3 Leggendaria). */
-export const RARITA_PER_LIVELLO = { 1: 'Comune', 2: 'Rara', 3: 'Leggendaria' }
+/** Rarity by level (backend "tiers" table: 1 Common, 2 Rare, 3 Legendary). */
+export const RARITY_BY_LEVEL = { 1: 'Comune', 2: 'Rara', 3: 'Leggendaria' }
 
-/** Id delle Eco nel backend (tabella "factions"). Servono per creare un mazzo. */
-export const ID_ECHI = { Dominio: 1, Sapienza: 2, Oblio: 3, Inganno: 4 }
+/** Echo ids in the backend ("factions" table). Needed to create a deck. */
+export const ECHO_IDS = { Dominio: 1, Sapienza: 2, Oblio: 3, Inganno: 4 }
 
-/** Nomi italiani usati dal backend (servono per i filtri). */
-export const NOMI_ECHI = ['Dominio', 'Sapienza', 'Oblio', 'Inganno']
-export const NOMI_SCUOLE = ['Guerriero', 'Mago', 'Ladro']
-export const NOMI_RARITA = ['Comune', 'Rara', 'Leggendaria']
+/** Italian names used by the backend (needed for the filters). */
+export const ECHO_NAMES = ['Dominio', 'Sapienza', 'Oblio', 'Inganno']
+export const SCHOOL_NAMES = ['Guerriero', 'Mago', 'Ladro']
+export const RARITY_NAMES = ['Comune', 'Rara', 'Leggendaria']
 
 /**
- * Trasforma una carta del backend (CardResponse) nel formato delle pagine.
- * @param {object} c - carta come arriva dal backend
- * @returns {object} carta pronta per <CartaGioco> e per le pagine
+ * Turns a backend card (CardResponse) into the page format.
+ * @param {object} c - card as it comes from the backend
+ * @returns {object} card ready for <GameCard> and for the pages
  */
-export function cartaDalBackend(c) {
+export function cardFromBackend(c) {
+  // Texts in the chosen language (the backend sends Italian and English).
+  // echo, school, rarity and ability stay in Italian: they are used by filters and colours,
+  // the pages translate them on screen with label().
+  const english = chosenLanguage().code === 'en'
+  const pick = (it, en) => (english ? (en ?? it) : it)
   return {
     id: c.id,
-    codice: c.code,
-    nome: c.nameIt,
-    descrizione: c.descriptionIt,
+    code: c.code,
+    name: pick(c.nameIt, c.nameEn),
+    description: pick(c.descriptionIt, c.descriptionEn),
     atk: c.attack,
     def: c.defense,
-    costo: c.cost,
-    punti: c.cost, // nel mazzo i "punti" sono la somma dei costi (max 98)
-    eco: c.echoesNameIt,
-    scuola: c.schoolNameIt,
-    rarita: RARITA_PER_LIVELLO[c.tierLevel] ?? 'Comune',
-    quantita: c.quantity ?? 0,
-    illustrazione: c.artUrl || null,
-    cornice: c.frameImageUrl || null, // se manca, <CartaGioco> usa le cornici locali
-    // ⚠️ Il backend non manda ancora l'effetto della carta (es. "PIERCING")
-    effetto: null,
-    abilita: null,
+    cost: c.cost,
+    points: c.cost, // in a deck, "points" are the sum of the costs (max 98)
+    echo: c.echoesNameIt,
+    school: c.schoolNameIt,
+    rarity: RARITY_BY_LEVEL[c.tierLevel] ?? 'Comune',
+    amount: c.quantity ?? 0,
+    // Images: links sent by the backend (the card is drawn in layers, see GameCard.jsx)
+    illustration: c.illustrationUrl ?? c.artUrl ?? null, // null → placeholder
+    frame: c.frameUrl ?? c.frameImageUrl ?? null, // frame of the rarity
+    frameMask: c.frameMaskUrl ?? null, // parts of the frame to colour with the Echo colour
+    echoColor: c.echoesColor ?? null, // e.g. "#1765B5"
+    echoIcon: c.echoesIconMobileUrl ?? null,
+    schoolIcon: c.schoolIconMobileUrl ?? null,
+    // Effect of the card (name + rule text), null if the card has no effect
+    effect: c.effectNameIt ? { name: pick(c.effectNameIt, c.effectNameEn), text: pick(c.effectDescriptionIt, c.effectDescriptionEn) ?? '' } : null,
+    ability: c.effectNameIt ?? null, // used by the "Abilità" filter
   }
 }
 
 /**
- * Scarica TUTTE le pagine di una lista paginata del backend e le unisce.
- * Il backend risponde { content, totalPages, totalElements, currentPage }
- * e dà al massimo 10 elementi per pagina.
- * @param {string} percorso - es. "/private/collections"
- * @param {AbortSignal} signal - per annullare se la pagina viene chiusa
- * @param {string} [ordine] - parametri di ordinamento, es. "sortBy=card.id&direction=ASC"
- * @returns {Promise<{ elementi: object[], totale: number }>}
+ * Downloads ALL the pages of a paginated backend list and joins them.
+ * The backend answers { content, totalPages, totalElements, currentPage }
+ * and gives at most 10 items per page.
+ * @param {string} path - e.g. "/private/collections"
+ * @param {string} [order] - sorting parameters, e.g. "sortBy=card.id&direction=ASC"
+ * @returns {Promise<{ items: object[], total: number }>}
  */
-export async function tutteLePagine(percorso, signal, ordine = '') {
-  const elementi = []
-  let pagina = 0
-  let totalePagine = 1
-  let totale = 0
-  // Massimo 100 pagine (= 1000 elementi): un freno di sicurezza
-  while (pagina < totalePagine && pagina < 100) {
-    const dati = await apiGet(`${percorso}?pageNumber=${pagina}&pageSize=10${ordine ? `&${ordine}` : ''}`, signal)
-    elementi.push(...(dati?.content ?? []))
-    totalePagine = dati?.totalPages ?? 0
-    totale = dati?.totalElements ?? elementi.length
-    pagina++
+export async function allPages(path, order = '') {
+  const items = []
+  let page = 0
+  let pageCount = 1
+  let total = 0
+  // At most 100 pages (= 1000 items): a safety brake
+  while (page < pageCount && page < 100) {
+    const data = await apiGet(`${path}?pageNumber=${page}&pageSize=10${order ? `&${order}` : ''}`)
+    items.push(...(data?.content ?? []))
+    pageCount = data?.totalPages ?? 0
+    total = data?.totalElements ?? items.length
+    page++
   }
-  return { elementi, totale }
+  return { items, total }
 }

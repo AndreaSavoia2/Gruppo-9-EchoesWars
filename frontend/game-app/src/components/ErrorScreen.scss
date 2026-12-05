@@ -1,0 +1,82 @@
+// Styles of ErrorScreen.jsx
+@use "../../../shared/styles/colors" as c;
+@use "../../../shared/styles/spacing" as sp;
+@use "../../../shared/styles/breakpoints" as bp;
+@use "../styles/text" as t;
+
+.error-screen__column {
+  margin-inline: auto;
+  display: flex;
+  width: 100%;
+  max-width: 36rem; // 576px
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: sp.$space-md;
+  text-align: center;
+
+  @media (min-width: bp.$bp-desktop) {
+    justify-content: center;
+  }
+}
+
+.error-screen__column-2 {
+  display: flex;
+  flex-direction: column;
+  gap: sp.$space-xs;
+}
+
+.error-screen__title {
+  font-family: t.$font-title;
+  font-size: t.$font-size-h3;
+
+  @media (min-width: bp.$bp-desktop) {
+    font-size: t.$font-size-h2;
+  }
+}
+
+.error-screen__row {
+  margin-top: sp.$space-lg;
+  display: flex;
+  width: 7rem; // 112px
+  height: 7rem; // 112px
+  align-items: center;
+  justify-content: center;
+  border-radius: sp.$radius-pill;
+  border-style: solid;
+  border-width: 2px;
+  font-size: t.$font-size-h2;
+}
+
+.error-screen__column-3 {
+  margin-top: auto;
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: sp.$space-xs;
+
+  @media (min-width: bp.$bp-desktop) {
+    margin-top: sp.$space-lg;
+    flex-direction: row;
+    justify-content: center;
+    & > * {
+      width: auto;
+      min-width: 12.5rem; // 200px
+    }
+  }
+}
+
+.error-screen__icon--info {
+  border-color: c.$color-info;
+  background-color: c.$color-info-bg;
+}
+
+.error-screen__icon--error {
+  border-color: c.$color-error;
+  background-color: c.$color-error-bg;
+}
+
+.error-screen__icon--notice {
+  border-color: c.$color-bg-decorative;
+  background-color: c.$color-bg-primary;
+}
