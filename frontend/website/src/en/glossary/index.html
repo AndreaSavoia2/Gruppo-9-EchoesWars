@@ -56,6 +56,8 @@
       <input type="search" id="search" name="search" placeholder="Search for a term" autocomplete="off">
       <button type="submit">Search</button>
     </form>
+    <!-- numero di risultati: lo scrive il JS ("3 risultati"); vuoto finché non si cerca -->
+    <p id="results-count" role="status"></p>
     <p id="no-results" role="status" hidden>No terms found. Try another word.</p>
 
     <!-- terms grouped by letter -->
@@ -197,5 +199,6 @@
   <!--end of the body-->
   <!-- link to the JavaScript file -->
   <script src="/_js/main.js" type="module"></script>
+  <script src="/_js/glossary.js" type="module"></script>
 </body>
 </html>
