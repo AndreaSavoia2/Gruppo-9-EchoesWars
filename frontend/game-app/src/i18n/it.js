@@ -112,6 +112,8 @@ export default {
   'verify.okTitle': 'Profilo attivato',
   'verify.okSubtitle': 'La tua email è confermata: ora puoi accedere.',
   'verify.toLogin': 'Vai all’accesso',
+  'verify.redirect': 'Ti portiamo all’accesso tra {seconds} secondi.',
+  'verify.stay': 'Resta su questa pagina',
   'verify.invalidTitle': 'Link non valido',
   'verify.invalidSubtitle': 'Scrivi la tua email: ti mandiamo un link nuovo per attivare il profilo.',
   'verify.invalid': 'Il link non è valido, è scaduto o è già stato usato.',

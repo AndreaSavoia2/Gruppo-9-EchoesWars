@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import AuthLayout from '../components/AuthLayout'
 import AuthField from '../components/AuthField'
 import Notice from '../components/Notice'
@@ -11,11 +11,15 @@ import '../components/AuthForm.scss'
  * /verify-email?token=... · Activates the account (opened from the link in the email).
  * It sends the token to the backend as soon as the page opens. Three results:
  *   'checking' → waiting for the backend
- *   'done'     → account active: link to the Login page
+ *   'done'     → account active: back to the Login page by itself after REDIRECT_SECONDS
+ *                (the user can go at once, or stop the countdown and stay)
  *   'failed'   → link not valid or expired: the user can ask for a new one
  *
  * @returns {JSX.Element}
  */
+// Seconds before going back to the Login page by itself, after the account is activated
+const REDIRECT_SECONDS = 10
+
 export default function VerifyEmail() {
   const { t } = useLanguage()
   const [params] = useSearchParams()
@@ -26,6 +30,9 @@ export default function VerifyEmail() {
   const [email, setEmail] = useState('')
   const [sending, setSending] = useState(false)
   const [resent, setResent] = useState(false)
+  const navigate = useNavigate()
+  // Seconds left before the Login page; null = countdown stopped by the user
+  const [secondsLeft, setSecondsLeft] = useState(REDIRECT_SECONDS)
 
   // The token works only once: in development React runs the effect twice,
   // so this flag makes sure the backend is called a single time
@@ -45,6 +52,17 @@ export default function VerifyEmail() {
         setStep('failed')
       })
   }, [token, t])
+
+  // Account active: one second at a time, then the Login page (with the "account activated" message)
+  useEffect(() => {
+    if (step !== 'done' || secondsLeft === null) return
+    if (secondsLeft === 0) {
+      navigate('/login?reason=verified', { replace: true })
+      return
+    }
+    const timer = setTimeout(() => setSecondsLeft((seconds) => (seconds === null ? null : seconds - 1)), 1000)
+    return () => clearTimeout(timer)
+  }, [step, secondsLeft, navigate])
 
   /**
    * Asks the backend for a new activation email.
@@ -92,6 +110,17 @@ export default function VerifyEmail() {
             {t('verify.toLogin')}
             <img src="/icons/auth/arrow-right.svg" alt="" width="18" height="18" />
           </Link>
+          {secondsLeft !== null && (
+            <>
+              {/* aria-live: the screen reader announces the countdown */}
+              <p aria-live="polite" className="auth-form__note">
+                {t('verify.redirect', { seconds: secondsLeft })}
+              </p>
+              <button type="button" onClick={() => setSecondsLeft(null)} className="auth-form__secondary">
+                {t('verify.stay')}
+              </button>
+            </>
+          )}
         </div>
       </AuthLayout>
     )
