@@ -364,32 +364,38 @@ main:has(> section > h1) {
 
   // ---------- Regolamento: i tre passi ----------
   > section:has(> ol.steps) {
-    // I tre passi: uno sotto l'altro, testo a sinistra
+    // I tre passi: uno sotto l'altro su mobile, affiancati in tre colonne da desktop.
+    // Ogni passo è centrato: titolo e testo
     > ol.steps {
-      @include s.stack(md);
+      @include s.stack(lg);
       padding: 0;
       list-style: none;
 
+      @media (min-width: bp.$bp-desktop) {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        column-gap: s.$space-lg;
+      }
+
       > li {
         @include s.stack(sm);
-        text-align: left;
+        align-items: center;
+        text-align: center;
       }
 
       // Titolo del passo (h4, ma nel carattere dei titoli) con la stella
-      // decorativa davanti (come in Echi e Scuole)
+      // decorativa sotto, da sola su una riga e centrata
       > li > h4 {
-        display: flex;
         font-family: t.$font-title;
         font-size: t.$font-size-h3;
         font-weight: t.$font-weight-regular;
-        align-items: center;
-        gap: s.$space-xs;
 
-        &::before {
+        &::after {
           content: "";
-          flex-shrink: 0;
+          display: block;
           width: e.$star-size;
           height: e.$star-size;
+          margin: s.$space-xs auto 0;
           background: e.$icon-star center / contain no-repeat;
         }
       }
