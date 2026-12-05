@@ -1,0 +1,90 @@
+// Styles of RequestCard.jsx
+@use "../../../../shared/styles/colors" as c;
+@use "../../../../shared/styles/spacing" as sp;
+@use "../../styles/text" as t;
+
+.request-card {
+  display: flex;
+  flex-direction: column;
+  gap: sp.$space-xs;
+  border-radius: sp.$radius-lg;
+  border-style: solid;
+  border-width: 1px;
+  border-color: c.$color-border;
+  background-color: c.$color-bg-primary;
+  padding: 0.875rem; // 14px
+}
+
+.request-card__row {
+  display: flex;
+  align-items: center;
+  gap: sp.$space-xs;
+}
+
+.request-card__column {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.125rem; // 2px
+  line-height: 1.4;
+}
+
+.request-card__subheading {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: t.$font-weight-semibold;
+}
+
+.request-card__caption {
+  font-size: t.$font-size-caption;
+  font-weight: t.$font-weight-medium;
+}
+
+.request-card__label {
+  flex-shrink: 0;
+  border-radius: sp.$radius-pill;
+  border-style: solid;
+  border-width: 1px;
+  padding-inline: 0.625rem; // 10px
+  padding-block: sp.$space-3xs;
+  font-size: t.$font-size-caption;
+  line-height: 1.4;
+  font-weight: t.$font-weight-medium;
+}
+
+.request-card__caption-2 {
+  font-size: t.$font-size-caption;
+  line-height: 1.4;
+  font-weight: t.$font-weight-medium;
+}
+
+.request-card__row-2 {
+  display: flex;
+  gap: 0.625rem; // 10px
+}
+
+.request-card__button {
+  flex: 1;
+}
+
+.request-card__button-2 {
+  &--challenge {
+    width: auto;
+  }
+
+  &--not-challenge {
+    flex: 1;
+  }
+}
+
+.request-card__badge--friendship {
+  border-color: c.$color-bg-decorative;
+  background-color: c.$color-bg-secondary;
+}
+
+.request-card__badge--challenge {
+  border-color: c.$color-info;
+  background-color: c.$color-info-bg;
+}

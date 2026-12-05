@@ -1,0 +1,213 @@
+// Styles of Friends.jsx
+@use "../../../shared/styles/colors" as c;
+@use "../../../shared/styles/spacing" as sp;
+@use "../../../shared/styles/breakpoints" as bp;
+@use "../styles/text" as t;
+@use "../styles/variables" as v;
+
+.friends {
+  display: flex;
+  align-items: center;
+  gap: sp.$space-2xs;
+}
+
+.friends__input {
+  min-height: 3rem; // 48px
+  min-width: 0;
+  flex: 1;
+  border-radius: 14px;
+  border-style: solid;
+  border-width: 1.5px;
+  border-color: c.$color-text-primary;
+  background-color: c.$color-bg-primary;
+  padding-inline: 0.875rem; // 14px
+
+  &::placeholder {
+    color: v.$color-neutral;
+  }
+}
+
+.friends__button {
+  min-height: 3rem; // 48px
+  width: 7rem; // 112px
+  flex-shrink: 0;
+}
+
+.friends__column {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem; // 10px
+
+  @media (min-width: bp.$bp-desktop) {
+    gap: sp.$space-md;
+  }
+}
+
+.friends__column-2 {
+  display: flex;
+  flex-direction: column;
+  gap: sp.$space-md;
+
+  @media (min-width: bp.$bp-desktop) {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+}
+
+.friends__section {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.625rem; // 10px
+  padding-top: sp.$space-xs;
+
+  @media (min-width: bp.$bp-desktop) {
+    border-radius: sp.$radius-lg;
+    border-style: solid;
+    border-width: 1px;
+    border-color: c.$color-bg-decorative;
+    background-color: c.$color-bg-primary;
+    padding: sp.$space-sm;
+    padding-top: sp.$space-sm;
+  }
+}
+
+.friends__heading {
+  display: none;
+  font-family: t.$font-title;
+  font-size: t.$font-size-h2;
+
+  @media (min-width: bp.$bp-desktop) {
+    display: block;
+  }
+}
+
+.friends__box {
+  @media (min-width: bp.$bp-desktop) {
+    display: none;
+  }
+}
+
+.friends__skeleton {
+  height: 15rem; // 240px
+  border-radius: sp.$radius-lg;
+}
+
+.friends__text {
+  color: c.$color-text-secondary;
+}
+
+.friends__column-3 {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: sp.$space-xs;
+  border-radius: sp.$radius-lg;
+  border-style: solid;
+  border-width: 1px;
+  border-color: c.$color-bg-decorative;
+  background-color: c.$color-bg-primary;
+  padding-inline: 1.25rem; // 20px
+  padding-block: sp.$space-md;
+  text-align: center;
+}
+
+.friends__label-2 {
+  display: flex;
+  width: 4rem; // 64px
+  height: 4rem; // 64px
+  align-items: center;
+  justify-content: center;
+  border-radius: sp.$radius-pill;
+  border-style: solid;
+  border-width: 2px;
+  border-color: c.$color-bg-decorative;
+  background-color: c.$color-bg-secondary;
+  font-size: 1.5rem; // 24px
+  line-height: 1.3333;
+}
+
+.friends__subheading {
+  font-family: t.$font-title;
+  font-size: t.$font-size-h3;
+}
+
+.friends__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem; // 10px
+}
+
+.friends__item {
+  display: flex;
+  align-items: center;
+  gap: sp.$space-xs;
+  border-radius: sp.$radius-lg;
+  border-style: solid;
+  border-width: 1px;
+  border-color: c.$color-border;
+  background-color: c.$color-bg-primary;
+  padding-block: sp.$space-xs;
+  padding-right: 0.625rem; // 10px
+  padding-left: 0.875rem; // 14px
+}
+
+.friends__label-3 {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.4;
+  font-weight: t.$font-weight-semibold;
+}
+
+.friends__button-2 {
+  display: flex;
+  width: 2.75rem; // 44px
+  height: 2.75rem; // 44px
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: sp.$radius-pill;
+  border-style: solid;
+  border-width: 1.5px;
+  border-color: c.$color-error;
+
+  @media (hover: hover) {
+    &:hover {
+      background-color: c.$color-error-bg;
+    }
+  }
+}
+
+.friends__icon {
+  width: 1.5rem; // 24px
+  height: 1.5rem; // 24px
+}
+
+.friends__aside {
+  display: none;
+  width: 25rem; // 400px
+  flex-shrink: 0;
+  flex-direction: column;
+  gap: sp.$space-xs;
+  border-radius: sp.$radius-lg;
+  border-style: solid;
+  border-width: 1px;
+  border-color: c.$color-bg-decorative;
+  background-color: c.$color-bg-primary;
+  padding: sp.$space-sm;
+
+  @media (min-width: bp.$bp-desktop) {
+    display: flex;
+  }
+}
+
+.friends__heading-2 {
+  font-family: t.$font-title;
+  font-size: t.$font-size-h2;
+}
+
+.friends__text-2 {
+  color: c.$color-text-secondary;
+}

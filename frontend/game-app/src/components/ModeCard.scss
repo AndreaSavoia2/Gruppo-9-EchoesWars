@@ -1,0 +1,112 @@
+// Styles of ModeCard.jsx
+@use "../../../shared/styles/colors" as c;
+@use "../../../shared/styles/spacing" as sp;
+@use "../styles/text" as t;
+
+.mode-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: sp.$radius-lg;
+  border-style: solid;
+  border-width: 1px;
+  border-color: c.$color-border;
+  background-color: c.$color-bg-primary;
+}
+
+.mode-card__image {
+  height: 13.75rem; // 220px
+  width: 100%;
+  object-fit: cover;
+}
+
+.mode-card__column {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1.125rem; // 18px
+  padding: 1.75rem; // 28px
+}
+
+.mode-card__row {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem; // 14px
+}
+
+.mode-card__label {
+  display: flex;
+  width: 3.25rem; // 52px
+  height: 3.25rem; // 52px
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.75rem;
+  background-color: c.$color-bg-decorative;
+}
+
+.mode-card__icon {
+  width: 1.5rem; // 24px
+  height: 1.5rem; // 24px
+}
+
+.mode-card__heading {
+  font-family: t.$font-title;
+  font-size: 2.25rem; // 36px
+}
+
+.mode-card__text {
+  color: c.$color-text-secondary;
+}
+
+.mode-card__hr {
+  border-color: rgba(c.$color-border, 0.5);
+}
+
+.mode-card__text-2 {
+  line-height: 1.4;
+  font-weight: t.$font-weight-semibold;
+}
+
+.mode-card__list {
+  display: flex;
+  flex-direction: column;
+  gap: sp.$space-xs;
+}
+
+.mode-card__item {
+  display: flex;
+  align-items: center;
+  gap: sp.$space-xs;
+}
+
+.mode-card__label-2 {
+  display: flex;
+  width: 1.75rem; // 28px
+  height: 1.75rem; // 28px
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: sp.$radius-pill;
+  background-color: c.$color-bg-decorative;
+  line-height: 1.4;
+  font-weight: t.$font-weight-semibold;
+}
+
+.mode-card__label-3 {
+  margin-top: auto;
+  display: flex;
+  height: 3rem; // 48px
+  align-items: center;
+  justify-content: center;
+  border-radius: sp.$radius-pill;
+  background-color: c.$color-border;
+  padding-inline: 1.25rem; // 20px
+  font-weight: t.$font-weight-medium;
+
+  @media (hover: hover) {
+    :where(.group):hover & {
+      filter: brightness(95%);
+    }
+  }
+}
