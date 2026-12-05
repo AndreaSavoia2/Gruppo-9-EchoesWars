@@ -135,6 +135,12 @@ export function setupFilters(form, items, noResults) {
   // i bottoni che aprono e chiudono i menu
   const menuButtons = form.querySelectorAll('button[aria-controls]');
 
+  // il testo di ogni bottone quando il filtro non è attivo (es. "Scuola")
+  const baseLabels = new Map();
+  for (const button of menuButtons) {
+    baseLabels.set(button, button.textContent.trim());
+  }
+
   /**
    * Legge le caselle spuntate in questo momento.
    * @returns {Object<string, string[]>} i valori scelti, per ogni filtro
@@ -191,6 +197,34 @@ export function setupFilters(form, items, noResults) {
   }
 
   /**
+   * Aggiorna il testo dei bottoni dei menu in base alla scelta applicata.
+   * Una scelta: "Scuola: Mago". Più scelte: "Scuola (2)". Nessuna: il testo di partenza.
+   * Il bottone con un filtro attivo prende data-selected, che lo stile usa per il colore oro.
+   */
+  function updateChips() {
+    for (const button of menuButtons) {
+      const name = button.getAttribute('aria-controls').replace('filter-', '');
+      const chosen = applied[name];
+      const baseLabel = baseLabels.get(button);
+
+      if (chosen.length === 0) {
+        button.textContent = baseLabel;
+        button.removeAttribute('data-selected');
+        continue;
+      }
+
+      if (chosen.length === 1) {
+        // il nome dell'opzione è il testo della sua etichetta
+        const input = form.querySelector('input[name="' + name + '"][value="' + chosen[0] + '"]');
+        button.textContent = baseLabel + ': ' + input.parentElement.textContent.trim();
+      } else {
+        button.textContent = baseLabel + ' (' + chosen.length + ')';
+      }
+      button.setAttribute('data-selected', '');
+    }
+  }
+
+  /**
    * Mostra solo le carte che corrispondono alla scelta.
    * Dentro lo stesso filtro vale "o"; tra filtri diversi vale "e".
    * Se non ne resta nessuna compare #no-results.
@@ -211,6 +245,7 @@ export function setupFilters(form, items, noResults) {
     }
 
     noResults.hidden = visibleCount > 0;
+    updateChips();
   }
 
   // click sui bottoni: apri/chiudi un menu, oppure "Azzera" dentro un menu
