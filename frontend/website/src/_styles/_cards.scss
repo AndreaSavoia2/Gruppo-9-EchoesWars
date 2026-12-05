@@ -255,3 +255,37 @@ $number-shadow: color.change(c.$color-oblivion, $alpha: 0.6);
     cursor: pointer;
   }
 }
+
+// ---------------------------------------------------------------
+// Elenco delle carte (#card-list, riempito da _js/cards.js)
+// Griglia: 2 carte per riga su mobile, 3 da tablet, 4 da desktop.
+// Ogni <li> è un "container": la carta prende la larghezza della sua cella
+// (100cqw = larghezza del <li>) e il font-size si adatta di conseguenza,
+// così le misure in em della carta restano valide a qualsiasi larghezza.
+// ---------------------------------------------------------------
+$card-width-em: 46.875; // larghezza della carta in em (750 / 16)
+
+#card-list {
+  @include s.grid-gap;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @media (min-width: bp.$bp-tablet) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  @media (min-width: bp.$bp-desktop) {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  > li {
+    container-type: inline-size;
+  }
+
+  .card {
+    font-size: calc(100cqw / #{$card-width-em});
+  }
+}
