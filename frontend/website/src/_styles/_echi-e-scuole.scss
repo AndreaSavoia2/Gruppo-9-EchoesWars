@@ -37,9 +37,11 @@ $ornament-height: page-sections.$ornament-height;
 $ornament-line: page-sections.$ornament-line;
 
 // ---------------------------------------------------------------
-// Indice: due gruppi (Echi e Scuole), affiancati su desktop
+// Indice: due gruppi (Echi e Scuole), affiancati su desktop.
+// Solo per l'indice che ha il gruppo #index-echoes: gli altri indici (Regolamento) sono
+// elenchi singoli e si dispongono da soli in _page-sections.scss
 // ---------------------------------------------------------------
-main > nav#index {
+main > nav#index:has(> #index-echoes) {
   // Etichetta del gruppo
   > p {
     margin-top: s.$space-xs;
