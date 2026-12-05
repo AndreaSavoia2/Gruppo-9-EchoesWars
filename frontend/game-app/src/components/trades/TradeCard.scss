@@ -1,0 +1,47 @@
+// Styles of TradeCard.jsx
+@use "../../../../shared/styles/colors" as c;
+@use "../../../../shared/styles/breakpoints" as bp;
+@use "../../styles/text" as t;
+
+.trade-card__column {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem; // 6px
+  font-size: t.$font-size-caption;
+  line-height: 1.4;
+  font-weight: t.$font-weight-medium;
+}
+
+.trade-card__label {
+  color: c.$color-text-secondary;
+}
+
+.trade-card__card-image {
+  height: 7rem; // 112px
+  width: 5rem; // 80px
+
+  @media (min-width: bp.$bp-desktop) {
+    height: 6rem; // 96px
+    width: 4.25rem; // 68px
+  }
+}
+
+.trade-card__label-2 {
+  font-size: t.$font-size-body;
+  font-weight: t.$font-weight-semibold;
+  color: c.$color-text-primary;
+}
+
+.trade-card--center {
+  align-items: center;
+  text-align: center;
+}
+
+.trade-card--start {
+  align-items: flex-start;
+}
+
+.trade-card--end {
+  align-items: flex-end;
+  text-align: right;
+}
