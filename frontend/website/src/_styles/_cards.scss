@@ -366,6 +366,31 @@ $card-width-em: 46.875; // larghezza della carta in em (750 / 16)
 
   > li {
     container-type: inline-size;
+    position: relative;
+  }
+
+  // Bottone trasparente sopra la carta: apre il dettaglio (_js/cards.js)
+  > li > button {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 4%;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  // la carta si solleva appena sotto il mouse (non con prefers-reduced-motion)
+  @media (prefers-reduced-motion: no-preference) {
+    .card {
+      transition: transform 0.15s;
+    }
+
+    > li:hover .card {
+      transform: translateY(-0.25rem);
+    }
   }
 
   .card {
