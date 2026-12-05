@@ -2,15 +2,16 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import AuthLayout from '../components/AuthLayout'
 import AuthField from '../components/AuthField'
+import PasswordRules from '../components/PasswordRules'
 import { authErrorText, register, resendVerification } from '../api/auth'
 import Notice from '../components/Notice'
 import { useLanguage } from '../i18n/LanguageContext'
 import { PRIVACY_PAGE, TERMS_PAGE, siteLink } from '../data/site'
+import { isPasswordValid } from '../utils/password'
 import '../components/AuthForm.scss'
 
-// The same limits as the backend (RegisterRequest)
+// The same limit as the backend (RegisterRequest). Password rules: utils/password.js
 const MAX_USERNAME = 20
-const MIN_PASSWORD = 12
 
 /**
  * /register · Creates a new account.
@@ -32,9 +33,10 @@ export default function Register() {
   const [resent, setResent] = useState(false)
 
   // Checks done straight away in the browser, before bothering the backend
-  const tooShort = password.length > 0 && password.length < MIN_PASSWORD
+  // The password error appears when the user moves on to "repeat" with rules still missing
+  const weak = repeat.length > 0 && !isPasswordValid(password)
   const different = repeat.length > 0 && repeat !== password
-  const ready = username.trim() && email.trim() && password.length >= MIN_PASSWORD && repeat === password && accepted
+  const ready = username.trim() && email.trim() && isPasswordValid(password) && repeat === password && accepted
 
   /**
    * Sends the data to the backend.
@@ -147,8 +149,8 @@ export default function Register() {
           placeholder={t('register.passwordPlaceholder')}
           autoComplete="new-password"
           required
-          hint={t('register.passwordHint', { min: MIN_PASSWORD })}
-          error={tooShort ? t('register.passwordShort', { min: MIN_PASSWORD }) : null}
+          checklist={<PasswordRules password={password} />}
+          error={weak ? t('password.weak') : null}
         />
         <AuthField
           id="repeat"

@@ -19,6 +19,7 @@ import './AuthField.scss'
  * @param {number} [props.maxLength]
  * @param {string} [props.hint] - help text under the field
  * @param {string|null} [props.error] - error message (red)
+ * @param {React.ReactNode} [props.checklist] - list under the field (e.g. the password rules), also read by the screen reader
  * @returns {JSX.Element}
  */
 export default function AuthField({
@@ -33,12 +34,13 @@ export default function AuthField({
   maxLength,
   hint,
   error,
+  checklist,
 }) {
   const { t } = useLanguage()
   const [visible, setVisible] = useState(false)
   const isPassword = type === 'password'
   // aria-describedby: the screen reader also reads hint and error
-  const description = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ') || undefined
+  const description = [hint && `${id}-hint`, checklist && `${id}-checklist`, error && `${id}-error`].filter(Boolean).join(' ') || undefined
 
   return (
     <div className="auth-field">
@@ -76,6 +78,7 @@ export default function AuthField({
           {hint}
         </p>
       )}
+      {checklist && <div id={`${id}-checklist`}>{checklist}</div>}
       {error && (
         <p id={`${id}-error`} className="auth-field__error">
           {error}

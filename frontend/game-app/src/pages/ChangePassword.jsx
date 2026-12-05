@@ -6,14 +6,13 @@ import Notice from '../components/Notice'
 import Button from '../components/Button'
 import ErrorMessage from '../components/ErrorMessage'
 import PasswordField from '../components/PasswordField'
+import PasswordRules from '../components/PasswordRules'
 import { changePassword } from '../api/profile'
 import { useLanguage } from '../i18n/LanguageContext'
 import { clearToken, goToLogin } from '../api/token'
 import { translate } from '../i18n/translate'
+import { MIN_PASSWORD, isPasswordValid } from '../utils/password'
 import './ChangePassword.scss'
-
-// The backend wants at least 12 characters (PasswordPolicy)
-const MIN_LENGTH = 12
 
 /**
  * /profile/password · Change password.
@@ -28,11 +27,11 @@ export default function ChangePassword() {
   const [status, setStatus] = useState({ inProgress: false, error: null, isDone: false })
 
   // Checks done straight away in the browser, before bothering the backend
-  const tooShort = fields.newPassword.length > 0 && fields.newPassword.length < MIN_LENGTH
+  // The password error appears when the user moves on to "repeat" with rules still missing
+  const weak = fields.repeat.length > 0 && !isPasswordValid(fields.newPassword)
   const different = fields.repeat.length > 0 && fields.repeat !== fields.newPassword
   const equal = fields.newPassword.length > 0 && fields.newPassword === fields.current
-  const ready =
-    fields.current.length > 0 && fields.newPassword.length >= MIN_LENGTH && fields.repeat === fields.newPassword && !equal
+  const ready = fields.current.length > 0 && isPasswordValid(fields.newPassword) && fields.repeat === fields.newPassword && !equal
 
   /**
    * Updates a form field.
@@ -95,13 +94,13 @@ export default function ChangePassword() {
         <PasswordField
           id="password-nuova"
           label={t('changePassword.newPassword')}
-          hint={t('changePassword.atLeastCharacters', { MIN_LENGTH })}
+          checklist={<PasswordRules password={fields.newPassword} />}
           value={fields.newPassword}
           onTextChange={(value) => updateField('newPassword', value)}
           autocomplete="new-password"
           error={
-            tooShort
-              ? t('changePassword.thePasswordMustHave', { MIN_LENGTH })
+            weak
+              ? t('password.weak')
               : equal
                 ? t('changePassword.theNewPasswordMust')
                 : null
@@ -135,6 +134,6 @@ export default function ChangePassword() {
 function errorMessage(error) {
   if (error.status === 401) return translate('changePassword.wrongCurrent')
   if (error.status === 400 && /differ/i.test(error.message ?? '')) return translate('changePassword.theNewPasswordMust')
-  if (error.status === 400) return translate('changePassword.notValid', { min: MIN_LENGTH })
+  if (error.status === 400) return translate('changePassword.notValid', { min: MIN_PASSWORD })
   return translate('changePassword.failed')
 }

@@ -2,12 +2,12 @@ import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import AuthLayout from '../components/AuthLayout'
 import AuthField from '../components/AuthField'
+import PasswordRules from '../components/PasswordRules'
+import { isPasswordValid } from '../utils/password'
 import { authErrorText, resetPassword } from '../api/auth'
 import { useLanguage } from '../i18n/LanguageContext'
 import '../components/AuthForm.scss'
 
-// The same limit as the registration (backend)
-const MIN_PASSWORD = 12
 
 /**
  * /reset-password?token=... · Sets a new password (opened from the link in the email).
@@ -28,9 +28,10 @@ export default function ResetPassword() {
   // A link without token cannot work: we say it straight away
   const [error, setError] = useState(token ? null : t('reset.noToken'))
 
-  const tooShort = password.length > 0 && password.length < MIN_PASSWORD
+  // The password error appears when the user moves on to "repeat" with rules still missing
+  const weak = repeat.length > 0 && !isPasswordValid(password)
   const different = repeat.length > 0 && repeat !== password
-  const ready = token && password.length >= MIN_PASSWORD && repeat === password
+  const ready = token && isPasswordValid(password) && repeat === password
 
   /**
    * Sends token and new password to the backend.
@@ -72,8 +73,8 @@ export default function ResetPassword() {
           onTextChange={setPassword}
           autoComplete="new-password"
           required
-          hint={t('register.passwordHint', { min: MIN_PASSWORD })}
-          error={tooShort ? t('register.passwordShort', { min: MIN_PASSWORD }) : null}
+          checklist={<PasswordRules password={password} />}
+          error={weak ? t('password.weak') : null}
         />
         <AuthField
           id="repeat"
