@@ -31,7 +31,8 @@ export default function ChangePassword() {
   const weak = fields.repeat.length > 0 && !isPasswordValid(fields.newPassword)
   const different = fields.repeat.length > 0 && fields.repeat !== fields.newPassword
   const equal = fields.newPassword.length > 0 && fields.newPassword === fields.current
-  const ready = fields.current.length > 0 && isPasswordValid(fields.newPassword) && fields.repeat === fields.newPassword && !equal
+  const ready =
+    fields.current.length > 0 && isPasswordValid(fields.newPassword) && fields.repeat === fields.newPassword && !equal
 
   /**
    * Updates a form field.

@@ -26,6 +26,7 @@ export default {
   'password.rule.lower': 'A lower case letter',
   'password.rule.number': 'A number',
   'password.rule.special': 'A special character (e.g. ! ? @ # -)',
+  'password.rule.noSpaces': 'No spaces',
   'password.rule.met': 'done',
   'password.rule.missing': 'missing',
 
