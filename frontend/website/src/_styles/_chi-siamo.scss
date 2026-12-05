@@ -53,11 +53,14 @@ main:has(> #team) > header > div {
 }
 
 // ---------------------------------------------------------------
-// Il nostro gioco: il ventaglio di carte non c'è ancora (punto aperto),
-// finché l'<img> è vuoto non deve occupare spazio
+// Il nostro gioco: ventaglio di carte decorativo (alt vuoto), centrato tra il
+// testo e il pulsante "Gioca ora"
 // ---------------------------------------------------------------
-#game > img:not([src]) {
-  display: none;
+#game > img {
+  display: block;
+  width: min(100%, 18rem);
+  height: auto;
+  margin-inline: auto;
 }
 
 // Pulsante "Gioca ora" in fondo al riquadro: link con lo stesso stile dei
@@ -216,27 +219,8 @@ $game-swirl-opacity: 0.35;
   max-width: l.$text-width;
   margin-inline: auto;
 
-  // Da desktop le due coppie stanno una accanto all'altra: due colonne, con
-  // etichetta sopra e indirizzo sotto (le celle si riempiono per colonna)
-  @media (min-width: bp.$bp-desktop) {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    grid-template-rows: auto auto;
-    grid-auto-flow: column;
-    column-gap: s.$space-lg;
-  }
-
   dt {
     font-weight: t.$font-weight-semibold;
-
-    // Spazio tra una coppia e l'altra (su mobile sono una sotto l'altra)
-    &:not(:first-child) {
-      margin-top: s.$space-sm;
-
-      @media (min-width: bp.$bp-desktop) {
-        margin-top: 0;
-      }
-    }
   }
 
   dd a {
