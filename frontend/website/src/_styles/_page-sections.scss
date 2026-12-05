@@ -162,7 +162,7 @@ main > section > h2 {
 }
 
 // ---------------------------------------------------------------
-// Indice della pagina: elenco numerato in una colonna
+// Indice della pagina: elenco numerato (una colonna; due da desktop se è un solo elenco)
 // Dal Figma: scheda semplice (sfondo crema, bordo dorato sottile), titolo a
 // sinistra, una linea dorata sotto ogni voce, ultima compresa
 // ---------------------------------------------------------------
@@ -180,9 +180,22 @@ main > nav#index {
 
   > ol {
     display: grid;
+    // le righe restano alte quanto la voce, anche se la lista è più bassa dello spazio a disposizione
+    // (es. la colonna "Scuole" di Echi e Scuole accanto a quella degli Echi, che ha una voce in più)
+    align-content: start;
     padding: 0;
     list-style: none;
     counter-reset: index;
+  }
+
+  // Da desktop un indice con un solo elenco (Regolamento) va su due colonne, come nel Figma:
+  // le voci si riempiono per righe (1 e 2 sulla stessa riga, poi 3 e 4...).
+  // Echi e Scuole ha due elenchi e li dispone da solo (_echi-e-scuole.scss)
+  @media (min-width: bp.$bp-desktop) {
+    > ol:only-of-type {
+      grid-template-columns: repeat(2, 1fr);
+      column-gap: s.$space-xl; // 48px
+    }
   }
 
   li {
