@@ -113,11 +113,37 @@ body > header {
     padding: 0;
     border: 0;
     background: none;
-    color: c.$color-text-secondary; // colore dell'icona (currentColor)
+    // colore dell'icona (currentColor): sempre quello scuro, da chiuso e da aperto. Niente colore
+    // diverso all'hover: sul touch l'hover resta "appiccicato" dopo il tocco e cambierebbe il colore
+    color: c.$color-text-primary;
     cursor: pointer;
 
-    &:hover {
-      color: c.$color-text-primary;
+    // Le tre righe dell'icona (dal basso: line 1, 2, 3) ruotano attorno al proprio centro
+    svg line {
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      svg line {
+        transition: transform 0.2s ease, opacity 0.2s ease;
+      }
+    }
+
+    // Menu aperto: le tre righe diventano una "x", così si capisce che lo stesso bottone chiude.
+    // La riga di mezzo sparisce; la prima e la terza (a 5,5px dal centro) si incrociano ruotando.
+    &[aria-expanded="true"] svg {
+      line:nth-child(1) {
+        transform: translateY(5.5px) rotate(45deg);
+      }
+
+      line:nth-child(2) {
+        opacity: 0;
+      }
+
+      line:nth-child(3) {
+        transform: translateY(-5.5px) rotate(-45deg);
+      }
     }
   }
 
