@@ -1,0 +1,8 @@
+// Styles of AppGuard.jsx
+@use "../../../shared/styles/colors" as c;
+@use "../styles/text" as t;
+
+.app-guard__caption {
+  font-size: t.$font-size-caption;
+  color: c.$color-text-secondary;
+}

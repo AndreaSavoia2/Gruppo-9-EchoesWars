@@ -1,167 +1,257 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
-import Scheletro from '../components/Scheletro'
-import MessaggioErrore from '../components/MessaggioErrore'
-import LatoGiocatore from '../components/replay/LatoGiocatore'
-import ImmagineCarta from '../components/carta/ImmagineCarta'
-import { useFetch } from '../hooks/useFetch'
-import { useUtente } from '../context/UtenteContext'
-import { getReplay } from '../api/partite'
+import Skeleton from '../components/Skeleton'
+import ErrorMessage from '../components/ErrorMessage'
+import PlayerSide from '../components/replay/PlayerSide'
+import CardImage from '../components/card/CardImage'
+import { useUser } from '../context/UserContext'
+import { useLanguage } from '../i18n/LanguageContext'
+import { getReplay } from '../api/matches'
+import '../components/replay/battle.scss'
+import './Replay.scss'
 
-// Quanto dura ogni momento del round (in millisecondi)
-const DURATA = { carte: 1500, scontro: 1500, esito: 2000 }
+// Style of the Pause / x2 / Skip buttons (like the Exit button)
+const CONTROL_CLASSES =
+  'replay__control'
+
+// How long every moment of the round lasts (in milliseconds)
+const DURATION = { cards: 1500, clash: 1500, outcome: 2000 }
 
 /**
- * G7 / G7b / G7c / DG6 · battaglia automatica a schermo intero. Si usa in 2 punti:
- *   /partita/:id/battaglia → subito dopo il matchmaking (modo="battaglia")
- *       fine → schermata "Hai vinto / Hai perso"   ·   Esci → Home
- *   /partita/:id/replay    → "Rivedi partita" dai dettagli (modo="replay")
- *       fine → torna ai dettagli                     ·   Esci → torna ai dettagli
+ * Automatic full-screen battle. It is used in 2 places:
+ *   /match/:id/battle → right after matchmaking (way="battle")
+ *       end → "Hai vinto / Hai perso" screen   ·   Exit → Home
+ *   /match/:id/replay → "Rivedi partita" from the details (way="replay")
+ *       end → back to the details              ·   Exit → back to the details
  *
- * @param {object} props - le proprietà del componente
- * @param {string} [props.modo='replay']
+ * @param {object} props - the component props
+ * @param {'battle'|'replay'} [props.way='replay']
  * @returns {JSX.Element}
  */
-export default function Replay({ modo = 'replay' }) {
+export default function Replay({ way = 'replay' }) {
+  const { t } = useLanguage()
   const { id } = useParams()
   const navigate = useNavigate()
-  const caricaReplay = useCallback((signal) => getReplay(id, signal), [id])
-  const { dati: replay, caricamento, errore } = useFetch(caricaReplay)
-  const { dati: utente } = useUtente()
+  const [replay, setReplay] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
 
-  // A che punto siamo: quale round (indice) e quale momento
-  const [indice, setIndice] = useState(0)
-  const [momento, setMomento] = useState('carte') // 'carte' → 'scontro' → 'esito'
+  /** Downloads the replay of the match */
+  async function load() {
+    try {
+      setReplay(await getReplay(id))
+      setError(null)
+    } catch (err) {
+      setError(err)
+    } finally {
+      setLoading(false)
+    }
+  }
 
-  const dettagli = `/partita/${id}/dettagli`
-  const fine = modo === 'battaglia' ? `/partita/${id}` : dettagli
-  const uscita = modo === 'battaglia' ? '/' : dettagli
-  const round = replay?.round[indice]
-
-  // Fa avanzare il replay da solo, un momento alla volta
+  // [id] = again every time id changes
   useEffect(() => {
-    if (!round) return
+    load()
+  }, [id])
+  const { data: user } = useUser()
+
+  // Where we are: which round (index) and which moment
+  const [index, setIndex] = useState(0)
+  const [moment, setMoment] = useState('cards') // 'cards' → 'clash' → 'outcome'
+  // Controls: pause and speed (1 normal, 2 double)
+  const [paused, setPaused] = useState(false)
+  const [speed, setSpeed] = useState(1)
+
+  const details = `/match/${id}/details`
+  const end = way === 'battle' ? `/match/${id}` : details
+  const exitTarget = way === 'battle' ? '/' : details
+  const round = replay?.round[index]
+
+  // Moves the replay forward by itself, one moment at a time
+  useEffect(() => {
+    if (!round || paused) return
     const timer = setTimeout(() => {
-      if (momento === 'carte') setMomento('scontro')
-      else if (momento === 'scontro') setMomento('esito')
-      else if (indice < replay.round.length - 1) {
-        setIndice(indice + 1)
-        setMomento('carte')
+      if (moment === 'cards') setMoment('clash')
+      else if (moment === 'clash') setMoment('outcome')
+      else if (index < replay.round.length - 1) {
+        setIndex(index + 1)
+        setMoment('cards')
       } else {
-        // finito! replace = il tasto "indietro" non fa ripartire la battaglia
-        navigate(fine, { replace: true })
+        // finished! replace = the "back" key does not restart the battle
+        navigate(end, { replace: true })
       }
-    }, DURATA[momento])
+    }, DURATION[moment] / speed)
     return () => clearTimeout(timer)
-  }, [round, momento, indice, replay, navigate, fine])
+  }, [round, moment, index, replay, navigate, end, paused, speed])
 
-  // Tasto Esc = come il bottone "Esci"
+  // Esc key = like the "Esci" (exit) button
   useEffect(() => {
-    const premi = (evento) => evento.key === 'Escape' && navigate(uscita, { replace: true })
-    window.addEventListener('keydown', premi)
-    return () => window.removeEventListener('keydown', premi)
-  }, [navigate, uscita])
+    const onKey = (event) => event.key === 'Escape' && navigate(exitTarget, { replace: true })
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [navigate, exitTarget])
 
-  // Nel momento "esito" mostriamo la situazione di FINE round
-  const stato = momento === 'esito' ? round?.dopo : round
-  const inScontro = momento === 'scontro'
+  // In the "outcome" moment we show the situation at the END of the round
+  const status = moment === 'outcome' ? round?.after : round
+  const inClash = moment === 'clash'
+
+  // What to animate for every side ("you" or "opponent"):
+  //   cards   → the card "enters" (flies from the deck) if in the previous round the place was empty
+  //   outcome → the DEF drops from the one at the start of the round, the destroyed card flies to the discards,
+  //             the heart pulses if the HP dropped
+  const previous = index > 0 ? replay?.round[index - 1].after : null
+  /**
+   * The animations of one side in this moment of the round.
+   * @param {'you'|'opponent'} who - which side
+   * @returns {object} props to pass to <PlayerSide>
+   */
+  function animations(who) {
+    if (!round) return {}
+    if (moment === 'cards') return { entering: Boolean(round[who].card) && !previous?.[who].card }
+    if (moment === 'outcome') {
+      return {
+        previousDef: round[who].card?.def,
+        destroyed: !round.after[who].card && round[who].card ? round[who].card : null,
+        previousHp: round[who].hp,
+      }
+    }
+    return {}
+  }
 
   return (
-    <main className="relative isolate flex min-h-screen flex-col items-center justify-between overflow-hidden bg-testo py-2 lg:justify-center lg:gap-4 lg:py-8">
-      {/* Sfondo arena scurito */}
-      <picture aria-hidden="true">
-        <source media="(min-width: 1024px)" srcSet="/images/modalita-casuale.png" />
-        <img src="/images/sfondo-gioca.png" alt="" className="absolute inset-0 -z-10 size-full object-cover opacity-40" />
-      </picture>
-
-      {/* Bottone per uscire: in battaglia porta alla Home, nel replay ai dettagli.
-          Il risultato resta comunque nella Cronologia. */}
-      {/* replace = col tasto "indietro" del browser non si rientra nella battaglia */}
-      <Link
-        to={uscita}
-        replace
-        className="absolute top-1.5 left-3 z-10 flex min-h-11 w-20 items-center justify-center rounded-full border-[1.5px] border-testo bg-sfondo font-medium hover:bg-sfondo-secondario lg:top-6 lg:left-6"
+    // The frame cuts what goes out of the screen while the field shakes (no scrollbars)
+    <div className="replay-frame">
+      <main
+        className={`replay ${
+          inClash ? 'battle-shake' : ''
+        } ${paused ? 'battle-paused' : ''}`}
+        style={{ '--battle-speed': speed }}
       >
-        Esci
-      </Link>
-
-      {caricamento && <Scheletro className="m-auto h-40 w-72 rounded-2xl" />}
-      {errore && (
-        <div className="m-auto rounded-2xl bg-sfondo p-4">
-          <MessaggioErrore testo="Impossibile caricare il replay." />
-        </div>
-      )}
-
-      {stato && (
-        <>
-          <div className="mt-12 lg:mt-0">
-            <LatoGiocatore nome={replay.avversario.nome} stato={stato.avversario} inAlto nascondiCarta={inScontro} />
+        {/* Darkened arena background */}
+        <picture aria-hidden="true">
+          <source media="(min-width: 1024px)" srcSet="/images/random-mode.png" />
+          <img src="/images/play-background.png" alt="" className="replay__image" />
+        </picture>
+  
+        {/* Button to exit: in battle it goes to the Home, in the replay to the details.
+            The result stays in the History anyway. */}
+        {/* replace = with the browser "back" key you do not go back into the battle */}
+        <Link
+          to={exitTarget}
+          replace
+          className="replay__link"
+        >{t('replay.exit')}</Link>
+  
+        {/* Controls: Pause · Speed · Skip to the end */}
+        {round && (
+          <div className="replay__row">
+            <button type="button" onClick={() => setPaused(!paused)} aria-pressed={paused} className={CONTROL_CLASSES}>
+              {paused ? t('replay.resume') : t('replay.pause')}
+            </button>
+            <button
+              type="button"
+              onClick={() => setSpeed(speed === 1 ? 2 : 1)}
+              aria-pressed={speed === 2}
+              aria-label={speed === 1 ? t('replay.doubleSpeed') : t('replay.normalSpeed')}
+              className={CONTROL_CLASSES}
+            >
+              {speed === 1 ? 'x2' : 'x1'}
+            </button>
+            <button type="button" onClick={() => navigate(end, { replace: true })} className={CONTROL_CLASSES}>{t('replay.skip')}</button>
           </div>
-
-          {/* Centro: numero del round, scontro o messaggio di esito */}
-          <div className="relative flex flex-1 items-center justify-center lg:flex-none" aria-live="polite">
-            {inScontro ? (
-              <Scontro round={round} />
-            ) : momento === 'esito' && round.esito ? (
-              <div className="rounded-2xl bg-sfondo px-5 py-3 text-center leading-[1.4]">
-                <p className="font-semibold">{round.esito.titolo}</p>
-                <p className="text-didascalia font-medium text-errore">{round.esito.dettaglio}</p>
-              </div>
-            ) : (
-              <p className="rounded-full border-[1.5px] border-oro-bordo bg-oro px-3.5 py-1.5 leading-[1.4] font-semibold lg:border-2 lg:px-5 lg:py-2 lg:text-[22px]">
-                Round {round.numero} / {replay.roundMax}
-              </p>
-            )}
+        )}
+  
+        {loading && <Skeleton className="replay__skeleton" />}
+        {error && (
+          <div className="replay__box">
+            <ErrorMessage text={t('replay.cannotLoadTheReplay')} />
           </div>
-
-          <LatoGiocatore nome={`Tu · ${utente?.nome ?? ''}`} stato={stato.tu} nascondiCarta={inScontro} />
-
-          <p className="mt-2 hidden rounded-full bg-sfondo px-4.5 py-2.5 text-didascalia leading-[1.4] font-medium lg:block">
-            La battaglia è automatica: guarda come si scontrano le carte.
-          </p>
-        </>
-      )}
-    </main>
-  )
-}
-
-/**
- * Le due carte si scontrano al centro, con i danni subiti
- *
- * @param {object} props - le proprietà del componente
- * @param {*} props.round
- * @returns {JSX.Element}
- */
-function Scontro({ round }) {
-  const { avversario, tu } = round
-  return (
-    <div className="relative h-72 w-56">
-      <div className="absolute top-0 right-4 rotate-6">
-        <ImmagineCarta carta={avversario.carta} className="h-44 w-31" />
-      </div>
-      <div className="absolute bottom-0 left-4 -rotate-6">
-        <ImmagineCarta carta={tu.carta} className="h-44 w-31" />
-      </div>
-      {round.dannoAvversario > 0 && <Danno valore={round.dannoAvversario} className="-top-2 -right-6" />}
-      {round.dannoTu > 0 && <Danno valore={round.dannoTu} className="bottom-6 -left-8" />}
+        )}
+  
+        {status && (
+          <>
+            <div className="replay__box-2">
+              <PlayerSide
+                name={replay.opponent.name}
+                status={status.opponent}
+                atTop
+                hideCard={inClash}
+                speed={speed}
+                {...animations('opponent')}
+              />
+            </div>
+  
+            {/* Middle: round number, clash or outcome message */}
+            <div className="replay__row-2" aria-live="polite">
+              {inClash ? (
+                <Clash round={round} />
+              ) : moment === 'outcome' && round.outcome ? (
+                <div className="replay__box-3 battle-outcome">
+                  <p className="replay__text">{round.outcome.title}</p>
+                  <p className="replay__caption">{round.outcome.detail}</p>
+                </div>
+              ) : (
+                <p
+                  key={round.count}
+                  className="replay__text-2 battle-pop">{t('replay.round', { count: round.count, roundMax: replay.roundMax })}
+                </p>
+              )}
+            </div>
+  
+            <PlayerSide
+              name={`Tu · ${user?.name ?? ''}`}
+              status={status.you}
+              hideCard={inClash}
+              speed={speed}
+              {...animations('you')}
+            />
+  
+            <p className="replay__caption-2">{t('replay.theBattleIsAutomatic')}</p>
+          </>
+        )}
+      </main>
     </div>
   )
 }
 
 /**
- * Numero rosso del danno subito durante lo scontro (es. −3).
+ * The two cards clash in the middle, with the damage taken
  *
- * @param {object} props - le proprietà del componente
- * @param {*} props.valore
+ * @param {object} props - the component props
+ * @param {object} props.round
+ * @returns {JSX.Element}
+ */
+function Clash({ round }) {
+  const { opponent, you } = round
+  return (
+    <div className="replay__clash">
+      {/* Attack: the cards dash towards each other, then the impact: flash in the middle */}
+      <div className="replay__clash-box battle-attack-down">
+        <CardImage card={opponent.card} className="replay__clash-card-image" />
+      </div>
+      <div className="replay__clash-box-2 battle-attack-up">
+        <CardImage card={you.card} className="replay__clash-card-image-2" />
+      </div>
+      <div className="battle-flash" aria-hidden="true" />
+      {round.opponentDamage > 0 && <Damage value={round.opponentDamage} className="replay__clash-damage" />}
+      {round.yourDamage > 0 && <Damage value={round.yourDamage} className="replay__clash-damage-2" />}
+    </div>
+  )
+}
+
+/**
+ * Red number of the damage taken during the clash (e.g. −3).
+ *
+ * @param {object} props - the component props
+ * @param {number} props.value
  * @param {string} props.className
  * @returns {JSX.Element}
  */
-function Danno({ valore, className }) {
+function Damage({ value, className }) {
   return (
     <span
-      className={`absolute font-titolo text-[40px] text-errore [text-shadow:0_0_2px_#fff9f0,0_0_2px_#fff9f0] ${className}`}
+      className={`replay__damage battle-damage ${className}`}
     >
-      −{valore}
+      −{value}
     </span>
   )
 }

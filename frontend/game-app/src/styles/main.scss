@@ -1,0 +1,22 @@
+// ==========================================================================
+// MAIN STYLE OF THE GAME-APP (imported once, in src/main.jsx)
+//
+// 1. shared: fonts, reset and text styles common to website, game-app and backoffice
+// 2. base and animations of the app
+// 3. shared components used as global classes (e.g. .gold-button)
+// The styles of every component are in the .scss file next to it
+// (e.g. components/MatchRow.jsx → components/MatchRow.scss).
+// ==========================================================================
+
+@use "../../../shared/styles/main";
+@use "base";
+@use "animations";
+@use "../../../shared/styles/buttons" as b;
+
+// Gold button of shared (gradient, gold border, diamonds), the same as the website.
+// Here and not in the component files: shared/styles/_buttons.scss loads the
+// typography of shared, which writes CSS (body, h1…). Used in a component file it
+// would repeat that CSS; here it is written once, together with the rest of shared.
+.gold-button {
+  @include b.gold-button;
+}

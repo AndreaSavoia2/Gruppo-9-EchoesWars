@@ -1,0 +1,73 @@
+// Styles of EnlargedCard.jsx
+@use "../../../../shared/styles/colors" as c;
+@use "../../../../shared/styles/spacing" as sp;
+@use "../../../../shared/styles/breakpoints" as bp;
+@use "../../styles/text" as t;
+
+.enlarged-card {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 1.25rem; // 20px
+}
+
+.enlarged-card__button {
+  position: absolute;
+  inset: 0;
+  background-color: c.$color-text-primary;
+  opacity: 85%;
+}
+
+.enlarged-card__column {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.875rem; // 14px
+
+  @media (min-width: bp.$bp-desktop) {
+    gap: sp.$space-sm;
+  }
+}
+
+.enlarged-card__button-2 {
+  display: flex;
+  min-height: 2.75rem; // 44px
+  width: 7.5rem; // 120px
+  align-items: center;
+  justify-content: center;
+  border-radius: sp.$radius-pill;
+  border-style: solid;
+  border-width: 1.5px;
+  border-color: c.$color-text-primary;
+  background-color: c.$color-bg-primary;
+  font-weight: t.$font-weight-medium;
+
+  @media (min-width: bp.$bp-desktop) {
+    width: 8.125rem; // 130px
+  }
+}
+
+.enlarged-card__card-image {
+  aspect-ratio: 560/785;
+  width: min(22.625rem, calc(100vw - 2.5rem)); // min(362px, calc(100vw - 40px))
+  border-radius: 0.5rem;
+  object-fit: cover;
+
+  @media (min-width: bp.$bp-desktop) {
+    height: min(49.0625rem, calc(100vh - 8.75rem)); // min(785px, calc(100vh - 140px))
+    width: auto;
+    border-radius: 1.5rem;
+  }
+}
+
+.enlarged-card__text {
+  width: 100%;
+  text-align: center;
+  line-height: 1.4;
+  font-weight: t.$font-weight-semibold;
+  color: c.$color-bg-primary;
+}

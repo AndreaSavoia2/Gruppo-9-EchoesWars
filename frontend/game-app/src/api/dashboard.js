@@ -1,53 +1,36 @@
-import { apiGet } from './client'
-import { getBuste } from './buste'
-import { getRichieste } from './richieste'
+import { getPacks } from './packs'
+import { getRequests } from './requests'
+import { getMatchHistory, getTrials } from './progress'
 
 /**
- * I dati della Home. ⚠️ GET /dashboard NON è ancora nel backend:
- * se non risponde, i dati vengono presi dagli altri endpoint (vedi sotto).
+ * The Home data, built from the backend endpoints (there is no single /dashboard endpoint):
+ *   new requests          ← GET /private/friendships/requests/received
+ *   guaranteed legendary  ← GET /private/packs/purchases/unopened (+ progress)
+ *   recent matches        ← GET /matches/completed (the last 3)
+ *   Echo Trials           ← GET /private/missions (3 not completed yet)
+ * If one of them does not answer, its box shows "Presto disponibile" and the rest of the Home still works.
  *
- * Risposta attesa:
+ * Result:
  * {
- *   "richiesteNuove": 2,                       // numero di richieste non lette
- *   "leggendaria": { "buste": 7, "totale": 10 },
- *   "ultimePartite": [
- *     { "id": 1, "esito": "vittoria", "avversario": "@nome", "round": 14 }
- *   ],                                         // esito: "vittoria" oppure "sconfitta"
- *   "prove": {
- *     "completate": 3,
- *     "totali": 12,
- *     "inEvidenza": [
- *       { "id": 1, "titolo": "...", "ricompensa": "10 crediti", "fatto": 0, "totale": 1 }
- *     ]
- *   }
+ *   newRequests: 2,
+ *   legendary: { packs: 7, total: 10 },
+ *   recentMatches: [{ id, outcome: "victory", opponent: "Con il mazzo Aethyra", detail: "Oggi, 21:30" }],
+ *   trials: { completedCount: 3, totals: 12, highlighted: [{ id, title, reward, progress, total }] }
  * }
  *
- * @param {AbortSignal} signal
+ * @returns {Promise<object>}
  */
-export async function getDashboard(signal) {
-  try {
-    return await apiGet('/dashboard', signal)
-  } catch (errore) {
-    if (errore.name === 'AbortError') throw errore
-    return dashboardDaAltriEndpoint(signal)
-  }
-}
+export async function getDashboard() {
+  const [requests, packs, matches, trials] = await Promise.allSettled([getRequests(), getPacks(), getMatchHistory(), getTrials()])
+  // allSettled: every call is waited for, even if one of them fails
+  const value = (result) => (result.status === 'fulfilled' ? result.value : null)
 
-/**
- * ⚠️ Il backend non ha ancora /dashboard: costruiamo la Home con gli endpoint che esistono.
- *   ✅ richieste nuove       ← GET /private/friendships/requests/received
- *   ✅ leggendaria garantita ← GET /private/packs/purchases/unopened (+ progresso)
- *   ⏳ ultime partite e Prove degli Echi: null → la Home mostra "Presto disponibile"
- * Se anche questi endpoint non rispondono, la Home mostra comunque saluto e GIOCA.
- * @param {AbortSignal} signal
- * @returns {Promise<{ richiesteNuove: number, leggendaria: object|null, ultimePartite: null, prove: null }>}
- */
-async function dashboardDaAltriEndpoint(signal) {
-  const [richieste, buste] = await Promise.allSettled([getRichieste(signal), getBuste(signal)])
   return {
-    richiesteNuove: richieste.status === 'fulfilled' ? richieste.value.length : 0,
-    leggendaria: buste.status === 'fulfilled' ? buste.value.leggendaria : null,
-    ultimePartite: null,
-    prove: null,
+    newRequests: value(requests)?.length ?? 0,
+    legendary: value(packs)?.legendary ?? null,
+    recentMatches: value(matches)?.slice(0, 3) ?? null,
+    trials: value(trials)
+      ? { ...value(trials), highlighted: value(trials).trials.filter((t) => !t.claimed).slice(0, 3) }
+      : null,
   }
 }

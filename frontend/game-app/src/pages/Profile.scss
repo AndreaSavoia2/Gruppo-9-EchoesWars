@@ -1,0 +1,142 @@
+// Styles of Profile.jsx
+@use "../../../shared/styles/colors" as c;
+@use "../../../shared/styles/spacing" as sp;
+@use "../../../shared/styles/breakpoints" as bp;
+@use "../styles/text" as t;
+
+.profile__column {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem; // 10px
+
+  @media (min-width: bp.$bp-desktop) {
+    gap: sp.$space-md;
+  }
+}
+
+.profile__skeleton {
+  margin-top: sp.$space-xs;
+  height: 20rem; // 320px
+  border-radius: sp.$radius-lg;
+}
+
+.profile__column-2 {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem; // 10px
+  padding-top: sp.$space-xs;
+
+  @media (min-width: bp.$bp-desktop) {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: sp.$space-md;
+    padding-top: 0;
+  }
+}
+
+.profile__column-3 {
+  display: flex;
+  flex-direction: column;
+  gap: sp.$space-sm;
+
+  @media (min-width: bp.$bp-desktop) {
+    flex: 1;
+  }
+}
+
+.profile__list {
+  display: flex;
+  gap: 0.625rem; // 10px
+
+  @media (min-width: bp.$bp-desktop) {
+    gap: sp.$space-3xs;
+  }
+}
+
+.profile__row {
+  display: flex;
+  flex: 1;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: 0.125rem; // 2px
+  border-radius: 14px;
+  background-color: c.$color-bg-secondary;
+  padding-block: sp.$space-xs;
+}
+
+.profile__term {
+  font-size: t.$font-size-caption;
+  line-height: 1.4;
+  font-weight: t.$font-weight-medium;
+  color: c.$color-text-secondary;
+}
+
+.profile__value {
+  font-family: t.$font-title;
+  font-size: t.$font-size-h3;
+
+  @media (min-width: bp.$bp-desktop) {
+    font-size: t.$font-size-h2;
+  }
+}
+
+
+
+
+.profile__section-2 {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem; // 10px
+
+  @media (min-width: bp.$bp-desktop) {
+    width: 25rem; // 400px
+    flex-shrink: 0;
+    gap: sp.$space-xs;
+  }
+}
+
+.profile__heading-2 {
+  display: none;
+  font-family: t.$font-title;
+  font-size: t.$font-size-h2;
+
+  @media (min-width: bp.$bp-desktop) {
+    display: block;
+  }
+}
+
+.profile__list-2 {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem; // 10px
+
+  @media (min-width: bp.$bp-desktop) {
+    gap: sp.$space-xs;
+  }
+}
+
+.profile__button-2 {
+  width: 100%;
+
+  @media (min-width: bp.$bp-desktop) {
+    min-height: 3rem; // 48px
+  }
+}
+
+.profile__text {
+  color: c.$color-text-secondary;
+}
+
+.profile__only-mobile {
+  @media (min-width: bp.$bp-desktop) {
+    display: none;
+  }
+}
+
+.profile__only-desktop {
+  display: none;
+
+  @media (min-width: bp.$bp-desktop) {
+    display: block;
+  }
+}
