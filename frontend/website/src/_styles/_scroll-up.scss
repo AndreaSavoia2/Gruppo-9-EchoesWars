@@ -1,0 +1,44 @@
+// =============================================================
+// Pulsante "Torna su" (fisso in basso a destra, su tutte le pagine)
+// Lo crea main.js: compare dopo aver scorso una schermata e riporta in cima.
+// Stile come la freccia dell'hero della Home: freccia marrone in un cerchio
+// chiaro con bordo dorato, ma senza animazione.
+// =============================================================
+
+@use "../../../shared/styles/colors" as c;
+@use "../../../shared/styles/spacing" as s;
+@use "../../../shared/styles/buttons" as b;
+
+$icon-up: url("/images/icons/icon-chevron-up-brown.svg");
+$scroll-up-size: 3rem; // 48px, sopra i 44px dei bersagli da toccare
+
+body > button.scroll-up {
+  position: fixed;
+  right: s.$space-sm; // 16px dal bordo; da tablet un po' più staccato
+  bottom: s.$space-sm;
+  z-index: 5; // sotto all'header (10) e al menu aperto
+  width: $scroll-up-size;
+  height: $scroll-up-size;
+  padding: 0;
+  border: 2px solid c.$color-border;
+  border-radius: s.$radius-pill;
+  background:
+    $icon-up center / 1.5rem no-repeat,
+    c.$color-bg-primary;
+  box-shadow: b.$pill-shadow;
+  cursor: pointer;
+
+  &:hover {
+    filter: brightness(0.96);
+  }
+
+  // senza questo il display del bottone vincerebbe sull'attributo hidden
+  &[hidden] {
+    display: none;
+  }
+
+  @media (min-width: 48em) {
+    right: s.$space-md; // 24px
+    bottom: s.$space-md;
+  }
+}

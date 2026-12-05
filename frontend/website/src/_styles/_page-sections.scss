@@ -2,7 +2,7 @@
 // Parti comuni delle pagine interne a capitoli:
 //  - indice della pagina (nav#index)
 //  - capitoli come riquadri con cornice dorata, sul gradiente della pagina
-//  - titolo con linea, link "Torna all'indice", box "Esempio"
+//  - titolo con linea, box "Esempio"
 //  - link utili a fine pagina
 // =============================================================
 
@@ -15,7 +15,6 @@
 @use "page-layout" as l;
 
 // Icone (file in public/images/icons)
-$icon-arrow-up: url("/images/icons/icon-arrow-up.svg");
 $icon-diamonds: url("/images/icons/icon-diamonds.svg");
 
 // Sfondo della pagina: gradiente chiaro, giallo caldo e azzurro cielo
@@ -240,37 +239,9 @@ main > section {
     margin-inline: auto;
   }
 
-  // Il link finale sta al centro
-  > p:has(> a[href="#index"]) {
-    text-align: center;
-  }
-
   // Grassetto: solo per le regole da non perdere
   strong {
     font-weight: t.$font-weight-semibold;
-  }
-
-  // ---------- Link "Torna all'indice" ----------
-  > p:last-child > a[href="#index"] {
-    @include s.touch-target;
-    display: inline-flex;
-    align-items: center;
-    gap: s.$space-3xs;
-    color: c.$color-text-secondary;
-    font-weight: t.$font-weight-medium;
-    text-decoration: none;
-
-    // Freccia verso l'alto (decorativa)
-    &::before {
-      content: "";
-      width: 1rem; // 16px
-      height: 1rem;
-      background: $icon-arrow-up center / contain no-repeat;
-    }
-
-    &:hover {
-      text-decoration: underline;
-    }
   }
 
   // ---------- Box evidenziato ("Esempio") ----------

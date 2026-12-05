@@ -1,6 +1,7 @@
 // main.js: script comune a tutte le pagine del sito.
 // 1. Menu hamburger su mobile (apre e chiude il pannello con i link).
 // 2. Voce attiva della navbar (aria-current="page" sul link della pagina in cui siamo).
+// 3. Pulsante "Torna su" fisso in basso a destra (compare dopo aver scorso una schermata).
 
 // Nome accessibile del bottone ☰ nelle due lingue: cambia con lo stato del menu
 const MENU_LABELS = {
@@ -97,5 +98,51 @@ function markCurrentPage() {
   }
 }
 
+// Nome accessibile del pulsante "Torna su" nelle due lingue
+const SCROLL_UP_LABEL = { it: 'Torna su', en: 'Back to top' };
+
+/**
+ * Crea il pulsante "Torna su": sta fuori dall'HTML delle pagine perché è uguale ovunque.
+ * È nascosto (attributo hidden, quindi non raggiungibile con Tab) finché non si è scorso
+ * più di una schermata; al clic riporta in cima. Con prefers-reduced-motion niente scorrimento
+ * animato. In cima il focus passa al <body>, così il Tab successivo riparte dal link
+ * "Salta al contenuto" invece di perdersi sul pulsante che si nasconde.
+ */
+function setupScrollUp() {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'scroll-up';
+  button.hidden = true;
+  const label = document.documentElement.lang === 'en' ? SCROLL_UP_LABEL.en : SCROLL_UP_LABEL.it;
+  button.setAttribute('aria-label', label);
+  button.title = label;
+  document.body.append(button);
+
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let waiting = false;
+
+  // controlla la posizione al massimo una volta per frame
+  function update() {
+    waiting = false;
+    button.hidden = window.scrollY <= window.innerHeight;
+  }
+
+  window.addEventListener('scroll', () => {
+    if (!waiting) {
+      waiting = true;
+      window.requestAnimationFrame(update);
+    }
+  }, { passive: true });
+
+  button.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+    document.body.tabIndex = -1;
+    document.body.focus({ preventScroll: true });
+  });
+
+  update();
+}
+
 setupMenu();
 markCurrentPage();
+setupScrollUp();
