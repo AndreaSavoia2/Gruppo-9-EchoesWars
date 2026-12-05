@@ -1,0 +1,374 @@
+// =============================================================
+// Carta (componente .card, costruito da _js/card.js)
+// Strati dal basso: illustrazione, cornice, strato colore, icone, testi.
+// Riferimento: carta di 750 x 1050 "punti". Posizioni in % (rispetto alla carta);
+// testi in em: la dimensione della carta si cambia solo con il font-size
+// del .card (1em = 16 punti, quindi la carta è larga 46.875em).
+// Misure (zone) dal componente React; font, colori e minimi dalle specifiche della carta.
+// =============================================================
+
+@use "sass:color";
+@use "../../../shared/styles/colors" as c;
+@use "../../../shared/styles/breakpoints" as bp;
+@use "../../../shared/styles/spacing" as s;
+@use "../../../shared/styles/buttons" as b;
+@use "../../../shared/styles/typography" as t;
+@use "page-layout" as l;
+
+// Misure di riferimento della carta
+$ref-width: 750;
+$ref-height: 1050;
+
+// Font usati solo dentro la carta (i @font-face sono in shared/styles/_fonts.scss);
+// il ripiego è Georgia finché i file non sono caricati
+$font-card-name: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+$font-card-text: "EB Garamond", Georgia, "Times New Roman", serif;
+$font-card-number: "Playfair Display", Georgia, "Times New Roman", serif;
+
+// Colore dei numeri (costo, ATK, DEF) e delle scritte sulla fascia: crema della palette.
+// Se il contrasto sul colore dell'Eco non bastasse, i numeri passano al bianco #fff.
+$light-text: c.$color-bg-primary;
+
+// Ombra dei numeri e delle scritte sulla fascia: nero del gruppo con trasparenza
+$text-shadow-color: color.change(c.$color-oblivion, $alpha: 0.67);
+
+// ---------------------------------------------------------------
+// Funzione e mixin
+// ---------------------------------------------------------------
+
+// Da misura di riferimento (punti su 750 x 1050) a em: 16 punti = 1em
+@function ref-em($units) {
+  @return $units * 0.0625em;
+}
+
+// Posiziona un elemento con gli angoli (sinistra, alto, destra, basso)
+// presi dal riferimento 750 x 1050; il calc() lo trasforma in % della carta
+@mixin place($left, $top, $right, $bottom) {
+  left: calc(#{$left} / #{$ref-width} * 100%);
+  top: calc(#{$top} / #{$ref-height} * 100%);
+  width: calc((#{$right} - #{$left}) / #{$ref-width} * 100%);
+  height: calc((#{$bottom} - #{$top}) / #{$ref-height} * 100%);
+}
+
+// ---------------------------------------------------------------
+// Placeholder (stili in comune)
+// ---------------------------------------------------------------
+
+// ogni strato è posizionato sopra la carta; l'ordine nell'HTML è l'ordine di sovrapposizione
+%layer {
+  position: absolute;
+}
+
+// strato grande come tutta la carta
+%layer-full {
+  @extend %layer;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+// testo centrato nel suo riquadro
+%centered-text {
+  @extend %layer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  line-height: 1.05;
+}
+
+// numeri grandi (costo, ATK, DEF): Playfair Display nero 900, fissi (non si riducono)
+%big-number {
+  @extend %centered-text;
+  font-family: $font-card-number;
+  font-size: ref-em(88);
+  font-weight: 900;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: $light-text;
+  text-shadow: 0 ref-em(3) ref-em(6) $text-shadow-color;
+}
+
+// scritte "Scuola: ..." ed "Eco: ..." sulla fascia della carta
+%strip-text {
+  @extend %layer;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  font-size: ref-em(26);
+  font-weight: t.$font-weight-bold;
+  line-height: 1;
+  white-space: nowrap;
+  color: $light-text;
+  text-shadow: 0 ref-em(2) ref-em(4) $text-shadow-color;
+}
+
+// ---------------------------------------------------------------
+// Carta
+// ---------------------------------------------------------------
+
+.card {
+  // il font-size decide la dimensione della carta (mobile first)
+  font-size: 0.35rem; // 5.6px: carta larga 262px
+  position: relative;
+  // la carta crea un suo "gruppo": il multiply dello strato colore agisce solo sulle sue immagini
+  isolation: isolate;
+  width: ref-em($ref-width);
+  aspect-ratio: #{$ref-width} / #{$ref-height};
+  font-family: $font-card-text;
+  // i testi sulla pergamena e il nome ereditano questo colore (scuro: sono sul chiaro)
+  color: c.$color-text-primary;
+  user-select: none;
+
+  @media (min-width: bp.$bp-tablet) {
+    font-size: 0.5rem; // 8px: carta larga 375px
+  }
+
+  // senza cornice dal backend: riquadro scuro, quindi i testi diventano chiari
+  &--no-frame {
+    color: $light-text;
+  }
+
+  // Oblio: sulla carta il nero puro coprirebbe la texture della cornice (moltiplica),
+  // quindi usa il grigio scuro della palette. Il JS non imposta --card-color per Oblio.
+  &--echo-oblivion {
+    --card-color: #{c.$color-oblivion-card};
+  }
+
+  // riquadro scuro con bordo dorato (solo se manca la cornice)
+  &__box {
+    @extend %layer-full;
+    border: ref-em(12) solid c.$color-border;
+    border-radius: 4%;
+    background-color: c.$color-text-primary;
+  }
+
+  // strato 1: illustrazione (riempie la finestra della cornice, che copre i bordi)
+  &__illustration {
+    @extend %layer;
+    @include place(44, 112, 706, 636);
+    object-fit: cover;
+    object-position: 50% 30%;
+
+    // manca l'illustrazione: riquadro scuro con la scritta (decorativa) al centro
+    &--empty {
+      display: grid;
+      place-items: center;
+      background-image: radial-gradient(
+        circle at 50% 35%,
+        c.$color-text-secondary,
+        c.$color-text-primary 80%
+      );
+      font-family: $font-card-name;
+      font-size: ref-em(26);
+      font-weight: t.$font-weight-bold;
+      letter-spacing: 0.2em;
+      color: color.change($light-text, $alpha: 0.4);
+    }
+  }
+
+  // strato 2: cornice della rarità
+  &__frame {
+    @extend %layer-full;
+    pointer-events: none;
+  }
+
+  // strato 3: colore dell'Eco, applicato solo dove la maschera (maskImage, impostata dal JS) è visibile;
+  // multiply = il colore si mescola a texture e ombre della cornice
+  &__tint {
+    @extend %layer-full;
+    background-color: var(--card-color);
+    mix-blend-mode: multiply;
+    mask-size: 100% 100%;
+    mask-repeat: no-repeat;
+    pointer-events: none;
+  }
+
+  // strato 4: icone di scuola ed Eco, a sinistra delle scritte sulla fascia
+  &__icon {
+    @extend %layer;
+    object-fit: contain;
+
+    &--school {
+      @include place(118, 642, 174, 698);
+    }
+
+    &--echo {
+      @include place(440, 642, 496, 698);
+    }
+  }
+
+  // strato 5: testi
+  &__cost {
+    @include place(56, 50, 136, 130);
+    @extend %big-number;
+  }
+
+  &__attack {
+    @include place(135, 891, 235, 981);
+    @extend %big-number;
+  }
+
+  &__defense {
+    @include place(515, 891, 615, 981);
+    @extend %big-number;
+  }
+
+  // nome nella targhetta in alto: Cormorant Garamond, una riga sola (il JS lo riduce
+  // fino al minimo di 27 punti; se ancora non entra viene tagliato con "...")
+  &__name {
+    @include place(190, 43, 640, 105);
+    @extend %centered-text;
+    font-family: $font-card-name;
+    font-size: ref-em(40);
+    font-weight: t.$font-weight-bold;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__school {
+    @include place(190, 645, 392, 695);
+    @extend %strip-text;
+  }
+
+  &__echo {
+    @include place(515, 645, 695, 695);
+    @extend %strip-text;
+  }
+
+  // zona della pergamena: descrizione oppure effetto (il JS riduce il testo fino al minimo di 22 punti)
+  &__body {
+    @include place(80, 742, 672, 864);
+    @extend %layer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    font-size: ref-em(29);
+
+    &--effect {
+      font-size: ref-em(25);
+    }
+  }
+
+  &__body-inner {
+    width: 100%;
+    text-align: center;
+    line-height: 1.18;
+  }
+
+  // testo troppo lungo anche alla grandezza minima: il JS aggiunge --clamped e imposta --lines
+  // (le righe che entrano); il resto è tagliato con i puntini "…"
+  &__body--clamped &__effect-text,
+  &__body--clamped &__description {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: var(--lines);
+    line-clamp: var(--lines);
+  }
+
+  // descrizione (carte senza effetto): EB Garamond corsivo 500
+  &__description {
+    margin: 0;
+    font-style: italic;
+    font-weight: t.$font-weight-medium;
+  }
+
+  // nome dell'effetto: EB Garamond 700
+  &__effect-name {
+    display: block;
+    margin-bottom: 0.25em;
+    font-weight: t.$font-weight-bold;
+  }
+
+  // testo dell'effetto: EB Garamond 400
+  &__effect-text {
+    margin: 0;
+    font-weight: t.$font-weight-regular;
+  }
+}
+
+// ---------------------------------------------------------------
+// Messaggi di stato della pagina Carte (creati da _js/cards.js)
+// Caricamento: solo testo centrato. Errore (role="alert"): riquadro con i
+// colori di feedback e bottone "Riprova". Senza messaggio il contenitore è vuoto.
+// ---------------------------------------------------------------
+#cards-status[role] {
+  @include s.stack(md);
+  // colonna stretta e centrata, con un margine ai lati anche sul mobile
+  width: calc(100% - #{2 * s.$space-sm});
+  max-width: 40rem; // 640px
+  margin-inline: auto;
+  align-items: center;
+  text-align: center;
+
+  p {
+    margin: 0;
+  }
+
+  // errore: colori di feedback (contrasto testo/sfondo 12,5:1); il testo dice già
+  // cosa è successo, il colore da solo non porta informazione
+  &[role="alert"] {
+    @include s.card-padding;
+    border: 1px solid c.$color-error;
+    border-radius: s.$radius-md;
+    background-color: c.$color-error-bg;
+    color: c.$color-text-primary;
+  }
+
+  button {
+    @include b.gold-button;
+    cursor: pointer;
+  }
+}
+
+// ---------------------------------------------------------------
+// Elenco delle carte (#card-list, riempito da _js/cards.js)
+// Griglia: 2 carte per riga su mobile, 3 da tablet, 4 da desktop.
+// Ogni <li> è un "container": la carta prende la larghezza della sua cella
+// (100cqw = larghezza del <li>) e il font-size si adatta di conseguenza,
+// così le misure in em della carta restano valide a qualsiasi larghezza.
+// ---------------------------------------------------------------
+// Il riquadro della galleria è più largo e con meno margine delle altre pagine, perché le carte
+// siano il più grandi possibile (il testo sulla carta è piccolo): su mobile quasi a tutto schermo
+// (carte da ~170px invece di 146px), da tablet largo come il contenuto del sito (1200px).
+main > section:has(> #card-list) {
+  width: calc(100% - #{2 * s.$space-2xs});
+  padding: s.$space-2xs;
+
+  @media (min-width: bp.$bp-tablet) {
+    @include l.content-width;
+    @include s.card-padding;
+  }
+}
+
+$card-width-em: 46.875; // larghezza della carta in em (750 / 16)
+
+#card-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  // su mobile poco spazio tra le carte (le fa più grandi); da tablet il gap normale
+  gap: s.$space-xs;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @media (min-width: bp.$bp-tablet) {
+    @include s.grid-gap;
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  @media (min-width: bp.$bp-desktop) {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  > li {
+    container-type: inline-size;
+  }
+
+  .card {
+    font-size: calc(100cqw / #{$card-width-em});
+  }
+}

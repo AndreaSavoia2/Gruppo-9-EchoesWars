@@ -49,21 +49,17 @@
     </header>
 
     <!-- filters: each button opens a menu (fieldset) with the options; the JS handles opening, "Apply" and "Reset" -->
-    <form id="filters" aria-labelledby="filters-title">
-      <h2 id="filters-title">[TESTO DA INSERIRE]</h2>
+    <form id="filters" aria-labelledby="filters-title" hidden>
+      <h2 id="filters-title">Filter cards</h2>
       <ul>
         <li>
           <button type="button" aria-expanded="false" aria-controls="filter-school">School</button>
           <fieldset id="filter-school" hidden>
             <legend>School</legend>
-            <ul>
-              <li><label><input type="checkbox" name="school" value="warriors"> Warriors</label></li>
-              <li><label><input type="checkbox" name="school" value="rogues"> Rogues</label></li>
-              <li><label><input type="checkbox" name="school" value="mages"> Mages</label></li>
-            </ul>
+            <ul></ul>
             <div>
-              <button type="submit">[TESTO DA INSERIRE]</button>
-              <button type="reset">[TESTO DA INSERIRE]</button>
+              <button type="submit">Apply</button>
+              <button type="reset">Reset</button>
             </div>
           </fieldset>
         </li>
@@ -71,15 +67,10 @@
           <button type="button" aria-expanded="false" aria-controls="filter-echo">Echo</button>
           <fieldset id="filter-echo" hidden>
             <legend>Echo</legend>
-            <ul>
-              <li><label><input type="checkbox" name="echo" value="dominion"> Dominion</label></li>
-              <li><label><input type="checkbox" name="echo" value="knowledge"> Knowledge</label></li>
-              <li><label><input type="checkbox" name="echo" value="deception"> Deception</label></li>
-              <li><label><input type="checkbox" name="echo" value="oblivion"> Oblivion</label></li>
-            </ul>
+            <ul></ul>
             <div>
-              <button type="submit">[TESTO DA INSERIRE]</button>
-              <button type="reset">[TESTO DA INSERIRE]</button>
+              <button type="submit">Apply</button>
+              <button type="reset">Reset</button>
             </div>
           </fieldset>
         </li>
@@ -87,57 +78,47 @@
           <button type="button" aria-expanded="false" aria-controls="filter-rarity">Rarity</button>
           <fieldset id="filter-rarity" hidden>
             <legend>Rarity</legend>
-            <ul>
-              <li><label><input type="checkbox" name="rarity" value="common"> Common</label></li>
-              <li><label><input type="checkbox" name="rarity" value="rare"> Rare</label></li>
-              <li><label><input type="checkbox" name="rarity" value="legendary"> Legendary</label></li>
-            </ul>
+            <ul></ul>
             <div>
-              <button type="submit">[TESTO DA INSERIRE]</button>
-              <button type="reset">[TESTO DA INSERIRE]</button>
+              <button type="submit">Apply</button>
+              <button type="reset">Reset</button>
             </div>
           </fieldset>
         </li>
         <li>
-          <button type="button" aria-expanded="false" aria-controls="filter-ability">[TESTO DA INSERIRE]</button>
+          <button type="button" aria-expanded="false" aria-controls="filter-ability">Ability</button>
           <fieldset id="filter-ability" hidden>
-            <legend>[TESTO DA INSERIRE]</legend>
-            <ul>
-              <li><label><input type="checkbox" name="ability" value="assault"> [TESTO DA INSERIRE]</label></li>
-              <li><label><input type="checkbox" name="ability" value="fury"> [TESTO DA INSERIRE]</label></li>
-              <li><label><input type="checkbox" name="ability" value="piercing"> [TESTO DA INSERIRE]</label></li>
-              <li><label><input type="checkbox" name="ability" value="berserker"> [TESTO DA INSERIRE]</label></li>
-              <li><label><input type="checkbox" name="ability" value="resistance"> [TESTO DA INSERIRE]</label></li>
-              <li><label><input type="checkbox" name="ability" value="reflect"> [TESTO DA INSERIRE]</label></li>
-              <li><label><input type="checkbox" name="ability" value="sacrifice"> [TESTO DA INSERIRE]</label></li>
-              <li><label><input type="checkbox" name="ability" value="guardian"> [TESTO DA INSERIRE]</label></li>
-              <li><label><input type="checkbox" name="ability" value="healing"> [TESTO DA INSERIRE]</label></li>
-              <li><label><input type="checkbox" name="ability" value="drain"> [TESTO DA INSERIRE]</label></li>
-              <li><label><input type="checkbox" name="ability" value="sabotage"> [TESTO DA INSERIRE]</label></li>
-              <li><label><input type="checkbox" name="ability" value="curse"> [TESTO DA INSERIRE]</label></li>
-              <li><label><input type="checkbox" name="ability" value="memory"> [TESTO DA INSERIRE]</label></li>
-              <li><label><input type="checkbox" name="ability" value="doom"> [TESTO DA INSERIRE]</label></li>
-            </ul>
+            <legend>Ability</legend>
+            <ul></ul>
             <div>
-              <button type="submit">[TESTO DA INSERIRE]</button>
-              <button type="reset">[TESTO DA INSERIRE]</button>
+              <button type="submit">Apply</button>
+              <button type="reset">Reset</button>
             </div>
           </fieldset>
+        </li>
+        <li>
+          <button type="reset">Reset all filters</button>
         </li>
       </ul>
     </form>
 
-    <!-- gallery: all cards come from the catalogue (fetch), the JS fills the list with one <li><img> per card (alt = card name) -->
+    <!-- gallery: all cards come from the catalogue (fetch); the JS fills the list with one <li> per card, and each card is built in layers (images + HTML text, accessible label on the card). The JS also handles the loading message, the error and #no-results when there are no cards -->
     <section aria-labelledby="gallery-title">
-      <h2 id="gallery-title" class="visually-hidden">[TESTO DA INSERIRE]</h2>
+      <h2 id="gallery-title" class="visually-hidden">Card Gallery</h2>
       <ul id="card-list"></ul>
-      <p id="no-results" role="status" hidden>[TESTO DA INSERIRE]</p>
+      <p id="no-results" role="status" hidden>No cards to show.</p>
+      <!-- pagination: 12 cards per page; the JS shows the nav only when there is more than one page and writes the status ("Page 1 of 5") in the <p> -->
+      <nav id="pagination" aria-label="Pagination" hidden>
+        <button type="button"><span class="visually-hidden">Previous</span></button>
+        <p role="status"></p>
+        <button type="button"><span class="visually-hidden">Next</span></button>
+      </nav>
     </section>
 
   </main>
   <load src="_partials/footer-en.html"/>
   <!--end of the body-->
-  <!-- link to the JavaScript file -->
-  <!-- <script src="/_js/main.js" type="module"></script> -->
+  <!-- link to the JavaScript file for card list-->
+  <script src="/_js/cards.js" type="module"></script>
 </body>
 </html>

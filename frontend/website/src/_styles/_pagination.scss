@@ -1,0 +1,75 @@
+// =============================================================
+// Paginazione della pagina Carte (nav#pagination, gestita da _js/pagination.js)
+// Due bottoni tondi con una freccia ("<" e ">") e lo stato ("Pagina 2 di 5") in mezzo.
+// Il testo "Precedente" / "Successiva" resta nell'HTML (visually-hidden) per gli screen
+// reader. Il nav è nascosto (hidden) se c'è una sola pagina.
+// =============================================================
+
+@use "../../../shared/styles/colors" as c;
+@use "../../../shared/styles/spacing" as s;
+@use "../../../shared/styles/typography" as t;
+
+$icon-chevron: url("/images/icons/icon-chevron-down.svg");
+$arrow-size: 1.5rem; // 24px
+
+main > section > nav#pagination:not([hidden]) {
+  @include s.inline-gap;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: s.$space-md;
+
+  // Stato: "Pagina 2 di 5"
+  > p {
+    margin: 0;
+    font-weight: t.$font-weight-medium;
+  }
+
+  // Bottone tondo (almeno 44px: touch-target), con bordo e colori come i chip dei filtri
+  > button {
+    @include s.touch-target;
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 1;
+    padding: 0;
+    border: 1px solid c.$color-text-primary;
+    border-radius: s.$radius-pill;
+    background-color: c.$color-bg-primary;
+    color: c.$color-text-primary;
+    cursor: pointer;
+
+    // Freccia: l'icona "freccia giù" girata di lato. Si usa come maschera e non come sfondo,
+    // così prende il colore del testo (currentColor) e cambia anche da disattivata
+    &::before {
+      content: "";
+      width: $arrow-size;
+      height: $arrow-size;
+      background-color: currentColor;
+      -webkit-mask: $icon-chevron center / contain no-repeat;
+      mask: $icon-chevron center / contain no-repeat;
+    }
+
+    // Precedente: freccia a sinistra "<"
+    &:first-of-type::before {
+      transform: rotate(90deg);
+    }
+
+    // Successiva: freccia a destra ">"
+    &:last-of-type::before {
+      transform: rotate(-90deg);
+    }
+
+    &:hover:not(:disabled) {
+      background-color: c.$color-bg-secondary;
+    }
+
+    // Prima o ultima pagina: il bottone non serve e si vede più spento
+    &:disabled {
+      border-color: c.$color-disabled;
+      color: c.$color-disabled;
+      cursor: not-allowed;
+    }
+  }
+}

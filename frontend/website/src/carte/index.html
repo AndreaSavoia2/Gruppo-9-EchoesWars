@@ -49,18 +49,14 @@
     </header>
 
     <!-- filtri: ogni bottone apre un menu (fieldset) con le opzioni; il JS gestisce apertura, "Applica" e "Azzera" -->
-    <form id="filters" aria-labelledby="filters-title">
+    <form id="filters" aria-labelledby="filters-title" hidden>
       <h2 id="filters-title">Filtra le carte</h2>
       <ul>
         <li>
           <button type="button" aria-expanded="false" aria-controls="filter-school">Scuola</button>
           <fieldset id="filter-school" hidden>
             <legend>Scuola</legend>
-            <ul>
-              <li><label><input type="checkbox" name="school" value="warriors"> Guerrieri</label></li>
-              <li><label><input type="checkbox" name="school" value="rogues"> Furfanti</label></li>
-              <li><label><input type="checkbox" name="school" value="mages"> Maghi</label></li>
-            </ul>
+            <ul></ul>
             <div>
               <button type="submit">Applica</button>
               <button type="reset">Azzera</button>
@@ -71,12 +67,7 @@
           <button type="button" aria-expanded="false" aria-controls="filter-echo">Eco</button>
           <fieldset id="filter-echo" hidden>
             <legend>Eco</legend>
-            <ul>
-              <li><label><input type="checkbox" name="echo" value="dominion"> Dominio</label></li>
-              <li><label><input type="checkbox" name="echo" value="knowledge"> Sapienza</label></li>
-              <li><label><input type="checkbox" name="echo" value="deception"> Inganno</label></li>
-              <li><label><input type="checkbox" name="echo" value="oblivion"> Oblio</label></li>
-            </ul>
+            <ul></ul>
             <div>
               <button type="submit">Applica</button>
               <button type="reset">Azzera</button>
@@ -87,11 +78,7 @@
           <button type="button" aria-expanded="false" aria-controls="filter-rarity">Rarità</button>
           <fieldset id="filter-rarity" hidden>
             <legend>Rarità</legend>
-            <ul>
-              <li><label><input type="checkbox" name="rarity" value="common"> Comune</label></li>
-              <li><label><input type="checkbox" name="rarity" value="rare"> Rara</label></li>
-              <li><label><input type="checkbox" name="rarity" value="legendary"> Leggendaria</label></li>
-            </ul>
+            <ul></ul>
             <div>
               <button type="submit">Applica</button>
               <button type="reset">Azzera</button>
@@ -102,42 +89,36 @@
           <button type="button" aria-expanded="false" aria-controls="filter-ability">Abilità</button>
           <fieldset id="filter-ability" hidden>
             <legend>Abilità</legend>
-            <ul>
-              <li><label><input type="checkbox" name="ability" value="assault"> Assalto</label></li>
-              <li><label><input type="checkbox" name="ability" value="fury"> Furia</label></li>
-              <li><label><input type="checkbox" name="ability" value="piercing"> Perforante</label></li>
-              <li><label><input type="checkbox" name="ability" value="berserker"> Berserker</label></li>
-              <li><label><input type="checkbox" name="ability" value="resistance"> Resistenza</label></li>
-              <li><label><input type="checkbox" name="ability" value="reflect"> Riflesso</label></li>
-              <li><label><input type="checkbox" name="ability" value="sacrifice"> Sacrificio</label></li>
-              <li><label><input type="checkbox" name="ability" value="guardian"> Guardiano</label></li>
-              <li><label><input type="checkbox" name="ability" value="healing"> Guarigione</label></li>
-              <li><label><input type="checkbox" name="ability" value="drain"> Drenaggio</label></li>
-              <li><label><input type="checkbox" name="ability" value="sabotage"> Sabotaggio</label></li>
-              <li><label><input type="checkbox" name="ability" value="curse"> Maledizione</label></li>
-              <li><label><input type="checkbox" name="ability" value="memory"> Memoria</label></li>
-              <li><label><input type="checkbox" name="ability" value="doom"> Condanna</label></li>
-            </ul>
+            <ul></ul>
             <div>
               <button type="submit">Applica</button>
               <button type="reset">Azzera</button>
             </div>
           </fieldset>
         </li>
+        <li>
+          <button type="reset">Azzera tutti i filtri</button>
+        </li>
       </ul>
     </form>
 
-    <!-- galleria: le carte arrivano tutte dal catalogo (fetch), il JS riempie la lista con un <li><img> per carta (alt = nome della carta) -->
+    <!-- galleria: le carte arrivano tutte dal catalogo (fetch); il JS riempie la lista con un <li> per carta, e la carta è composta a strati (immagini + testi in HTML, etichetta accessibile sulla carta). Il JS gestisce anche il messaggio di caricamento, l'errore e #no-results quando non ci sono carte -->
     <section aria-labelledby="gallery-title">
       <h2 id="gallery-title" class="visually-hidden">Galleria delle Carte</h2>
       <ul id="card-list"></ul>
-      <p id="no-results" role="status" hidden>[TESTO DA INSERIRE]</p>
+      <p id="no-results" role="status" hidden>Nessuna carta da mostrare.</p>
+      <!-- paginazione: 12 carte per pagina; il JS mostra il nav solo se le pagine sono più di una e scrive lo stato ("Pagina 1 di 5") nel <p> -->
+      <nav id="pagination" aria-label="Paginazione" hidden>
+        <button type="button"><span class="visually-hidden">Precedente</span></button>
+        <p role="status"></p>
+        <button type="button"><span class="visually-hidden">Successiva</span></button>
+      </nav>
     </section>
 
   </main>
   <load src="_partials/footer-it.html"/>
   <!--end of the body-->
-  <!-- link to the JavaScript file -->
-  <!-- <script src="/_js/main.js" type="module"></script> -->
+  <!-- link to the JavaScript file for card list-->
+  <script src="/_js/cards.js" type="module"></script>
 </body>
 </html>
