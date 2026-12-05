@@ -59,6 +59,7 @@ export default defineConfig({
         privacy: resolve(projectDir, 'src/privacy/index.html'),
         terminiCondizioni: resolve(projectDir, 'src/termini-condizioni/index.html'),
         cookie: resolve(projectDir, 'src/cookie/index.html'),
+        notFound: resolve(projectDir, 'src/404.html'),
 
         // --- Inglese ---
         homeEn: resolve(projectDir, 'src/en/index.html'),
@@ -71,6 +72,7 @@ export default defineConfig({
         privacyPolicyEn: resolve(projectDir, 'src/en/privacy-policy/index.html'),
         termsConditionsEn: resolve(projectDir, 'src/en/terms-and-conditions/index.html'),
         cookiePolicyEn: resolve(projectDir, 'src/en/cookie-policy/index.html'),
+        notFoundEn: resolve(projectDir, 'src/en/404.html'),
       },
     },
   },

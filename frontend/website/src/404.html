@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <!-- head scritto a mano, minimo: la pagina non va indicizzata, quindi niente description, canonical, hreflang né Open Graph (che invece sono in _partials/head.html) -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pagina non trovata – Echoes' War</title>
+  <!-- pagina di errore: non va indicizzata (e non ha dati strutturati) -->
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.png" type="image/png" sizes="96x96">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/_styles/main.scss">
+</head>
+<body>
+  <!-- page content -->
+  <load src="_partials/header-it.html"/>
+  <main id="content" class="not-found">
+
+    <!-- il numero 404 e il titolo sono un solo h1: "404 Pagina non trovata" -->
+    <h1><span>404</span> Pagina non trovata</h1>
+    <p>Questo sentiero si perde nell’oblio. La pagina che cerchi non esiste o è stata spostata.</p>
+    <a href="/">Torna alla home</a>
+
+  </main>
+  <load src="_partials/footer-it.html"/>
+  <!--end of the body-->
+  <!-- link to the JavaScript file -->
+  <script src="/_js/main.js" type="module"></script>
+</body>
+</html>
