@@ -268,6 +268,9 @@ export default {
   'packOpening.skip': 'Skip to the summary',
   'packOpening.summaryTitle': 'You found {count} cards',
   'packOpening.backToPacks': 'Back to the packs',
+  'packOpening.packOf': 'Pack {value} of {total}',
+  'packOpening.nextPack': 'Next pack',
+  'packOpening.skipPack': 'Skip to the next pack',
 
   // fieldCard
 

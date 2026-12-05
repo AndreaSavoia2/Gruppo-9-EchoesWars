@@ -25,19 +25,23 @@ export async function getPacks() {
 
 /**
  * Opens one or more packs (one at a time, starting from the oldest).
+ * Every pack keeps its own cards: in the animation the player tears them open one by one.
  * CONNECTED: POST /private/packs/purchases/{purchaseId}/open → { cards: [CardResponse], ... }
  * @param {number} amount - how many packs to open
- * @returns {Promise<{ cardList: object[], summary: string }>}
+ * @returns {Promise<{ packs: { cardList: object[], summary: string }[], cardList: object[], summary: string }>}
+ *   packs = the cards of each pack; cardList and summary = all the cards together
  */
 export async function openPacks(amount) {
   const { purchases } = await getPacks()
   const toOpen = purchases.slice(0, amount)
-  const cardList = []
+  const packs = []
   for (const purchase of toOpen) {
     const opening = await apiPost(`/private/packs/purchases/${purchase.purchaseId}/open`)
-    cardList.push(...(opening?.cards ?? []).map(cardFromBackend))
+    const cardList = (opening?.cards ?? []).map(cardFromBackend)
+    packs.push({ cardList, summary: summary(cardList) })
   }
-  return { cardList, summary: summary(cardList) }
+  const cardList = packs.flatMap((pack) => pack.cardList)
+  return { packs, cardList, summary: summary(cardList) }
 }
 
 /**

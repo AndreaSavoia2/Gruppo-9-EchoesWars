@@ -120,7 +120,7 @@ export default function Packs() {
 
       {opening && (
         <PackOpening
-          cardList={opening.cardList}
+          packs={opening.packs}
           summary={opening.summary}
           onDone={() => navigate('/collection')}
           onBack={() => { setOpening(null); setAmount(1) }}

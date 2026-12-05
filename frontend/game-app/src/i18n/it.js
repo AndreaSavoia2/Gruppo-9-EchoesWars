@@ -268,6 +268,9 @@ export default {
   'packOpening.skip': 'Salta al resoconto',
   'packOpening.summaryTitle': 'Hai trovato {count} carte',
   'packOpening.backToPacks': 'Torna alle buste',
+  'packOpening.packOf': 'Busta {value} di {total}',
+  'packOpening.nextPack': 'Busta successiva',
+  'packOpening.skipPack': 'Salta alla busta successiva',
 
   // fieldCard
 

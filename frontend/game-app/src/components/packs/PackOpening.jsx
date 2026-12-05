@@ -43,16 +43,21 @@ function useIsMobile() {
  *      On mobile: ONE big card at a time, with "Carta successiva" after flipping it
  *   5. when they are all flipped: summary, "Vedi le carte" and "Torna alle buste"
  *      On mobile the summary is a page of its own, with all the cards found
+ * With more packs ("Busta 1 di 3") steps 1-4 are repeated for every pack:
+ * the player tears every pack open, then "Busta successiva" brings the next closed pack.
+ * After the last pack comes the summary page with ALL the cards found.
  * The style is in pack-opening.scss ("opening-" classes).
  *
  * @param {object} props - the component props
- * @param {object[]} props.cardList - the cards found (rarity: "Comune" | "Rara" | "Leggendaria"; isNew: true if you did not have it)
- * @param {string} props.summary - sentence like "3 comuni, 1 rara e 1 leggendaria."
+ * @param {{ cardList: object[], summary: string }[]} props.packs - one item for every pack opened:
+ *   its cards (rarity: "Comune" | "Rara" | "Leggendaria"; isNew: true if you did not have it)
+ *   and its sentence like "3 comuni, 1 rara e 1 leggendaria."
+ * @param {string} props.summary - the same sentence for all the packs together
  * @param {Function} props.onDone - called by the "Vedi le carte" button
  * @param {Function} props.onBack - called by the "Torna alle buste" button
  * @returns {JSX.Element}
  */
-export default function PackOpening({ cardList, summary, onDone, onBack }) {
+export default function PackOpening({ packs, summary, onDone, onBack }) {
   const { t, label } = useLanguage()
   const [phase, setPhase] = useState('closed') // 'closed' → 'opening' → 'cards' → 'summary' (mobile only)
   const [open, setOpen] = useState(false) // the strip at the top is flying away
@@ -67,6 +72,11 @@ export default function PackOpening({ cardList, summary, onDone, onBack }) {
 
   const mobile = useIsMobile()
   const [current, setCurrent] = useState(0) // mobile: the card shown
+  const [packIndex, setPackIndex] = useState(0) // the pack being opened
+  const { cardList, summary: packSummary } = packs[packIndex]
+  const allCards = packs.flatMap((pack) => pack.cardList) // for the final summary
+  const manyPacks = packs.length > 1
+  const lastPack = packIndex === packs.length - 1
   const allFlipped = flippedSet.size === cardList.length
   const fan = cardList.length <= 5
 
@@ -75,7 +85,7 @@ export default function PackOpening({ cardList, summary, onDone, onBack }) {
   useEffect(() => {
     if (phase === 'closed') packRef.current?.focus()
     if (phase === 'cards' || phase === 'summary') handRef.current?.querySelector('button')?.focus()
-  }, [phase, current])
+  }, [phase, current, packIndex])
 
   /** Opens the pack: shake → strip flying away + light → cards. */
   function openPack() {
@@ -147,19 +157,40 @@ export default function PackOpening({ cardList, summary, onDone, onBack }) {
     })
   }
 
-  /** Mobile: from the current card to the next one, or to the summary after the last. */
+  /** Brings the next pack, closed: the player has to tear it open too. */
+  function nextPack() {
+    setPackIndex(packIndex + 1)
+    setPhase('closed')
+    setOpen(false)
+    setFlippedSet(new Set())
+    setAnnouncement('')
+    setTear(0)
+    setHint('packOpening.hintStart')
+    setCurrent(0)
+  }
+
+  /** After the cards of a pack: the next pack, or the summary after the last one. */
+  function afterPack() {
+    setAnnouncement('')
+    if (lastPack) setPhase('summary')
+    else nextPack()
+  }
+
+  /** Mobile: from the current card to the next one; after the last card, the next pack or the summary. */
   function next() {
     setAnnouncement('')
     if (current < cardList.length - 1) setCurrent(current + 1)
-    else setPhase('summary')
+    else afterPack()
   }
 
-  /** Mobile: skips the remaining cards and goes straight to the summary. */
-  function skipToSummary() {
+  /** Mobile: skips the remaining cards of this pack (the next pack still has to be torn open). */
+  function skipPack() {
     setFlippedSet(new Set(cardList.map((_, i) => i)))
-    setAnnouncement('')
-    setPhase('summary')
+    afterPack()
   }
+
+  // Mobile: text of the button after the last card of a pack
+  const afterPackLabel = lastPack ? t('packOpening.seeSummary') : t('packOpening.nextPack')
 
   /**
    * One card of the opening (face down, it turns when tapped).
@@ -204,15 +235,15 @@ export default function PackOpening({ cardList, summary, onDone, onBack }) {
     </>
   )
 
-  // Mobile summary: all the cards found, small, with the sentence and the buttons
+  // Summary (mobile; on desktop only with more packs): all the cards found, small, with the sentence and the buttons
   if (phase === 'summary') {
     return (
       <div className="opening-screen" role="dialog" aria-modal="true" aria-label={t('packOpening.packOpening')}>
         <div className="opening-stage opening-summary">
-          <h2 className="opening-summary-title">{t('packOpening.summaryTitle', { count: cardList.length })}</h2>
+          <h2 className="opening-summary-title">{t('packOpening.summaryTitle', { count: allCards.length })}</h2>
           {summary && <p className="opening-pill">{summary}</p>}
           <ul className="opening-summary-grid" aria-label={t('packOpening.cardsFound')}>
-            {cardList.map((card, i) => (
+            {allCards.map((card, i) => (
               <li key={`${card.id ?? 'c'}-${i}`} className="opening-summary-card">
                 <CardImage card={card} className="pack-opening__card-image" />
                 {card.isNew && <span className="opening-new">{t('packOpening.new')}</span>}
@@ -230,12 +261,18 @@ export default function PackOpening({ cardList, summary, onDone, onBack }) {
       <div className={`opening-stage ${shaking ? 'opening-tremble' : ''}`}>
         <div className={`opening-rays ${open ? 'opening-lit' : ''}`} />
 
+        {/* More packs: which one is being opened */}
+        {manyPacks && (
+          <p className="opening-pill" aria-live="polite">{t('packOpening.packOf', { value: packIndex + 1, total: packs.length })}</p>
+        )}
+
         <p className="opening-announcement" aria-live="polite">
           {announcement && <span className="opening-pill">{announcement}</span>}
         </p>
 
         {phase !== 'cards' ? (
           <button
+            key={packIndex}
             ref={packRef}
             type="button"
             aria-label={t('packOpening.openThePack')}
@@ -282,12 +319,14 @@ export default function PackOpening({ cardList, summary, onDone, onBack }) {
           {phase === 'cards' && mobile && !flippedSet.has(current) && (
             <>
               <p className="opening-pill">{t('packOpening.tapTheCard')}</p>
-              <button type="button" className="opening-button" onClick={skipToSummary}>{t('packOpening.skip')}</button>
+              <button type="button" className="opening-button" onClick={skipPack}>
+                {lastPack ? t('packOpening.skip') : t('packOpening.skipPack')}
+              </button>
             </>
           )}
           {phase === 'cards' && mobile && flippedSet.has(current) && (
             <button type="button" className="opening-button opening-primary" onClick={next}>
-              {current < cardList.length - 1 ? t('packOpening.nextCard') : t('packOpening.seeSummary')}
+              {current < cardList.length - 1 ? t('packOpening.nextCard') : afterPackLabel}
             </button>
           )}
           {/* Desktop: all the cards together */}
@@ -297,10 +336,15 @@ export default function PackOpening({ cardList, summary, onDone, onBack }) {
               <button type="button" className="opening-button" onClick={flipAll}>{t('packOpening.flipAll')}</button>
             </>
           )}
+          {/* Desktop: one pack only → the buttons at the end; more packs → next pack, then the summary page */}
           {phase === 'cards' && !mobile && allFlipped && (
             <>
-              {summary && <p className="opening-pill">{summary}</p>}
-              {endButtons}
+              {packSummary && <p className="opening-pill">{packSummary}</p>}
+              {manyPacks ? (
+                <button type="button" className="opening-button opening-primary" onClick={afterPack}>
+                  {lastPack ? t('packOpening.seeSummary') : t('packOpening.nextPack')}
+                </button>
+              ) : endButtons}
             </>
           )}
         </div>

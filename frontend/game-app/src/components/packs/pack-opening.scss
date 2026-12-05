@@ -298,6 +298,11 @@
   aspect-ratio: 750 / 1050;
 }
 
+/* Desktop (after more packs): 5 cards per row */
+@media (min-width: 1024px) {
+  .opening-summary-grid { grid-template-columns: repeat(5, 1fr); width: min(100%, 50rem); }
+}
+
 /* Whoever asked for "reduce motion": no flying and shaking, only fades */
 @media (prefers-reduced-motion: reduce) {
   .opening-pack,
