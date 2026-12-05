@@ -52,7 +52,7 @@ function warnTooLong(cardElement, element) {
   }
   element.dataset.tooLong = 'true';
   console.warn(
-    'Testo troppo lungo per la carta "' + cardElement.getAttribute('aria-label').split('.')[0] +
+    'Testo troppo lungo per la carta "' + cardElement.querySelector('.card__name').textContent +
     '": va accorciato nel catalogo: sulla carta è tagliato con "…" (' + element.className + ').'
   );
 }

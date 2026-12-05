@@ -1,9 +1,10 @@
 // cards.js: script della pagina Carte
 // Scarica le carte (api.js), costruisce ogni carta (card.js), riempie #card-list,
-// collega i filtri (filters.js) e la paginazione (pagination.js).
+// collega i filtri (filters.js), la paginazione (pagination.js) e il dettaglio (card-detail.js).
 
 import { fetchAllCards } from './api.js';
-import { createCard } from './card.js';
+import { createCard, createLabel, getLanguage } from './card.js';
+import { setupDetail } from './card-detail.js';
 import { setupFilters } from './filters.js';
 import { setupPagination } from './pagination.js';
 import { watchCardTexts } from './fit-text.js';
@@ -30,6 +31,7 @@ const MESSAGES = {
  * @property {HTMLElement} noResults - il messaggio #no-results
  * @property {HTMLFormElement} filters - il form #filters
  * @property {HTMLElement} pagination - il <nav id="pagination">
+ * @property {function(import('./api.js').Card): void} openDetail - apre il dettaglio di una carta
  */
 
 /**
@@ -62,17 +64,28 @@ function showMessage(status, text, role) {
 }
 
 /**
- * Inserisce nella lista un <li> per ogni carta.
+ * Inserisce nella lista un <li> per ogni carta: la carta (solo disegno) e, sopra, un bottone
+ * trasparente che la copre tutta e apre il dettaglio. Il bottone ha come etichetta accessibile
+ * tutti i dati della carta (la carta disegnata è aria-hidden).
  * @param {import('./api.js').Card[]} cards - le carte da mostrare
  * @param {HTMLElement} list - la lista #card-list
+ * @param {function(import('./api.js').Card): void} openDetail - apre il dettaglio di una carta
  * @returns {import('./filters.js').CardItem[]} ogni carta con il suo <li> (serve a filtri e paginazione)
  */
-function showCards(cards, list) {
+function showCards(cards, list, openDetail) {
+  const lang = getLanguage();
   const items = [];
   for (const card of cards) {
     const element = document.createElement('li');
     const cardElement = createCard(card);
-    element.append(cardElement);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.setAttribute('aria-haspopup', 'dialog');
+    button.setAttribute('aria-label', createLabel(card, lang));
+    button.addEventListener('click', () => {
+      openDetail(card);
+    });
+    element.append(cardElement, button);
     list.append(element);
     // i testi lunghi si riducono per entrare nei loro riquadri (serve la carta già nella pagina)
     watchCardTexts(cardElement);
@@ -130,7 +143,7 @@ async function loadCards(page, messages) {
 
   // le carte sono nella pagina: la paginazione ne mostra 12 alla volta, i filtri
   // (che mostrano il form) le restringono e la paginazione riparte dalla prima pagina
-  const items = showCards(cards, page.list);
+  const items = showCards(cards, page.list, page.openDetail);
   const pagination = setupPagination(page.pagination, items, page.noResults, page.list);
   pagination.update(items);
   setupFilters(page.filters, items, pagination.update);
@@ -148,7 +161,8 @@ function init() {
     status: createStatus(list),
     noResults: document.getElementById('no-results'),
     filters: document.getElementById('filters'),
-    pagination: document.getElementById('pagination')
+    pagination: document.getElementById('pagination'),
+    openDetail: setupDetail(document.getElementById('card-detail'))
   };
 
   loadCards(page, MESSAGES[lang]);

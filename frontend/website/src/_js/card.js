@@ -2,6 +2,8 @@
 //   1. illustrazione  2. cornice della rarità  3. strato colore (maschera)
 //   4. icone di Eco e scuola  5. testi (costo, nome, scuola, Eco, descrizione/effetto, ATK, DEF)
 // La posizione di ogni strato è nel CSS (_cards.scss): qui si crea solo l'HTML.
+// La carta è solo disegno (aria-hidden): i dati per gli screen reader stanno nell'etichetta
+// del bottone nella griglia (createLabel) e nel pannello del dettaglio (card-detail.js).
 
 /** @typedef {import('./api.js').Card} Card */
 
@@ -9,12 +11,13 @@
 const CARD_WIDTH = 750;
 const CARD_HEIGHT = 1050;
 
-// Dimensione dichiarata delle icone: nella griglia si usano sempre quelle "Mobile" (100x100),
-// perché sulla carta sono piccole (la versione "Desk" 400x400 servirà alla vista di dettaglio)
+// Dimensione dichiarata delle icone: nella griglia si usano quelle "Mobile" (100x100), perché
+// sulla carta sono piccole; nel dettaglio la carta è grande e si usano quelle "Desk" (400x400)
 const ICON_SIZE = 100;
+const ICON_SIZE_DETAIL = 400;
 
 // Etichette fisse scritte sulla carta e nell'etichetta accessibile.
-const LABELS = {
+export const LABELS = {
   it: {
     school: 'Scuola',
     echo: 'Eco',
@@ -41,7 +44,7 @@ const LABELS = {
  * Legge la lingua della pagina dall'attributo lang di <html>.
  * @returns {'it'|'en'} 'en' se la pagina è in inglese, altrimenti 'it'
  */
-function getLanguage() {
+export function getLanguage() {
   if (document.documentElement.lang === 'en') {
     return 'en';
   }
@@ -56,7 +59,7 @@ function getLanguage() {
  * @param {'it'|'en'} lang - la lingua della pagina
  * @returns {string} il testo nella lingua scelta
  */
-function pickText(card, field, lang) {
+export function pickText(card, field, lang) {
   if (lang === 'en') {
     return card[field + 'En'];
   }
@@ -80,7 +83,7 @@ function toClassName(code) {
  * @param {string} [text] - il testo dentro l'elemento
  * @returns {HTMLElement} l'elemento creato
  */
-function createElement(tag, className, text) {
+export function createElement(tag, className, text) {
   const element = document.createElement(tag);
   element.className = className;
   if (text !== undefined) {
@@ -138,7 +141,7 @@ function createBody(card, lang) {
  * @param {'it'|'en'} lang - la lingua della pagina
  * @returns {string} il testo letto dagli screen reader
  */
-function createLabel(card, lang) {
+export function createLabel(card, lang) {
   const labels = LABELS[lang];
   const parts = [
     pickText(card, 'name', lang),
@@ -161,19 +164,21 @@ function createLabel(card, lang) {
 
 /**
  * Costruisce l'elemento HTML di una carta, con tutti gli strati.
+ * La carta è solo grafica (aria-hidden): l'etichetta accessibile la dà chi la usa
+ * (il bottone della griglia o il pannello del dettaglio).
  * @param {Card} card - la carta come arriva dal backend
+ * @param {boolean} [large] - vero per il dettaglio: usa le icone "Desk", più grandi
  * @returns {HTMLElement} l'elemento della carta (non ancora inserito nella pagina)
  */
-export function createCard(card) {
+export function createCard(card, large = false) {
   const lang = getLanguage();
   const labels = LABELS[lang];
+  const iconSize = large ? ICON_SIZE_DETAIL : ICON_SIZE;
 
-  // contenitore: role="img" + aria-label = la carta è letta come un'unica immagine con tutti i dati
   const element = createElement('div', 'card');
   element.classList.add('card--tier-' + toClassName(card.tierCode));
   element.classList.add('card--echo-' + toClassName(card.echoesCode));
-  element.setAttribute('role', 'img');
-  element.setAttribute('aria-label', createLabel(card, lang));
+  element.setAttribute('aria-hidden', 'true');
 
   // UNA sola variabile CSS: il colore dell'Eco (la usa lo strato colore nel CSS).
   // Per Oblio non si imposta: il backend manda il nero #000000, che sulla carta coprirebbe
@@ -207,12 +212,14 @@ export function createCard(card) {
     element.append(tint);
   }
 
-  // strato 4: icone di scuola ed Eco (versione Mobile)
-  if (card.schoolIconMobileUrl) {
-    element.append(createImage(card.schoolIconMobileUrl, 'card__icon card__icon--school', ICON_SIZE, ICON_SIZE));
+  // strato 4: icone di scuola ed Eco (Mobile nella griglia, Desk nel dettaglio; se manca una, l'altra)
+  const schoolIcon = (large && card.schoolIconDeskUrl) || card.schoolIconMobileUrl;
+  const echoIcon = (large && card.echoesIconDeskUrl) || card.echoesIconMobileUrl;
+  if (schoolIcon) {
+    element.append(createImage(schoolIcon, 'card__icon card__icon--school', iconSize, iconSize));
   }
-  if (card.echoesIconMobileUrl) {
-    element.append(createImage(card.echoesIconMobileUrl, 'card__icon card__icon--echo', ICON_SIZE, ICON_SIZE));
+  if (echoIcon) {
+    element.append(createImage(echoIcon, 'card__icon card__icon--echo', iconSize, iconSize));
   }
 
   // strato 5: testi
