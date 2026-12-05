@@ -3,6 +3,7 @@
 
 import { fetchAllCards } from './api.js';
 import { createCard } from './card.js';
+import { setupFilters } from './filters.js';
 
 // Messaggi di stato (caricamento, errore e bottone per riprovare) nelle due lingue.
 const MESSAGES = {
@@ -51,30 +52,37 @@ function showMessage(status, text, role) {
  * Inserisce nella lista un <li> per ogni carta.
  * @param {import('./api.js').Card[]} cards - le carte da mostrare
  * @param {HTMLElement} list - la lista #card-list
+ * @returns {import('./filters.js').CardItem[]} ogni carta con il suo <li> (serve ai filtri)
  */
 function showCards(cards, list) {
+  const items = [];
   for (const card of cards) {
-    const item = document.createElement('li');
-    item.append(createCard(card));
-    list.append(item);
+    const element = document.createElement('li');
+    element.append(createCard(card));
+    list.append(element);
+    items.push({ card, element });
   }
+  return items;
 }
 
 /**
  * Scarica le carte e le mostra. Gestisce lo stato di caricamento,
  * l'errore (API che non risponde, con il bottone per riprovare) e la lista vuota (#no-results).
+ * I filtri compaiono solo se le carte sono arrivate (e ce n'è almeno una).
  * Si può richiamare più volte: ogni chiamata riparte da zero.
  * @param {HTMLElement} list - la lista #card-list
  * @param {HTMLElement} status - il contenitore #cards-status
  * @param {HTMLElement} noResults - il messaggio #no-results
+ * @param {HTMLFormElement} filters - il form #filters
  * @param {{loading: string, error: string, retry: string}} messages - i testi nella lingua della pagina
  * @returns {Promise<void>}
  */
-async function loadCards(list, status, noResults, messages) {
-  // durante il caricamento: messaggio visibile e lista segnata come "occupata"
+async function loadCards(list, status, noResults, filters, messages) {
+  // durante il caricamento: messaggio visibile, lista "occupata" e filtri nascosti
   showMessage(status, messages.loading, 'status');
   list.setAttribute('aria-busy', 'true');
   noResults.hidden = true;
+  filters.hidden = true;
 
   let cards;
   try {
@@ -89,7 +97,7 @@ async function loadCards(list, status, noResults, messages) {
     retryButton.type = 'button';
     retryButton.textContent = messages.retry;
     retryButton.addEventListener('click', () => {
-      loadCards(list, status, noResults, messages);
+      loadCards(list, status, noResults, filters, messages);
     });
     status.append(retryButton);
     return;
@@ -106,7 +114,9 @@ async function loadCards(list, status, noResults, messages) {
     return;
   }
 
-  showCards(cards, list);
+  // le carte sono nella pagina: ora i filtri possono usarle (setupFilters mostra il form)
+  const items = showCards(cards, list);
+  setupFilters(filters, items, noResults);
 }
 
 /**
@@ -115,10 +125,11 @@ async function loadCards(list, status, noResults, messages) {
 function init() {
   const list = document.getElementById('card-list');
   const noResults = document.getElementById('no-results');
+  const filters = document.getElementById('filters');
   const lang = document.documentElement.lang === 'en' ? 'en' : 'it';
   const status = createStatus(list);
 
-  loadCards(list, status, noResults, MESSAGES[lang]);
+  loadCards(list, status, noResults, filters, MESSAGES[lang]);
 }
 
 init();

@@ -16,7 +16,6 @@ const ICON_SIZE = 128;
 const DESK_ICON_MEDIA = '(min-width: 48em)';
 
 // Etichette fisse scritte sulla carta e nell'etichetta accessibile.
-// [TESTO DA INSERIRE] = testo ancora da avere dai Digital
 const LABELS = {
   it: {
     school: 'Scuola',
@@ -31,10 +30,10 @@ const LABELS = {
     school: 'School',
     echo: 'Echo',
     rarity: 'Rarity',
-    effect: '[TESTO DA INSERIRE]',
-    cost: '[TESTO DA INSERIRE]',
-    attack: '[TESTO DA INSERIRE]',
-    defense: '[TESTO DA INSERIRE]'
+    effect: 'Effect',
+    cost: 'Cost',
+    attack: 'Attack',
+    defense: 'Defense'
   }
 };
 
