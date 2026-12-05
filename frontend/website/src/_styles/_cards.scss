@@ -9,6 +9,8 @@
 @use "sass:color";
 @use "../../../shared/styles/colors" as c;
 @use "../../../shared/styles/breakpoints" as bp;
+@use "../../../shared/styles/spacing" as s;
+@use "../../../shared/styles/buttons" as b;
 @use "../../../shared/styles/typography" as t;
 
 // Misure di riferimento della carta
@@ -217,5 +219,39 @@ $number-shadow: color.change(c.$color-oblivion, $alpha: 0.6);
 
   &__effect-text {
     margin: 0;
+  }
+}
+
+// ---------------------------------------------------------------
+// Messaggi di stato della pagina Carte (creati da _js/cards.js)
+// Caricamento: solo testo centrato. Errore (role="alert"): riquadro con i
+// colori di feedback e bottone "Riprova". Senza messaggio il contenitore è vuoto.
+// ---------------------------------------------------------------
+#cards-status[role] {
+  @include s.stack(md);
+  // colonna stretta e centrata, con un margine ai lati anche sul mobile
+  width: calc(100% - #{2 * s.$space-sm});
+  max-width: 40rem; // 640px
+  margin-inline: auto;
+  align-items: center;
+  text-align: center;
+
+  p {
+    margin: 0;
+  }
+
+  // errore: colori di feedback (contrasto testo/sfondo 12,5:1); il testo dice già
+  // cosa è successo, il colore da solo non porta informazione
+  &[role="alert"] {
+    @include s.card-padding;
+    border: 1px solid c.$color-error;
+    border-radius: s.$radius-md;
+    background-color: c.$color-error-bg;
+    color: c.$color-text-primary;
+  }
+
+  button {
+    @include b.gold-button;
+    cursor: pointer;
   }
 }
