@@ -251,9 +251,17 @@ body > header {
       transition: transform 0.2s ease;
     }
 
-    nav a:hover::before,
-    nav a:focus-visible::before {
+    // La pagina attiva ha già i suoi rombi e il suo colore: hover e focus non devono
+    // sovrapporsi (la linea passerebbe sui rombi e le altre voci sembrerebbero "attive")
+    nav a:not([aria-current="page"]):hover::before,
+    nav a:not([aria-current="page"]):focus-visible::before {
       transform: scaleX(1);
+    }
+
+    // Sulle altre voci l'hover mostra solo la linea dorata: il testo resta scuro,
+    // così il marrone indica sempre e solo la pagina in cui siamo
+    nav a:not([aria-current="page"]):hover {
+      color: c.$color-text-primary;
     }
   }
 }
