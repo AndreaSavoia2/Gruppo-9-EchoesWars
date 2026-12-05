@@ -1,103 +1,125 @@
-import { lazy, Suspense } from "react";
-import { BrowserRouter, Routes, Route } from "react-router";
-import { UtenteProvider } from "./context/UtenteContext";
-import Dashboard from "./pages/Dashboard";
-import ComeVuoiGiocare from "./pages/ComeVuoiGiocare";
-import ScegliMazzoCasuale from "./pages/ScegliMazzoCasuale";
-import Partita from "./pages/Partita";
-import DettagliPartita from "./pages/DettagliPartita";
-import Replay from "./pages/Replay";
-import ScegliAmico from "./pages/ScegliAmico";
-import ScegliMazzoSfida from "./pages/ScegliMazzoSfida";
-import AttesaSfida from "./pages/AttesaSfida";
-import Collezione from "./pages/Collezione";
-import DettaglioCarta from "./pages/DettaglioCarta";
-import Buste from "./pages/Buste";
-import Mazzi from "./pages/Mazzi";
-import NuovoMazzo from "./pages/NuovoMazzo";
-import EditorMazzo from "./pages/EditorMazzo";
-import Scambi from "./pages/Scambi";
-import NuovaProposta from "./pages/NuovaProposta";
-import ConfermaScambio from "./pages/ConfermaScambio";
-import Amici from "./pages/Amici";
-import Richieste from "./pages/Richieste";
-import AccettaSfida from "./pages/AccettaSfida";
-import Negozio from "./pages/Negozio";
-import Profilo from "./pages/Profilo";
-import ModificaAvatar from "./pages/ModificaAvatar";
-import ProveEchi from "./pages/ProveEchi";
-import Cronologia from "./pages/Cronologia";
-import Accessi from "./pages/Accessi";
-import PrimoAccesso from "./pages/PrimoAccesso";
-import ControlloApp from "./components/ControlloApp";
-// 🧪 Vetrina delle carte: esiste solo in modalità demo (lazy = caricata a parte, non finisce nell'app vera)
-const VetrinaCarte = import.meta.env.VITE_DEMO === 'true' ? lazy(() => import('./pages/VetrinaCarte')) : null
-import PaginaInArrivo from "./pages/PaginaInArrivo";
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
+import { UserProvider } from './context/UserContext'
+import Dashboard from './pages/Dashboard'
+import HowToPlay from './pages/HowToPlay'
+import ChooseRandomDeck from './pages/ChooseRandomDeck'
+import SearchOpponent from './pages/SearchOpponent'
+import Match from './pages/Match'
+import MatchDetails from './pages/MatchDetails'
+import Replay from './pages/Replay'
+import ChooseFriend from './pages/ChooseFriend'
+import ChooseChallengeDeck from './pages/ChooseChallengeDeck'
+import ChallengeWaiting from './pages/ChallengeWaiting'
+import Collection from './pages/Collection'
+import CardDetail from './pages/CardDetail'
+import Packs from './pages/Packs'
+import Decks from './pages/Decks'
+import NewDeck from './pages/NewDeck'
+import DeckEditor from './pages/DeckEditor'
+import Trades from './pages/Trades'
+import NewProposal from './pages/NewProposal'
+import ConfirmTrade from './pages/ConfirmTrade'
+import Friends from './pages/Friends'
+import Requests from './pages/Requests'
+import AcceptChallenge from './pages/AcceptChallenge'
+import Shop from './pages/Shop'
+import Profile from './pages/Profile'
+import ChangePassword from './pages/ChangePassword'
+import AccountData from './pages/AccountData'
+import Language from './pages/Language'
+import EchoTrials from './pages/EchoTrials'
+import MatchHistory from './pages/MatchHistory'
+import FirstLogin from './pages/FirstLogin'
+import AppGuard from './components/AppGuard'
+import ComingSoonPage from './pages/ComingSoonPage'
+import Login from './pages/Login'
+import Register from './pages/Register'
+import ForgotPassword from './pages/ForgotPassword'
+import ResetPassword from './pages/ResetPassword'
+import VerifyEmail from './pages/VerifyEmail'
+import { readToken } from './api/token'
+import { LanguageProvider } from './i18n/LanguageContext'
 
 /**
- * L'app intera: router con tutte le pagine, dati dell'utente e controlli (rete, server, primo accesso).
+ * The whole app: the router decides which page to show for every address.
+ *   /login, /register, /verify-email and the password pages → open to everybody
+ *   every other address  → only for logged users (see LoggedApp)
  *
  * @returns {JSX.Element}
  */
 export default function App() {
   return (
-    // BrowserRouter: legge l'indirizzo nella barra del browser
+    // BrowserRouter: reads the address in the browser bar
+    // LanguageProvider: gives the t() function (translations) to every page
+    <LanguageProvider>
     <BrowserRouter>
-      {/* UtenteProvider scarica i dati dell'utente UNA volta per tutta l'app */}
-      <UtenteProvider>
-        {/* ControlloApp: prima di ogni pagina controlla rete, server e primo accesso */}
-        <ControlloApp>
-          {/* Routes: "se l'indirizzo è X, mostra la pagina Y" */}
-          <Routes>
-            <Route path="/" element={<Dashboard />} />
-            <Route path="/gioca" element={<ComeVuoiGiocare />} />
-            <Route path="/gioca/casuale" element={<ScegliMazzoCasuale />} />
-            <Route path="/gioca/amico" element={<ScegliAmico />} />
-            <Route path="/sfida/:id/mazzo" element={<ScegliMazzoSfida />} />
-            <Route path="/sfida/:id" element={<AttesaSfida />} />
-            {/* ":id" = pezzo variabile: /partita/42, /partita/43... */}
-            <Route path="/partita/:id" element={<Partita />} />
-            <Route path="/partita/:id/dettagli" element={<DettagliPartita />} />
-            <Route path="/partita/:id/battaglia" element={<Replay modo="battaglia" />} />
-            <Route path="/partita/:id/replay" element={<Replay modo="replay" />} />
-            <Route path="/collezione" element={<Collezione />} />
-            <Route path="/collezione/carta/:id" element={<DettaglioCarta />} />
-            <Route path="/collezione/buste" element={<Buste />} />
-            <Route path="/collezione/mazzi" element={<Mazzi />} />
-            <Route path="/collezione/mazzi/nuovo" element={<NuovoMazzo />} />
-            <Route
-              path="/collezione/mazzi/nuovo/carte"
-              element={<EditorMazzo />}
-            />
-            <Route path="/collezione/mazzi/:id" element={<EditorMazzo />} />
-            <Route path="/scambi" element={<Scambi />} />
-            <Route path="/scambi/nuova" element={<NuovaProposta />} />
-            <Route path="/scambi/:id" element={<ConfermaScambio />} />
-            <Route path="/amici" element={<Amici />} />
-            <Route path="/richieste" element={<Richieste />} />
-            <Route path="/richieste/:id/mazzo" element={<AccettaSfida />} />
-            <Route path="/negozio" element={<Negozio />} />
-            <Route path="/profilo" element={<Profilo />} />
-            <Route path="/profilo/avatar" element={<ModificaAvatar />} />
-            <Route path="/missioni" element={<ProveEchi />} />
-            <Route path="/cronologia" element={<Cronologia />} />
-            <Route path="/accessi" element={<Accessi />} />
-            <Route path="/benvenuto" element={<PrimoAccesso />} />
-            {VetrinaCarte && (
-            <Route
-              path="/carte-demo"
-              element={
-                <Suspense>
-                  <VetrinaCarte />
-                </Suspense>
-              }
-            />
-          )}
-          {/* "*" = qualsiasi altro indirizzo */}
-            <Route path="*" element={<PaginaInArrivo />} />
-          </Routes>
-        </ControlloApp>
-      </UtenteProvider>
+      <Routes>
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
+        <Route path="/verify-email" element={<VerifyEmail />} />
+        {/* "/*" = any other address: it goes to the logged part of the app */}
+        <Route path="/*" element={<LoggedApp />} />
+      </Routes>
     </BrowserRouter>
-  );
+    </LanguageProvider>
+  )
+}
+
+/**
+ * The part of the app for logged users.
+ * No token → straight to the Login page.
+ * With a token: UserProvider downloads the user data ONCE, AppGuard checks network,
+ * server and first login, then Routes shows the right page.
+ *
+ * @returns {JSX.Element}
+ */
+function LoggedApp() {
+  if (!readToken()) return <Navigate to="/login" replace />
+
+  return (
+    <UserProvider>
+      <AppGuard>
+        {/* Routes: "if the address is X, show page Y". ":id" = variable part: /match/42, /match/43... */}
+        <Routes>
+          <Route path="/" element={<Dashboard />} />
+          <Route path="/play" element={<HowToPlay />} />
+          <Route path="/play/random" element={<ChooseRandomDeck />} />
+          <Route path="/play/search/:id" element={<SearchOpponent />} />
+          <Route path="/play/friend" element={<ChooseFriend />} />
+          <Route path="/play/friend/:userId" element={<ChooseChallengeDeck />} />
+          <Route path="/challenge/:id" element={<ChallengeWaiting />} />
+          {/* ":id" = variable part: /match/42, /match/43... */}
+          <Route path="/match/:id" element={<Match />} />
+          <Route path="/match/:id/details" element={<MatchDetails />} />
+          <Route path="/match/:id/battle" element={<Replay way="battle" />} />
+          <Route path="/match/:id/replay" element={<Replay way="replay" />} />
+          <Route path="/collection" element={<Collection />} />
+          <Route path="/collection/card/:id" element={<CardDetail />} />
+          <Route path="/collection/packs" element={<Packs />} />
+          <Route path="/collection/decks" element={<Decks />} />
+          <Route path="/collection/decks/new" element={<NewDeck />} />
+          <Route path="/collection/decks/new/cards" element={<DeckEditor />} />
+          <Route path="/collection/decks/:id" element={<DeckEditor />} />
+          <Route path="/trades" element={<Trades />} />
+          <Route path="/trades/new" element={<NewProposal />} />
+          <Route path="/trades/:id" element={<ConfirmTrade />} />
+          <Route path="/friends" element={<Friends />} />
+          <Route path="/requests" element={<Requests />} />
+          <Route path="/requests/:id/deck" element={<AcceptChallenge />} />
+          <Route path="/shop" element={<Shop />} />
+          <Route path="/profile" element={<Profile />} />
+          <Route path="/profile/data" element={<AccountData />} />
+          <Route path="/profile/password" element={<ChangePassword />} />
+          <Route path="/profile/language" element={<Language />} />
+          <Route path="/missions" element={<EchoTrials />} />
+          <Route path="/history" element={<MatchHistory />} />
+          <Route path="/welcome" element={<FirstLogin />} />
+          {/* "*" = any other address */}
+          <Route path="*" element={<ComingSoonPage />} />
+        </Routes>
+      </AppGuard>
+    </UserProvider>
+  )
 }
