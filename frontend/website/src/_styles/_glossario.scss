@@ -71,6 +71,19 @@ main > form#index {
 }
 
 // ---------------------------------------------------------------
+// Numero di risultati ("3 risultati"): testo piccolo sotto il campo, nascosto finché è vuoto
+// ---------------------------------------------------------------
+main > p#results-count {
+  @include l.content-width(l.$column-width);
+  font-size: t.$font-size-caption;
+  font-weight: t.$font-weight-medium;
+
+  &:empty {
+    display: none;
+  }
+}
+
+// ---------------------------------------------------------------
 // Nessun risultato: messaggio informativo (il JS toglie "hidden")
 // ---------------------------------------------------------------
 main > p#no-results:not([hidden]) {
@@ -124,6 +137,13 @@ main > p#no-results:not([hidden]) {
       grid-template-columns: repeat(2, 1fr);
     }
   }
+}
+
+// Il JS (glossary.js) nasconde con hidden i termini, le lettere e la sezione che non corrispondono alla ricerca.
+// Serve la regola: stack e grid impostano display e batterebbero lo hidden predefinito del browser
+#terms [hidden],
+#terms[hidden] {
+  display: none;
 }
 
 // Scheda del termine (usa %info-card come le altre pagine)
