@@ -1,54 +1,80 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import AppLayout from '../components/AppLayout'
 import Chip from '../components/Chip'
-import BottoneGioca from '../components/BottoneGioca'
-import ProgressoLeggendaria from '../components/ProgressoLeggendaria'
-import Riquadro from '../components/Riquadro'
-import RigaPartita from '../components/RigaPartita'
-import RigaMissione from '../components/RigaMissione'
-import Scheletro from '../components/Scheletro'
-import MessaggioErrore from '../components/MessaggioErrore'
-import { useUtente } from '../context/UtenteContext'
-import { useFetch } from '../hooks/useFetch'
+import PlayButton from '../components/PlayButton'
+import LegendaryProgress from '../components/LegendaryProgress'
+import Panel from '../components/Panel'
+import MatchRow from '../components/MatchRow'
+import MissionRow from '../components/MissionRow'
+import Skeleton from '../components/Skeleton'
+import ErrorMessage from '../components/ErrorMessage'
+import { useUser } from '../context/UserContext'
 import { getDashboard } from '../api/dashboard'
+import { useLanguage } from '../i18n/LanguageContext'
+import { useAutoRefresh } from '../hooks/useAutoRefresh'
+import './Dashboard.scss'
 
 /**
- * Home dell'app: saluto, scorciatoie, GIOCA, ultime partite e Prove degli Echi.
+ * App Home: greeting, shortcuts, PLAY, recent matches and Echo Trials.
  *
  * @returns {JSX.Element}
  */
 export default function Dashboard() {
-  const { dati: utente, caricamento: caricamentoUtente } = useUtente()
-  const { dati, caricamento, errore } = useFetch(getDashboard)
+  const { t } = useLanguage()
+  const { data: user, loading: userLoading } = useUser()
+  const [data, setData] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+
+  /** Downloads the Home data */
+  async function load() {
+    try {
+      setData(await getDashboard())
+      setError(null)
+    } catch (err) {
+      setError(err)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  // [] = only once, when the page opens
+  useEffect(() => {
+    load()
+  }, [])
+
+  // Then again every 30 seconds while the page is open (new requests, matches, trials)
+  useAutoRefresh(load, 30)
 
   return (
-    <AppLayout paginaAttiva="gioca">
-      <div className="flex flex-1 flex-col gap-5 lg:gap-6">
-        {/* Intestazione: il nome arriva dal backend */}
-        <div className="flex flex-col gap-1 lg:gap-1.5">
-          {caricamentoUtente ? (
-            <Scheletro className="h-8 w-64" />
+    <AppLayout activePage="play">
+      <div className="dashboard__column">
+        {/* Header: the name comes from the backend */}
+        <div className="dashboard__column-2">
+          {userLoading ? (
+            <Skeleton className="dashboard__skeleton" />
           ) : (
-            <h1 className="font-titolo text-h2">Ciao{utente ? `, ${utente.nome}` : ''}</h1>
+            <h1 className="dashboard__title">{t('dashboard.hello')}{user ? `, ${user.name}` : ''}</h1>
           )}
-          <p>La tua prossima sfida ti aspetta.</p>
+          <p>{t('dashboard.yourNextChallengeIs')}</p>
         </div>
 
-        {/* Scorciatoie: il pallino su "Richieste" appare solo se ci sono richieste nuove */}
-        <div className="flex flex-wrap justify-center gap-2.5 lg:justify-start lg:gap-3">
-          <Chip testo="Richieste" percorso="/richieste" notifica={dati?.richiesteNuove > 0} />
-          <Chip testo="Missioni" percorso="/missioni" />
-          <Chip testo="Cronologia" percorso="/cronologia" />
+        {/* Shortcuts: the dot on "Richieste" (requests) only appears if there are new requests */}
+        <div className="dashboard__row">
+          <Chip text={t('dashboard.requests')} path="/requests" notification={data?.newRequests > 0} />
+          <Chip text={t('dashboard.missions')} path="/missions" />
+          <Chip text={t('dashboard.history')} path="/history" />
         </div>
 
-        {/* Griglia: su mobile solo GIOCA, su desktop GIOCA + colonna destra */}
-        <div className="flex flex-1 items-start gap-6 lg:items-stretch">
-          <BottoneGioca className="flex-1" />
+        {/* Grid: on mobile only PLAY, on desktop PLAY + right column */}
+        <div className="dashboard__row-2">
+          <PlayButton className="dashboard__play-button" />
 
-          <aside className="hidden w-[440px] shrink-0 flex-col gap-4 lg:flex">
-            {caricamento && <ColonnaInCaricamento />}
-            {errore && <MessaggioErrore />}
-            {dati && <ColonnaDati dati={dati} />}
+          <aside className="dashboard__aside">
+            {loading && <LoadingColumn />}
+            {error && <ErrorMessage />}
+            {data && <DataColumn data={data} />}
           </aside>
         </div>
       </div>
@@ -57,72 +83,71 @@ export default function Dashboard() {
 }
 
 /**
- * Colonna destra quando i dati sono arrivati
+ * Right column once the data has arrived
  *
- * @param {object} props - le proprietà del componente
- * @param {*} props.dati
+ * @param {object} props - the component props
+ * @param {object} props.data
  * @returns {JSX.Element}
  */
-function ColonnaDati({ dati }) {
-  const { leggendaria, ultimePartite, prove } = dati
+function DataColumn({ data }) {
+  const { t } = useLanguage()
+  const { legendary, recentMatches, trials } = data
 
   return (
     <>
-      {leggendaria && <ProgressoLeggendaria buste={leggendaria.buste} totale={leggendaria.totale} />}
+      {legendary && <LegendaryProgress packs={legendary.packs} total={legendary.total} />}
 
-      <Riquadro titolo="Ultime partite">
-        {/* null = il backend non ha ancora le partite */}
-        {!ultimePartite ? (
-          <p className="text-testo-secondario">Presto disponibile.</p>
-        ) : ultimePartite.length === 0 ? (
-          <p>Non hai ancora giocato partite.</p>
+      <Panel title={t('dashboard.latestMatches')}>
+        {/* null = the backend has no matches yet */}
+        {!recentMatches ? (
+          <p className="dashboard__data-column-text">{t('dashboard.comingSoon')}</p>
+        ) : recentMatches.length === 0 ? (
+          <p>{t('dashboard.youHaveNotPlayed')}</p>
         ) : (
-          ultimePartite.map((partita) => (
-            <RigaPartita
-              key={partita.id}
-              esito={partita.esito}
-              avversario={partita.avversario}
-              round={partita.round}
+          recentMatches.map((match) => (
+            <MatchRow
+              key={match.id}
+              outcome={match.outcome}
+              opponent={match.opponent}
+              detail={match.detail}
+              path={`/match/${match.id}/details`}
             />
           ))
         )}
-        <Link to="/cronologia" className="font-medium underline">
-          Vedi tutta la cronologia
-        </Link>
-      </Riquadro>
+        <Link to="/history" className="dashboard__data-column-link">{t('dashboard.seeTheWholeHistory')}</Link>
+      </Panel>
 
-      <Riquadro titolo={prove ? `Prove degli Echi · ${prove.completate}/${prove.totali}` : 'Prove degli Echi'}>
-        {/* null = il backend non ha ancora le Prove degli Echi */}
-        {!prove && <p className="text-testo-secondario">Presto disponibile.</p>}
-        {prove?.inEvidenza.map((prova) => (
-          <RigaMissione
-            key={prova.id}
-            titolo={prova.titolo}
-            ricompensa={prova.ricompensa}
-            fatto={prova.fatto}
-            totale={prova.totale}
+      <Panel title={trials ? t('dashboard.echoTrials', { completedCount: trials.completedCount, totals: trials.totals }) : t('dashboard.echoTrials2')}>
+        {/* null = the backend has no Echo Trials yet */}
+        {!trials && <p className="dashboard__data-column-text-2">{t('dashboard.comingSoon')}</p>}
+        {trials?.highlighted.map((trial) => (
+          <MissionRow
+            key={trial.id}
+            title={trial.title}
+            reward={trial.reward}
+            progress={trial.progress}
+            total={trial.total}
           />
         ))}
-        <Link to="/missioni" className="font-medium underline">
-          Vedi tutte le Prove
-        </Link>
-      </Riquadro>
+        <Link to="/missions" className="dashboard__data-column-link-2">{t('dashboard.seeAllTheTrials')}</Link>
+      </Panel>
     </>
   )
 }
 
 /**
- * Colonna destra mentre aspettiamo il backend: rettangoli che pulsano
+ * Right column while we wait for the backend: pulsing rectangles
  *
  * @returns {JSX.Element}
  */
-function ColonnaInCaricamento() {
+function LoadingColumn() {
+  const { t } = useLanguage()
   return (
     <>
-      <span className="sr-only">Caricamento in corso…</span>
-      <Scheletro className="h-24 rounded-2xl" />
-      <Scheletro className="h-72 rounded-2xl" />
-      <Scheletro className="h-52 rounded-2xl" />
+      <span className="visually-hidden">{t('dashboard.loading')}</span>
+      <Skeleton className="dashboard__loading-column-skeleton" />
+      <Skeleton className="dashboard__loading-column-skeleton-2" />
+      <Skeleton className="dashboard__loading-column-skeleton-3" />
     </>
   )
 }

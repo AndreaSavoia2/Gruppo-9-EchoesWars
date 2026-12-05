@@ -1,0 +1,114 @@
+// Styles of Packs.jsx
+@use "../../../shared/styles/colors" as c;
+@use "../../../shared/styles/spacing" as sp;
+@use "../../../shared/styles/breakpoints" as bp;
+@use "../styles/text" as t;
+
+.packs__column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.875rem; // 14px
+
+  @media (min-width: bp.$bp-desktop) {
+    align-items: flex-start;
+    gap: sp.$space-md;
+  }
+}
+
+.packs__box {
+  width: 100%;
+}
+
+.packs__box-2 {
+  width: 100%;
+  padding-top: sp.$space-xs;
+
+  @media (min-width: bp.$bp-desktop) {
+    padding-top: 0;
+  }
+}
+
+.packs__skeleton {
+  height: 16.75rem; // 268px
+  width: 12.5rem; // 200px
+  border-radius: 0.75rem;
+}
+
+.packs__column-2 {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.875rem; // 14px
+
+  @media (min-width: bp.$bp-desktop) {
+    max-width: 28rem; // 448px
+  }
+}
+
+.packs__box-3 {
+  position: relative;
+}
+
+.packs__image {
+  height: 16.75rem; // 268px
+  width: 12.5rem; // 200px
+  border-radius: 0.75rem;
+  object-fit: cover;
+  box-shadow: 0 8px 28px rgba(184,138,66,0.45);
+
+  &--no-available-items {
+    opacity: 40%;
+  }
+}
+
+.packs__label {
+  position: absolute;
+  top: -0.5rem; // -8px
+  right: -0.25rem; // -4px
+  border-radius: sp.$radius-pill;
+  background-color: c.$color-info;
+  padding-inline: 0.625rem; // 10px
+  padding-block: sp.$space-3xs;
+  line-height: 1.4;
+  font-weight: t.$font-weight-semibold;
+  color: c.$color-bg-primary;
+}
+
+.packs__box-4 {
+  width: 100%;
+}
+
+// How many packs to open: − N +
+.packs__amount {
+  display: flex;
+  align-items: center;
+  gap: sp.$space-xs;
+}
+
+.packs__amount-button {
+  display: grid;
+  place-items: center;
+  width: 2.75rem; // 44px, touch target
+  height: 2.75rem;
+  border: 1px solid c.$color-border;
+  border-radius: sp.$radius-pill;
+  background-color: c.$color-bg-primary;
+  font-size: t.$font-size-h3;
+  line-height: 1;
+  color: c.$color-text-primary;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}
+
+.packs__amount-value {
+  min-width: 2.5rem;
+  text-align: center;
+  font-family: t.$font-title;
+  font-size: t.$font-size-h3;
+}

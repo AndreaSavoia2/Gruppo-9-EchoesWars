@@ -1,37 +1,47 @@
 import { Link } from 'react-router'
-import { vociMenu, ordineMobile } from '../data/menu'
+import { menuItems, mobileOrder } from '../data/menu'
+import { useLanguage } from '../i18n/LanguageContext'
+import { useUser } from '../context/UserContext'
+import NotificationDot from './NotificationDot'
+import './BottomNav.scss'
 
 /**
- * Menu in basso: si vede SOLO su mobile.
- * "lg:hidden" = da 1024px in su sparisce
+ * Bottom menu: visible ONLY on mobile.
+ * On desktop (from 1024px) it is hidden: see BottomNav.scss
  *
- * @param {object} props - le proprietà del componente
- * @param {*} props.paginaAttiva
+ * @param {object} props - the component props
+ * @param {string} props.activePage - id of the current menu entry
  * @returns {JSX.Element}
  */
-export default function BottomNav({ paginaAttiva }) {
-  // Rimettiamo le voci nell'ordine mobile (Gioca al centro)
-  const voci = ordineMobile.map((id) => vociMenu.find((voce) => voce.id === id))
+export default function BottomNav({ activePage }) {
+  const { t } = useLanguage()
+  // notifications: e.g. { requests: 2, trades: 0 } → purple dot on Amici
+  const { notifications } = useUser()
+  // Put the entries back in the mobile order (Play in the middle)
+  const entries = mobileOrder.map((id) => menuItems.find((entry) => entry.id === id))
 
   return (
     <nav
-      aria-label="Menu principale"
-      className="fixed inset-x-0 bottom-0 z-10 border-t border-oro bg-sfondo-secondario px-1 pb-2 sm:px-3 lg:hidden"
+      aria-label={t('menu.label')}
+      className="bottom-nav"
     >
-      <ul className="flex h-20 items-center justify-between">
-        {voci.map((voce) => {
-          const attiva = voce.id === paginaAttiva
+      <ul className="bottom-nav__list">
+        {entries.map((entry) => {
+          const active = entry.id === activePage
           return (
-            <li key={voce.id}>
+            <li key={entry.id}>
               <Link
-                to={voce.percorso}
-                aria-current={attiva ? 'page' : undefined}
-                className={`flex h-14 min-w-14 flex-col items-center justify-center gap-1 rounded-[14px] px-1.5 text-sm font-medium min-[400px]:text-base ${
-                  attiva ? 'bg-oro-attivo' : ''
+                to={entry.path}
+                aria-current={active ? 'page' : undefined}
+                className={`bottom-nav__link ${
+                  active ? 'bottom-nav__link--active' : ''
                 }`}
               >
-                <img src={voce.icona} alt="" className="size-6 object-cover" />
-                {voce.etichetta}
+                <span className="menu-icon">
+                  <img src={entry.icon} alt="" className="bottom-nav__image" />
+                  {notifications?.[entry.notification] > 0 && <NotificationDot />}
+                </span>
+                {t(entry.labelKey)}
               </Link>
             </li>
           )
