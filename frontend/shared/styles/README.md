@@ -14,6 +14,7 @@ I valori vengono dal Figma (colori e testi) o sono stati definiti per lo svilupp
 | `_colors.scss` | Variabili dei colori | No |
 | `_spacing.scss` | Scala delle spaziature, raggi, mixin responsive | No |
 | `_breakpoints.scss` | Breakpoint | No |
+| `_buttons.scss` | Bottone oro (`gold-button`) con rombi ai lati del testo | No |
 
 ## 2. Come importarli
 
@@ -191,3 +192,16 @@ Raggi: `sp.$radius-sm` (10px), `sp.$radius-md` (14px), `sp.$radius-lg` (16px), `
   }
 }
 ```
+
+## 9. Bottone oro
+
+```scss
+@use "../../../shared/styles/buttons" as b;
+
+.mio-bottone {
+  @include b.gold-button;
+}
+```
+
+Il mixin imposta dimensione minima, bordo, gradiente, ombra, font e rombi decorativi. Il colore, i testi e il layout attorno al bottone restano a te.
+Disponibili anche `b.$button-light` (oro chiaro del gradiente) e `b.$pill-shadow` (ombra dei bottoni pill).
