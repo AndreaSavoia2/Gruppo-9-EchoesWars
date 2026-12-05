@@ -134,13 +134,6 @@ export default {
   'auth.server': 'Errore del server ({status}): riprova più tardi.',
   'auth.config': 'App non configurata: manca VITE_API_URL nel file .env.',
   // Website links (navbar of the Login and Register pages)
-  'site.label': 'Sito di Echoes’ War',
-  'site.rules': 'Regolamento',
-  'site.echoesAndSchools': 'Echi e Scuole',
-  'site.cards': 'Carte',
-  'site.glossary': 'Glossario',
-  'site.about': 'Chi Siamo',
-  'site.login': 'Accedi',
 
   // Values of the game shown on screen (rarities, Echoes, schools): see label()
   'value.Comune': 'Comune',

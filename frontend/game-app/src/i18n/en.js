@@ -134,13 +134,6 @@ export default {
   'auth.server': 'Server error ({status}): please try again later.',
   'auth.config': 'App not configured: VITE_API_URL is missing in the .env file.',
   // Website links (navbar of the Login and Register pages)
-  'site.label': 'Echoes’ War website',
-  'site.rules': 'Rules',
-  'site.echoesAndSchools': 'Echoes and Schools',
-  'site.cards': 'Cards',
-  'site.glossary': 'Glossary',
-  'site.about': 'About Us',
-  'site.login': 'Log in',
 
   // Values of the game shown on screen (rarities, Echoes, schools): see label()
   'value.Comune': 'Common',

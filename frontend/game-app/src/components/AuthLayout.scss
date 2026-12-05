@@ -9,74 +9,12 @@
   background-color: c.$color-bg-primary;
 }
 
-// --- Navbar of the website (desktop only) ---------------------------------
-.site-navbar {
-  display: none;
-
-  @media (min-width: bp.$bp-desktop) {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    height: 5rem; // 80px
-    align-items: center;
-    justify-content: space-between;
-    padding: sp.$space-sm 7.5rem; // 16px 120px
-    background-color: c.$color-bg-secondary;
-    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.1));
-  }
-
-  &__logo {
-    display: flex;
-    align-items: center;
-    gap: sp.$space-xs;
-    font-size: t.$font-size-h3;
-    font-weight: t.$font-weight-bold;
-  }
-
-  &__emblem {
-    width: 2.25rem; // 36px
-    height: 2.9375rem; // 47px
-    object-fit: cover;
-  }
-
-  &__links {
-    display: flex;
-    align-items: center;
-    gap: 2.25rem; // 36px
-    font-weight: t.$font-weight-medium;
-    white-space: nowrap;
-
-    a:hover {
-      text-decoration: underline;
-    }
-  }
-
-  &__avatar {
-    display: flex;
-    width: 3rem; // 48px
-    height: 3rem;
-    align-items: center;
-    justify-content: center;
-  }
-
-  &__circle {
-    display: flex;
-    width: 2.25rem; // 36px
-    height: 2.25rem;
-    align-items: center;
-    justify-content: center;
-    border: 1.5px solid c.$color-text-primary;
-    border-radius: 1.125rem; // 18px
-    background-color: c.$color-bg-decorative;
-  }
-}
-
 // --- Stage: on desktop the background image with the veil ------------------
 .auth-layout__stage {
   @media (min-width: bp.$bp-desktop) {
     position: relative;
     display: flex;
-    min-height: 51.25rem; // 820px
+    min-height: 100vh; // no navbar: the background fills the whole screen
     align-items: center;
     justify-content: center;
     padding-block: 4.5rem; // 72px
