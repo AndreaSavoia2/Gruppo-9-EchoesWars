@@ -1,9 +1,11 @@
 // cards.js: script della pagina Carte
-// Scarica le carte (api.js), costruisce ogni carta (card.js) e riempie #card-list.
+// Scarica le carte (api.js), costruisce ogni carta (card.js), riempie #card-list,
+// collega i filtri (filters.js) e la paginazione (pagination.js).
 
 import { fetchAllCards } from './api.js';
 import { createCard } from './card.js';
 import { setupFilters } from './filters.js';
+import { setupPagination } from './pagination.js';
 
 // Messaggi di stato (caricamento, errore e bottone per riprovare) nelle due lingue.
 const MESSAGES = {
@@ -18,6 +20,16 @@ const MESSAGES = {
     retry: 'Try again'
   }
 };
+
+/**
+ * Gli elementi della pagina Carte.
+ * @typedef {Object} PageElements
+ * @property {HTMLElement} list - la lista #card-list
+ * @property {HTMLElement} status - il contenitore #cards-status (messaggi di stato)
+ * @property {HTMLElement} noResults - il messaggio #no-results
+ * @property {HTMLFormElement} filters - il form #filters
+ * @property {HTMLElement} pagination - il <nav id="pagination">
+ */
 
 /**
  * Crea il contenitore dei messaggi di stato (caricamento o errore) e lo mette prima della lista.
@@ -52,7 +64,7 @@ function showMessage(status, text, role) {
  * Inserisce nella lista un <li> per ogni carta.
  * @param {import('./api.js').Card[]} cards - le carte da mostrare
  * @param {HTMLElement} list - la lista #card-list
- * @returns {import('./filters.js').CardItem[]} ogni carta con il suo <li> (serve ai filtri)
+ * @returns {import('./filters.js').CardItem[]} ogni carta con il suo <li> (serve a filtri e paginazione)
  */
 function showCards(cards, list) {
   const items = [];
@@ -68,21 +80,19 @@ function showCards(cards, list) {
 /**
  * Scarica le carte e le mostra. Gestisce lo stato di caricamento,
  * l'errore (API che non risponde, con il bottone per riprovare) e la lista vuota (#no-results).
- * I filtri compaiono solo se le carte sono arrivate (e ce n'è almeno una).
+ * Filtri e paginazione compaiono solo se le carte sono arrivate (e ce n'è almeno una).
  * Si può richiamare più volte: ogni chiamata riparte da zero.
- * @param {HTMLElement} list - la lista #card-list
- * @param {HTMLElement} status - il contenitore #cards-status
- * @param {HTMLElement} noResults - il messaggio #no-results
- * @param {HTMLFormElement} filters - il form #filters
+ * @param {PageElements} page - gli elementi della pagina
  * @param {{loading: string, error: string, retry: string}} messages - i testi nella lingua della pagina
  * @returns {Promise<void>}
  */
-async function loadCards(list, status, noResults, filters, messages) {
-  // durante il caricamento: messaggio visibile, lista "occupata" e filtri nascosti
-  showMessage(status, messages.loading, 'status');
-  list.setAttribute('aria-busy', 'true');
-  noResults.hidden = true;
-  filters.hidden = true;
+async function loadCards(page, messages) {
+  // durante il caricamento: messaggio visibile, lista "occupata", filtri e paginazione nascosti
+  showMessage(page.status, messages.loading, 'status');
+  page.list.setAttribute('aria-busy', 'true');
+  page.noResults.hidden = true;
+  page.filters.hidden = true;
+  page.pagination.hidden = true;
 
   let cards;
   try {
@@ -90,33 +100,36 @@ async function loadCards(list, status, noResults, filters, messages) {
   } catch (error) {
     // i dettagli tecnici restano in console: all'utente basta sapere cosa fare
     console.error('Errore nel caricamento delle carte:', error.message);
-    list.setAttribute('aria-busy', 'false');
+    page.list.setAttribute('aria-busy', 'false');
 
-    showMessage(status, messages.error, 'alert');
+    showMessage(page.status, messages.error, 'alert');
     const retryButton = document.createElement('button');
     retryButton.type = 'button';
     retryButton.textContent = messages.retry;
     retryButton.addEventListener('click', () => {
-      loadCards(list, status, noResults, filters, messages);
+      loadCards(page, messages);
     });
-    status.append(retryButton);
+    page.status.append(retryButton);
     return;
   }
 
   // caricamento finito: togliamo il messaggio di stato
-  status.replaceChildren();
-  status.removeAttribute('role');
-  list.setAttribute('aria-busy', 'false');
+  page.status.replaceChildren();
+  page.status.removeAttribute('role');
+  page.list.setAttribute('aria-busy', 'false');
 
   // nessuna carta: mostriamo il messaggio #no-results (nell'HTML è nascosto con hidden)
   if (cards.length === 0) {
-    noResults.hidden = false;
+    page.noResults.hidden = false;
     return;
   }
 
-  // le carte sono nella pagina: ora i filtri possono usarle (setupFilters mostra il form)
-  const items = showCards(cards, list);
-  setupFilters(filters, items, noResults);
+  // le carte sono nella pagina: la paginazione ne mostra 12 alla volta, i filtri
+  // (che mostrano il form) le restringono e la paginazione riparte dalla prima pagina
+  const items = showCards(cards, page.list);
+  const pagination = setupPagination(page.pagination, items, page.noResults, page.list);
+  pagination.update(items);
+  setupFilters(page.filters, items, pagination.update);
 }
 
 /**
@@ -124,12 +137,17 @@ async function loadCards(list, status, noResults, filters, messages) {
  */
 function init() {
   const list = document.getElementById('card-list');
-  const noResults = document.getElementById('no-results');
-  const filters = document.getElementById('filters');
   const lang = document.documentElement.lang === 'en' ? 'en' : 'it';
-  const status = createStatus(list);
 
-  loadCards(list, status, noResults, filters, MESSAGES[lang]);
+  const page = {
+    list: list,
+    status: createStatus(list),
+    noResults: document.getElementById('no-results'),
+    filters: document.getElementById('filters'),
+    pagination: document.getElementById('pagination')
+  };
+
+  loadCards(page, MESSAGES[lang]);
 }
 
 init();

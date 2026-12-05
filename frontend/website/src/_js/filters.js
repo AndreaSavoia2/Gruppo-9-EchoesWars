@@ -121,9 +121,10 @@ function fillOptions(form, cards) {
  * Va chiamata dopo che le carte sono state inserite nella pagina.
  * @param {HTMLFormElement} form - il form #filters
  * @param {CardItem[]} items - le carte con il loro <li>
- * @param {HTMLElement} noResults - il messaggio #no-results
+ * @param {function(CardItem[]): void} onChange - chiamata a ogni scelta con le carte che
+ *   corrispondono ai filtri (la paginazione le mostra e gestisce #no-results)
  */
-export function setupFilters(form, items, noResults) {
+export function setupFilters(form, items, onChange) {
   fillOptions(form, items.map((item) => item.card));
 
   // i valori scelti e già applicati, per ogni filtro (all'inizio nessuno)
@@ -225,26 +226,20 @@ export function setupFilters(form, items, noResults) {
   }
 
   /**
-   * Mostra solo le carte che corrispondono alla scelta.
+   * Trova le carte che corrispondono alla scelta e le passa a onChange (che le mostra).
    * Dentro lo stesso filtro vale "o"; tra filtri diversi vale "e".
-   * Se non ne resta nessuna compare #no-results.
    */
   function applyFilters() {
     applied = readSelection();
-    let visibleCount = 0;
 
-    for (const item of items) {
-      const matches = FILTERS.every((filter) => {
+    const matching = items.filter((item) => {
+      return FILTERS.every((filter) => {
         const chosen = applied[filter.name];
         return chosen.length === 0 || chosen.includes(getCode(item.card, filter));
       });
-      item.element.hidden = !matches;
-      if (matches) {
-        visibleCount++;
-      }
-    }
+    });
 
-    noResults.hidden = visibleCount > 0;
+    onChange(matching);
     updateChips();
   }
 
