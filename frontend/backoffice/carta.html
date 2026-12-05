@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Echoes’ War · Crea carta</title>
+<link rel="stylesheet" href="shared/styles/main.scss">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="guscio">
+<nav id="menu" class="menu" aria-label="Menu principale"></nav>
+<div class="principale">
+<header id="intestazione" class="intestazione"></header>
+<main class="contenuto">
+<h1>Crea carta</h1>
+<p class="nota">Il codice della carta (es. DOM01) viene generato dal server.</p>
+<div id="avviso" class="avviso" role="status" hidden></div>
+<form id="form-carta" class="scheda" novalidate>
+<fieldset><legend>Identificazione</legend>
+<div class="coppia"><div class="campo"><label for="nomeIt">Nome (italiano)</label><input id="nomeIt" name="nomeIt" type="text" ><p class="errore" data-errore="nomeIt" role="alert" hidden></p></div><div class="campo"><label for="nomeEn">Nome (inglese)</label><input id="nomeEn" name="nomeEn" type="text" ><p class="errore" data-errore="nomeEn" role="alert" hidden></p></div></div>
+<div class="coppia"><div class="campo"><label for="descrizioneIt">Descrizione (italiano)</label><textarea id="descrizioneIt" name="descrizioneIt" rows="3"></textarea><p class="errore" data-errore="descrizioneIt" role="alert" hidden></p></div><div class="campo"><label for="descrizioneEn">Descrizione (inglese)</label><textarea id="descrizioneEn" name="descrizioneEn" rows="3"></textarea><p class="errore" data-errore="descrizioneEn" role="alert" hidden></p></div></div>
+</fieldset>
+<fieldset><legend>Valori di gioco</legend>
+<div class="coppia"><div class="campo"><label for="attacco">Attacco</label><input id="attacco" name="attacco" type="number" min="0"><p class="errore" data-errore="attacco" role="alert" hidden></p></div><div class="campo"><label for="difesa">Difesa</label><input id="difesa" name="difesa" type="number" min="0"><p class="errore" data-errore="difesa" role="alert" hidden></p></div></div>
+<div class="coppia"><div class="campo"><label for="costo">Costo</label><input id="costo" name="costo" type="number" min="0"><p class="errore" data-errore="costo" role="alert" hidden></p></div><div class="campo"><label for="maxCopieMazzo">Copie massime nel mazzo (max 3)</label><input id="maxCopieMazzo" name="maxCopieMazzo" type="number" min="1" max="3"><p class="errore" data-errore="maxCopieMazzo" role="alert" hidden></p></div></div>
+<div class="campo"><label for="artFile">Illustrazione (WebP, max 5 MB, facoltativa)</label><input id="artFile" name="artFile" type="file" accept="image/webp"><p class="errore" data-errore="artFile" role="alert" hidden></p></div>
+</fieldset>
+<fieldset><legend>Classificazione</legend>
+<div class="tre"><div class="campo"><label for="ecoId">Eco</label><select id="ecoId" name="ecoId"><option value="">Seleziona…</option></select><p class="errore" data-errore="ecoId" role="alert" hidden></p></div><div class="campo"><label for="scuolaId">Scuola</label><select id="scuolaId" name="scuolaId"><option value="">Seleziona…</option></select><p class="errore" data-errore="scuolaId" role="alert" hidden></p></div><div class="campo"><label for="tierId">Tier</label><select id="tierId" name="tierId"><option value="">Seleziona…</option></select><p class="errore" data-errore="tierId" role="alert" hidden></p></div></div>
+</fieldset>
+<button type="submit" class="btn">Salva carta</button>
+</form>
+</main>
+</div>
+</div>
+<script type="module" src="js/pages/carta.js"></script>
+</body>
+</html>

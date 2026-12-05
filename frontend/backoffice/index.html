@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Echoes’ War · Accesso</title>
+<link rel="stylesheet" href="shared/styles/main.scss">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main class="accesso">
+<form id="form-login" class="scheda" novalidate>
+<h1>Echoes’ War</h1>
+<p class="sottotitolo">ACCESSO AMMINISTRATORE</p>
+<div id="avviso" class="avviso" role="status" hidden></div>
+<div class="campo"><label for="utente">Email</label><input id="utente" name="utente" type="email" autocomplete="email"><p class="errore" data-errore="utente" role="alert" hidden></p></div>
+<div class="campo"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password"><p class="errore" data-errore="password" role="alert" hidden></p></div>
+<button type="submit" class="btn">Accedi</button>
+</form>
+</main>
+<script type="module" src="js/pages/login.js"></script>
+</body>
+</html>

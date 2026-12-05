@@ -1,0 +1,12 @@
+// ==========================================================================
+// BREAKPOINT
+// Si scrive "mobile first": gli stili normali sono per il mobile,
+// le media query aggiungono le modifiche per schermi più larghi.
+// In em: così le media query funzionano anche se l'utente ingrandisce
+// il testo del browser. (1em = 16px)
+//
+//   @media (min-width: bp.$bp-tablet) { ... }
+// ==========================================================================
+
+$bp-tablet: 48em;   // 768px  – tablet
+$bp-desktop: 64em;  // 1024px – desktop

@@ -1,0 +1,73 @@
+/* Echoes' War · Backoffice. Palette presa dalla key art: oro bronzato, pergamena, cielo, e i quattro colori della spirale. */
+:root{--navy:#171d38;--navy-2:#252c52;--oro:#c9a255;--oro-scuro:#7a4d16;--oro-chiaro:#f0d9a0;
+--pergamena:#fffaf0;--cielo:#dfe9f6;--testo:#241e14;--tenue:#6a5f4b;--bordo:#d9c28f;
+--nero:#2a2a33;--rosso:#c8283c;--verde:#1f9d63;--blu:#2f6fe0;
+--err:#a8201a;--ok:#1b6b3a;--fuoco:#2f6fe0;--raggio:4px;
+--titoli:"Cinzel","Trajan Pro","Times New Roman",serif}
+*{box-sizing:border-box}
+body{margin:0;color:var(--testo);font:16px/1.5 "Segoe UI","Helvetica Neue",Arial,sans-serif;
+background:linear-gradient(180deg,var(--cielo) 0,#f4eedf 100%) fixed}
+h1,legend{font-family:var(--titoli);color:var(--oro-scuro);letter-spacing:.03em}
+h1{font-size:1.6rem;margin:0 0 1rem;font-weight:700}
+:focus-visible{outline:3px solid var(--fuoco);outline-offset:2px}
+
+.guscio{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+.menu{display:flex;flex-direction:column;background:linear-gradient(180deg,var(--navy),var(--navy-2));
+border-right:2px solid var(--oro);padding:5rem 0 1rem}
+.menu a{display:block;padding:.8rem 1.5rem;color:#e6dcc3;text-decoration:none;border-left:4px solid transparent;font-family:var(--titoli);letter-spacing:.04em}
+.menu a:hover{background:rgba(201,162,85,.14);color:#fff}
+.menu a[aria-current]{color:var(--oro-chiaro);border-left-color:var(--oro);background:rgba(201,162,85,.18);font-weight:700}
+.firma{margin:auto 1.5rem 0;color:#a79c80;font-size:.85rem}
+
+.principale{min-width:0}
+.intestazione{position:relative;display:flex;align-items:center;gap:1rem;padding:.8rem 1.5rem;background:var(--pergamena);border-bottom:1px solid var(--oro)}
+.intestazione::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:3px;
+background:linear-gradient(90deg,var(--nero) 0 25%,var(--rosso) 25% 50%,var(--verde) 50% 75%,var(--blu) 75%)}
+.logo{display:flex;align-items:center;gap:.55rem;font-family:var(--titoli);font-weight:700;font-size:1.25rem;color:var(--oro-scuro);letter-spacing:.04em}
+.logo svg{width:26px;height:26px}
+.logo small{font:400 .85rem "Segoe UI",sans-serif;color:var(--tenue);letter-spacing:0}
+.btn-link{margin-left:auto;background:none;border:0;color:var(--oro-scuro);font:inherit;cursor:pointer;text-decoration:underline}
+.btn-menu{display:none}
+
+.contenuto{max-width:840px;padding:2rem 1.5rem 3rem}
+.scheda{background:var(--pergamena);border:1px solid var(--oro);border-radius:var(--raggio);padding:1.4rem;
+box-shadow:inset 0 0 0 3px var(--pergamena),inset 0 0 0 4px var(--bordo),0 6px 20px rgba(23,29,56,.12)}
+fieldset{border:1px solid var(--bordo);border-radius:var(--raggio);margin:0 0 1.25rem;padding:.75rem 1rem 0}
+legend{font-weight:700;font-size:1rem;padding:0 .5rem}
+.coppia{display:grid;grid-template-columns:1fr 1fr;gap:0 1rem}
+.tre{display:grid;grid-template-columns:repeat(3,1fr);gap:0 1rem}
+.campo{margin-bottom:1rem;min-width:0}
+label{display:block;font-weight:600;margin-bottom:.25rem}
+input,select,textarea{width:100%;padding:.55rem .65rem;font:inherit;color:inherit;background:#fff;border:1px solid var(--bordo);border-radius:var(--raggio)}
+input:focus,select:focus,textarea:focus{border-color:var(--oro-scuro)}
+input[aria-invalid=true],select[aria-invalid=true],textarea[aria-invalid=true]{border-color:var(--err);box-shadow:inset 3px 0 0 var(--err)}
+.errore{margin:.3rem 0 0;color:var(--err);font-size:.9rem}
+.nota{margin:0 0 .75rem;color:var(--tenue);font-size:.9rem}
+
+.btn{font-family:var(--titoli);font-weight:700;letter-spacing:.05em;color:#fff;cursor:pointer;
+background:linear-gradient(180deg,#a8731f,var(--oro-scuro));border:1px solid var(--oro-chiaro);border-radius:var(--raggio);
+padding:.7rem 1.6rem;box-shadow:0 0 0 2px var(--oro-scuro)}
+.btn:hover{background:linear-gradient(180deg,#b98530,#8a5a1e)}
+.btn:disabled{opacity:.6;cursor:wait}
+
+.avviso{padding:.75rem 1rem;border-radius:var(--raggio);margin-bottom:1rem;border:1px solid}
+.avviso-successo{background:#e6f4ea;color:var(--ok);border-color:var(--ok)}
+.avviso-errore{background:#fdecea;color:var(--err);border-color:var(--err)}
+
+/* Login con la key art del gioco */
+.accesso{display:grid;place-items:center;min-height:100vh;padding:1rem;
+background:linear-gradient(rgba(255,250,240,.35),rgba(255,250,240,.35)),url("../assets/echoes-war.jpg") center/cover}
+.accesso .scheda{width:100%;max-width:400px;text-align:center}
+.accesso h1{font-size:2rem;margin-bottom:.2rem}
+.accesso .campo{text-align:left}
+.sottotitolo{margin:0 0 1.25rem;color:var(--tenue);font-family:var(--titoli);letter-spacing:.2em;font-size:.8rem}
+
+@media (max-width:720px){
+  .guscio{display:block}
+  .menu{position:fixed;inset:0 25% 0 0;max-width:280px;transform:translateX(-100%);transition:transform .2s;z-index:10}
+  .menu-aperto .menu{transform:none}
+  .btn-menu{display:block;background:none;border:1px solid var(--oro);border-radius:var(--raggio);padding:.4rem .7rem;font:inherit;color:var(--oro-scuro);cursor:pointer;position:relative;z-index:11}
+  .coppia,.tre{grid-template-columns:1fr}
+  .contenuto{padding:1.25rem 1rem 2rem}
+}
+@media (prefers-reduced-motion:reduce){.menu{transition:none}}

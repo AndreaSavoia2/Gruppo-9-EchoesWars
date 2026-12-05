@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Echoes’ War · Crea pacchetto</title>
+<link rel="stylesheet" href="shared/styles/main.scss">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="guscio">
+<nav id="menu" class="menu" aria-label="Menu principale"></nav>
+<div class="principale">
+<header id="intestazione" class="intestazione"></header>
+<main class="contenuto">
+<h1>Crea pacchetto</h1>
+<p class="nota">Il codice del pacchetto (es. PACK_01) viene generato dal server.</p>
+<div id="avviso" class="avviso" role="status" hidden></div>
+<form data-modo="crea" class="scheda" novalidate>
+<fieldset><legend>Identificazione</legend>
+<div class="coppia"><div class="campo"><label for="nomeIt">Nome (italiano)</label><input id="nomeIt" name="nomeIt" type="text" ><p class="errore" data-errore="nomeIt" role="alert" hidden></p></div><div class="campo"><label for="nomeEn">Nome (inglese)</label><input id="nomeEn" name="nomeEn" type="text" ><p class="errore" data-errore="nomeEn" role="alert" hidden></p></div></div>
+<div class="coppia"><div class="campo"><label for="descrizioneIt">Descrizione (italiano)</label><textarea id="descrizioneIt" name="descrizioneIt" rows="3"></textarea><p class="errore" data-errore="descrizioneIt" role="alert" hidden></p></div><div class="campo"><label for="descrizioneEn">Descrizione (inglese)</label><textarea id="descrizioneEn" name="descrizioneEn" rows="3"></textarea><p class="errore" data-errore="descrizioneEn" role="alert" hidden></p></div></div>
+</fieldset>
+<fieldset><legend>Composizione</legend>
+<div class="campo"><label for="numeroCarte">Numero di carte</label><input id="numeroCarte" name="numeroCarte" type="number" min="1"><p class="errore" data-errore="numeroCarte" role="alert" hidden></p></div>
+<div class="coppia">
+<div class="campo"><label for="comuniGarantite">Comuni garantite</label><input id="comuniGarantite" name="comuniGarantite" type="number" min="0"><p class="errore" data-errore="comuniGarantite" role="alert" hidden></p></div>
+<div class="campo"><label for="rareGarantite">Rare garantite</label><input id="rareGarantite" name="rareGarantite" type="number" min="0"><p class="errore" data-errore="rareGarantite" role="alert" hidden></p></div>
+</div>
+<div class="campo"><label for="cicloLeggendaria">Ciclo per la leggendaria</label><input id="cicloLeggendaria" name="cicloLeggendaria" type="number" min="1"><p class="errore" data-errore="cicloLeggendaria" role="alert" hidden></p></div>
+<div class="campo"><label for="costoCrediti">Costo in crediti</label><input id="costoCrediti" name="costoCrediti" type="number" min="1"><p class="errore" data-errore="costoCrediti" role="alert" hidden></p></div>
+</fieldset>
+<fieldset><legend>Percentuali di estrazione</legend>
+<p class="nota">Sono soglie cumulative: la rara deve essere uguale o maggiore della comune e al massimo 100. La percentuale delle leggendarie la calcola il server.</p>
+<div class="coppia">
+<div class="campo"><label for="percentualeComune">Carta comune (%)</label><input id="percentualeComune" name="percentualeComune" type="number" min="0" max="100" step="1"><p class="errore" data-errore="percentualeComune" role="alert" hidden></p></div>
+<div class="campo"><label for="percentualeRara">Carta rara (%)</label><input id="percentualeRara" name="percentualeRara" type="number" min="0" max="100" step="1"><p class="errore" data-errore="percentualeRara" role="alert" hidden></p></div>
+</div>
+<p class="nota" id="riepilogo" aria-live="polite"></p>
+</fieldset>
+<button type="submit" class="btn">Salva pacchetto</button>
+</form>
+</main>
+</div>
+</div>
+<script type="module" src="js/pages/pacchetto.js"></script>
+</body>
+</html>
